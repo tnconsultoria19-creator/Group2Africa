@@ -1,0 +1,357 @@
+{
+  "schemaVersion": "1.0",
+  "project": "G2A Tours & Safaris",
+  "repository": "tnconsultoria19-creator/Group2Africa",
+  "task": "Reference-faithful homepage refinement and sequential destination/package/attraction selection with indicative pricing",
+  "sourceOfTruth": {
+    "instructionFile": "docs/G2A_GEMINI_EXECUTION_BRIEF.md",
+    "specificationFile": "docs/G2A_GEMINI_EXECUTION_SPEC.json",
+    "priority": "The latest written requirements in these files supersede earlier combined-modal references and any partial implementation that conflicts with them."
+  },
+  "visualReferences": [
+    {
+      "filename": "image(2).webp",
+      "reference": "Three package cards",
+      "use": "Visual inspiration only for three distinct Gold, Silver and Bronze cards.",
+      "doNotCopy": [
+        "Platinum tier",
+        "weekly/monthly labels",
+        "prices",
+        "dollar currency",
+        "dummy feature text",
+        "original brand"
+      ]
+    },
+    {
+      "filename": "image(3).webp",
+      "reference": "Destination gallery",
+      "use": "Five equal-width tall portrait destination images in one balanced desktop row.",
+      "doNotCopy": [
+        "foreign destinations shown in the sample"
+      ]
+    },
+    {
+      "filename": "image(4).webp",
+      "reference": "Travel listing cards",
+      "use": "Three equal cards, each with one large image and three smaller stacked images beside it, then concise supporting information.",
+      "doNotCopy": [
+        "discount badges",
+        "prices",
+        "ratings",
+        "review counts",
+        "sample destination names"
+      ]
+    },
+    {
+      "filename": "image(5).webp",
+      "reference": "Trip inspiration tiles",
+      "use": "Compact horizontal image-left, text-right tiles.",
+      "doNotCopy": [
+        "sample categories",
+        "lorem ipsum"
+      ]
+    },
+    {
+      "filename": "image(6).webp",
+      "reference": "Package detail pop-up",
+      "use": "Photograph left, clear inclusions and exclusions with icons right.",
+      "doNotCopy": [
+        "sample package wording"
+      ]
+    },
+    {
+      "filename": "image(7).webp",
+      "reference": "Older combined selector",
+      "use": "Spacing and typographic clarity only.",
+      "superseded": true,
+      "doNotImplement": "Do not combine package selection and attraction selection into one modal."
+    }
+  ],
+  "brand": {
+    "title": "G2A TOURS & SAFARIS",
+    "division": "A Division of G2A GROUP",
+    "tagline": "Discover Africa. Experience the Extraordinary.",
+    "style": [
+      "clean",
+      "minimal",
+      "quietly elegant",
+      "modern",
+      "clear typography",
+      "restrained shadows",
+      "consistent image proportions"
+    ],
+    "typography": {
+      "preferred": "Manrope or current project sans-serif",
+      "prohibited": [
+        "handwriting",
+        "script",
+        "cursive",
+        "decorative typefaces"
+      ]
+    }
+  },
+  "homepage": {
+    "hero": {
+      "keepPhotographicBackground": true,
+      "introPanel": true,
+      "closeButton": "X",
+      "dismissOnScroll": true,
+      "keepHeroVisibleAfterDismissal": true
+    },
+    "destinations": {
+      "count": 5,
+      "items": [
+        "Cape Town",
+        "Winelands",
+        "Cape Peninsula",
+        "Wildlife & Safari",
+        "Rest of Africa"
+      ],
+      "desktopLayout": "Five equal-width portrait cards in one row",
+      "labelPosition": "Below image, never overlaid",
+      "cardDescriptions": false,
+      "hover": "Subtle image/label emphasis only"
+    },
+    "packages": {
+      "heading": "Experiences Worth Discovering",
+      "count": 3,
+      "items": [
+        "Gold",
+        "Silver",
+        "Bronze"
+      ],
+      "cardPrice": false,
+      "cardLongDescription": false,
+      "clickAction": "Open a package-information pop-up for the chosen tier only",
+      "detailLayout": "Photograph left; clear inclusion/exclusion icon list right",
+      "mustNotIncludeDestinationOrAttractionList": true
+    },
+    "popularTours": {
+      "visibleCount": 3,
+      "items": [
+        "Cape Town City Tour",
+        "Cape Peninsula Tour",
+        "Cape Winelands Tour"
+      ],
+      "cardLayout": "Three equal cards; one dominant image and three small stacked images per card; concise text and Explore action",
+      "showUnverifiedRatings": false,
+      "showUnverifiedDurations": false,
+      "showUnverifiedPrices": false,
+      "preserveSafariAndRestOfAfricaElsewhere": true
+    },
+    "whyTravelWithG2A": "Retain",
+    "inspiration": {
+      "preserveExistingCategories": true,
+      "expectedCategories": [
+        "Family Holidays",
+        "Weddings & Honeymoons",
+        "Adventure & Outdoors",
+        "Wildlife & Safari",
+        "Culture & Gastronomy"
+      ],
+      "layout": "Compact horizontal tiles, thumbnail left, title and brief existing description right"
+    },
+    "reviews": {
+      "placement": "Immediately before footer",
+      "style": "Google Business review panel",
+      "realReviewsOnly": true,
+      "neverInventRatingOrReviewCount": true,
+      "ifNotConnected": "Honest connection-needed state plus configurable real profile URL"
+    },
+    "footer": {
+      "photographicBackground": true,
+      "darkOverlay": true,
+      "textMustRemainReadable": true
+    },
+    "aboutPage": "Keep About Us on a separate page"
+  },
+  "packageDefinitions": {
+    "gold": {
+      "label": "Premium",
+      "includes": [
+        "Private return transport",
+        "Collection from hotel/accommodation/agreed address",
+        "Travel between selected stops and agreed drop-off",
+        "Bottled water and non-alcoholic refreshments in vehicle on outbound journey, return journey and while touring",
+        "Standard admission for attractions in confirmed itinerary",
+        "Lunch",
+        "Priority/fast-track only where offered and confirmed",
+        "Premium/specialist experiences only where specifically listed in the confirmed itinerary"
+      ],
+      "exclusionsAndLimits": [
+        "Do not imply every specialist add-on is automatically included"
+      ],
+      "cardPrice": false
+    },
+    "silver": {
+      "label": "Comfort",
+      "includes": [
+        "Private return transport",
+        "Collection from hotel/accommodation/agreed address",
+        "Travel between selected stops and agreed drop-off",
+        "Bottled water and non-alcoholic refreshments in vehicle on outbound journey, return journey and while touring",
+        "Standard admission for attractions in confirmed itinerary"
+      ],
+      "excludes": [
+        "Lunch and meals",
+        "Priority/fast-track entry",
+        "Premium/specialist activities not included as standard admission"
+      ],
+      "cardPrice": false
+    },
+    "bronze": {
+      "label": "Essential",
+      "includes": [
+        "Private transport for selected route",
+        "Collection from hotel/accommodation/agreed address",
+        "Travel between agreed destinations/stops",
+        "Drop-off at agreed location at end of tour"
+      ],
+      "excludes": [
+        "Bottled water and refreshments",
+        "Attraction entrance tickets and activity fees",
+        "Lunch, meals and drinks"
+      ],
+      "paymentClarification": "Visitor pays relevant venues/providers directly for entrance, activities, meals and drinks.",
+      "cardPrice": false
+    }
+  },
+  "selectionJourney": {
+    "strictOrder": true,
+    "stage1": {
+      "trigger": "Click destination or tour",
+      "title": "Select Your Package",
+      "showOnly": [
+        "Gold",
+        "Silver",
+        "Bronze",
+        "plain-language package inclusions/exclusions",
+        "selected destination/tour context"
+      ],
+      "prohibit": [
+        "attraction list",
+        "activity checkboxes",
+        "activity images",
+        "attraction tally"
+      ],
+      "requirePackageSelectionBeforeContinue": true,
+      "defaultPackage": null
+    },
+    "stage2": {
+      "trigger": "Continue after package selection",
+      "title": "Choose Your Attractions",
+      "show": [
+        "relevant attraction list",
+        "specific attraction photo",
+        "specific attraction description",
+        "selected count",
+        "adult count",
+        "child count",
+        "live estimate range",
+        "itemised estimate tally"
+      ],
+      "clickBehaviour": "Clicking an attraction previews its own image and description and changes selected state; add/remove is explicit and immediately updates tally.",
+      "requireAccurateSpecificWinelandsImages": [
+        "Franschhoek",
+        "Stellenbosch",
+        "Paarl"
+      ],
+      "preservePackageOnBack": true,
+      "allowAddRemove": true
+    },
+    "stage3": {
+      "trigger": "Continue from attraction selector",
+      "carryForward": [
+        "destination/tour",
+        "package tier",
+        "selected activity IDs",
+        "selected activity names",
+        "adult count",
+        "child count",
+        "itemised estimate",
+        "estimate range"
+      ],
+      "preserveExistingEnquiryAndQuotationFlow": true,
+      "allowEditWithoutLosingState": true
+    }
+  },
+  "estimate": {
+    "output": "Indicative range, not a fixed quoted price",
+    "liveUpdateOn": [
+      "add attraction",
+      "remove attraction",
+      "change package",
+      "change adult count",
+      "change child count"
+    ],
+    "show": [
+      "each selected attraction as an itemised line",
+      "whether ticket/experience is included, an add-on, or paid directly to venue",
+      "G2A package/transport/service subtotal range",
+      "venue-payable subtotal range where relevant",
+      "overall indicative range"
+    ],
+    "pricingRules": {
+      "gold": "Do not separately charge again for standard admission included by Gold. Premium/specialist add-ons only if not explicitly included in confirmed itinerary.",
+      "silver": "Standard admission included. Lunch, priority entry and premium/specialist experiences are separate.",
+      "bronze": "Transport only; ticket/activity costs paid directly to venues and shown separately from G2A payable total."
+    },
+    "governance": {
+      "reuseCentralPricingConfig": true,
+      "avoidDuplicateCalculators": true,
+      "currentRatesArePlaceholders": true,
+      "existingR250StopAllowanceIsUnapproved": true,
+      "existing10PercentVarianceIsProvisional": true,
+      "doNotInventHiddenRates": true,
+      "unconfiguredRateDisplay": "To be confirmed",
+      "showProvisionalDisclaimer": true,
+      "ensureArithmeticConsistency": true
+    }
+  },
+  "dataAndAssets": {
+    "explicitMappingRequired": true,
+    "stableActivityIDsRequired": true,
+    "noRegexBasedCategoryGuessing": true,
+    "noArrayIndexMapping": true,
+    "imagesMustMatchActualPlace": true,
+    "maintainViteCompatibleAssetPaths": true,
+    "preserveSafari": true,
+    "preserveRestOfAfrica": true,
+    "restOfAfricaRequiresFlexibleCountryOrMultiDestinationPath": true
+  },
+  "preservation": {
+    "keepAboutPage": true,
+    "keepQuotationBuilder": true,
+    "keepQuotationPreview": true,
+    "keepPDFGeneration": true,
+    "keepExistingServerAndEmailIntegration": true,
+    "keepExistingFormValidation": true,
+    "avoidUnrelatedRedesign": true,
+    "doNotMergeToMainBeforeUserApproval": true
+  },
+  "validation": {
+    "commands": [
+      "npm run lint",
+      "npm run build"
+    ],
+    "browserChecksWhenAvailable": [
+      "desktop at approximately 1440px",
+      "mobile at approximately 390px",
+      "destination click opens package-only modal",
+      "package selection continues to a separate attraction-only modal",
+      "new package selection has no default package",
+      "Franschhoek, Stellenbosch and Paarl each show distinct matching images and descriptions",
+      "attraction add/remove changes itemised tally and estimate",
+      "adult/child count changes estimate",
+      "changing package recalculates correctly",
+      "included admissions are not double charged",
+      "Bronze venue-payable costs are distinct from G2A payable costs",
+      "selection carries into enquiry/quotation",
+      "Safari and Rest of Africa remain accessible",
+      "no broken images or browser console errors"
+    ],
+    "reportOnlyChecksActuallyRun": true,
+    "finalBranch": "gemini/g2a-reference-faithful-implementation",
+    "doNotMergeUntilUserApproval": true
+  }
+}
