@@ -266,6 +266,7 @@ export default function App() {
     ? GROUP2AFRICA_CONFIG.categories.find((category) => category.id === getPricingCategoryId(activeModalItem.id))
     : undefined;
   const activeActivity = activeCategory?.activities.find((activity) => activity.id === activeActivityId);
+  const selectedActivityDetails = activeCategory?.activities.filter((activity) => selectedActivityIds.includes(activity.id)) ?? [];
   const liveEstimate = activeCategory && modalSelectedPackage
     ? calculateExperienceEstimate(activeCategory.activities, selectedActivityIds, modalSelectedPackage.toLowerCase() as PackageId, modalAdults, modalChildren)
     : null;
@@ -955,7 +956,7 @@ export default function App() {
            ========================================================= */}
       <section
         id="popular-destinations"
-        className="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
+        className="py-section px-gutter-md md:px-gutter-lg max-w-7xl mx-auto"
       >
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
           <p
@@ -1060,13 +1061,20 @@ export default function App() {
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpenTour(tour); } }}
                 className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-sm border border-light-outline-variant/30 bg-surface-card shadow-sm transition-shadow hover:shadow-md">
                 <div className="p-gutter-sm">
-                  <div className="grid h-52 grid-cols-3 gap-1.5 overflow-hidden sm:h-56">
+                  <div className="grid h-56 grid-cols-3 gap-1.5 overflow-hidden sm:h-60">
                     <div className="col-span-2 min-h-0 overflow-hidden rounded-sm">
                       <img src={tour.images[0].src} alt={tour.images[0].alt} className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105" />
                     </div>
-                    <div className="grid min-h-0 grid-rows-2 gap-1.5">
+                    <div className="grid min-h-0 grid-rows-3 gap-1.5">
                       <div className="min-h-0 overflow-hidden rounded-sm"><img src={tour.images[1].src} alt={tour.images[1].alt} className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105" /></div>
                       <div className="min-h-0 overflow-hidden rounded-sm"><img src={tour.images[2].src} alt={tour.images[2].alt} className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105" /></div>
+                      <div className="min-h-0 overflow-hidden rounded-sm">
+                        <img
+                          src={tour.id === 'tour-cape-town-city' ? IMAGES.campsBay : tour.id === 'tour-cape-peninsula' ? IMAGES.coastalCliffs : IMAGES.romanticWinelands}
+                          alt={tour.id === 'tour-cape-town-city' ? 'Camps Bay on the Cape Town coastline' : tour.id === 'tour-cape-peninsula' ? 'Southern Cape coastal cliffs' : 'Romantic Cape Winelands landscape'}
+                          className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1674,6 +1682,28 @@ export default function App() {
                       <span className="font-label text-label-sm text-brand-orange">{liveEstimate.selectedCount} selected</span>
                     </div>
                     <div className="mt-3 space-y-2 font-body text-body-sm">
+                      {selectedActivityDetails.length > 0 && (
+                        <div className="mb-3 border-b border-light-outline-variant/35 pb-3">
+                          <p className="mb-2 font-label text-label-sm text-text-heading">Selected activity tally</p>
+                          <div className="space-y-2">
+                            {selectedActivityDetails.map((activity, index) => {
+                              const ticketAndActivity = modalAdults * activity.adultPrice + modalChildren * activity.childPrice;
+                              const extraStop = index > 0 ? GROUP2AFRICA_CONFIG.additionalStopCharge : 0;
+                              const itemRange = makeEstimateRange(ticketAndActivity + extraStop);
+                              const rateLabel = getActivityPricingLabel(activity, modalSelectedPackage.toLowerCase() as PackageId);
+                              return (
+                                <div key={activity.id} className="flex items-start justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <p className="font-label text-label-sm text-text-heading">{activity.name}</p>
+                                    <p className="text-[11px] text-text-muted">{rateLabel}{extraStop > 0 ? ' · includes an additional stop allowance' : ''}</p>
+                                  </div>
+                                  <span className="shrink-0 font-label text-label-sm text-text-heading tabular-nums">{formatEstimateRange(itemRange)}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-text-muted">G2A package &amp; service estimate</span>
                         <span className="font-label text-text-heading tabular-nums">{formatEstimateRange(liveEstimate.serviceRange)}</span>
