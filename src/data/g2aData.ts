@@ -122,13 +122,13 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
     alt: 'Premium safari experience in a South African private game reserve',
     badgeTitle: 'GOLD — PREMIUM EXPERIENCE',
     description:
-      'Transport, water, lunch and standard attraction tickets. Priority admission where available.',
+      'Private return transport with collection and drop-off at your accommodation or agreed meeting point. Bottled water and non-alcoholic refreshments are provided in the vehicle for the journey to and from each attraction and while touring. Selected attraction admission tickets, lunch and priority entry where a participating venue offers it are included.',
     includes: [
-      'Private transport and collection.',
-      'Water.',
-      'Lunch.',
-      'Standard admission tickets for included attractions.',
-      'Premium or priority admission where available and confirmed.',
+      'Private return transport: collection from your hotel, accommodation or agreed address, travel between selected stops, and drop-off at the end of the tour.',
+      'Bottled water and non-alcoholic refreshments in the vehicle for the outbound journey, return journey and during the tour.',
+      'Standard admission tickets for the attractions selected in your itinerary.',
+      'Lunch during the tour.',
+      'Priority or fast-track admission where the attraction offers it and availability is confirmed.',
     ],
   },
   {
@@ -136,13 +136,14 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
     image: IMAGES.franschhoekTram,
     alt: 'Franschhoek Wine Tram passing through Cape Winelands vineyards',
     badgeTitle: 'SILVER — COMFORT EXPERIENCE',
-    description: 'Transport, water and standard attraction tickets. Lunch and priority admission are excluded.',
+    description:
+      'Private return transport with collection and drop-off at your accommodation or agreed meeting point. Bottled water and non-alcoholic refreshments are provided in the vehicle on the way to and from attractions and while touring. Standard admission tickets for the attractions selected in your itinerary are included.',
     includes: [
-      'Private transport and collection.',
-      'Water.',
-      'Standard admission tickets for included attractions.',
+      'Private return transport: collection from your hotel, accommodation or agreed address, travel between selected stops, and drop-off at the end of the tour.',
+      'Bottled water and non-alcoholic refreshments in the vehicle for the outbound journey, return journey and while touring.',
+      'Standard admission tickets for the attractions selected in your itinerary.',
     ],
-    excludes: ['Lunch.', 'Premium or fast-track upgrades.'],
+    excludes: ['Lunch and meals (you may stop at a restaurant at your own cost).', 'Priority / fast-track admission.', 'Premium activities and specialist experiences not listed as standard admission.'],
   },
   {
     tier: 'Bronze',
@@ -150,9 +151,13 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
     alt: 'Table Mountain overlooking Cape Town',
     badgeTitle: 'BRONZE — ESSENTIAL EXPERIENCE',
     description:
-      'Transport and collection only. Tickets, activities, meals and drinks are paid separately.',
-    includes: ['Private transport and collection.'],
-    excludes: ['Entrance tickets.', 'Activities.', 'Meals.', 'Drinks and refreshments.'],
+      'Private return transport with collection and drop-off at your accommodation or agreed meeting point, plus travel between the places on your agreed route. This is a transport-only option: you pay each attraction directly for entry, activities, food and drinks.',
+    includes: [
+      'Private return transport with a professional driver.',
+      'Collection from your hotel, accommodation or agreed address and drop-off at the end of the tour.',
+      'Travel between the destinations on the agreed itinerary.',
+    ],
+    excludes: ['Bottled water and refreshments in the vehicle.', 'All attraction entrance tickets and activity fees.', 'Lunch, meals and drinks.'],
   },
 ];
 

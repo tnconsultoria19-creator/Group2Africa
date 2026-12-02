@@ -18,6 +18,14 @@ import {
   TourCategoryCard,
   InspirationCategoryItem,
 } from './data/g2aData';
+import {
+  GROUP2AFRICA_CONFIG,
+  PRICING_DISCLAIMER,
+  formatZar,
+  type ActivityConfig,
+  type CategoryId,
+  type PackageId,
+} from './config/pricingConfig';
 
 const ENQUIRY_DESTINATION_OPTIONS = [
   'Cape Town',
@@ -60,6 +68,122 @@ const SEARCH_INTEREST_TO_ENQUIRY_MAP: Record<string, string> = {
   'Other': 'Other',
 };
 
+
+const getPricingCategoryId = (itemId: string): CategoryId => {
+  if (/(peninsula|adventure|beach)/i.test(itemId)) return 'peninsula';
+  if (/(winelands|wine|honeymoon|gastronomy)/i.test(itemId)) return 'winelands';
+  if (/(safari|wildlife|rest-of-africa)/i.test(itemId)) return 'safari';
+  return 'city';
+};
+
+const getActivityVisual = (activity: ActivityConfig) => {
+  const visuals: Record<string, { src: string; alt: string }> = {
+    'table-mountain': { src: IMAGES.localTableMountain, alt: 'Table Mountain above Cape Town' },
+    'bo-kaap': { src: IMAGES.localBoKaapHouses, alt: 'Colourful Bo-Kaap heritage houses' },
+    'greenmarket-square': { src: IMAGES.localBoKaapHouses, alt: 'Historic Cape Town streets and local market area' },
+    'companys-garden': { src: IMAGES.localTableMountain, alt: 'Historic central Cape Town and Table Mountain' },
+    'va-waterfront': { src: IMAGES.campsBay, alt: 'Cape Town Atlantic coastline' },
+    'robben-island': { src: IMAGES.boKaap, alt: 'Cape Town harbour and Robben Island touring area' },
+    'castle-good-hope': { src: IMAGES.localBoKaapHouses, alt: 'Cape Town heritage architecture' },
+    'district-six': { src: IMAGES.localBoKaapHouses, alt: 'Cape Town heritage neighbourhood' },
+    kirstenbosch: { src: IMAGES.mountainAdventure, alt: 'Cape Town mountain and botanical landscape' },
+    'camps-bay': { src: IMAGES.localCampsBay, alt: 'Camps Bay beach and Twelve Apostles' },
+    'clifton-beaches': { src: IMAGES.localCampsBay, alt: 'Clifton and Atlantic Seaboard beaches' },
+    'hout-bay': { src: IMAGES.localCapePointCoastalRoad, alt: 'Hout Bay and Cape Peninsula coastline' },
+    'seal-island': { src: IMAGES.localCapePointCoastalRoad, alt: 'Cape Peninsula ocean coastline' },
+    'chapmans-peak': { src: IMAGES.localCapePointCoastalRoad, alt: 'Chapman’s Peak scenic coastal drive' },
+    noordhoek: { src: IMAGES.localCapePointCoastalRoad, alt: 'Noordhoek coastal landscape' },
+    'cape-point': { src: IMAGES.localCapePointCoastalRoad, alt: 'Cape Point cliffs and coastline' },
+    'cape-of-good-hope': { src: IMAGES.localCapePointCoastalRoad, alt: 'Cape of Good Hope coastline' },
+    'flying-dutchman': { src: IMAGES.localCapePointCoastalRoad, alt: 'Cape Point lighthouse and cliffs' },
+    'boulders-beach': { src: IMAGES.localBouldersBeach, alt: 'African penguins at Boulders Beach' },
+    'simons-town': { src: IMAGES.localBouldersBeach, alt: 'Simon’s Town and False Bay coast' },
+    muizenberg: { src: IMAGES.localCampsBay, alt: 'Cape coastline and beach scenery' },
+    stellenbosch: { src: IMAGES.capeWinelands, alt: 'Stellenbosch vineyards and mountain scenery' },
+    franschhoek: { src: IMAGES.franschhoekTram, alt: 'Franschhoek Wine Tram and vineyards' },
+    paarl: { src: IMAGES.romanticWinelands, alt: 'Paarl valley and Winelands scenery' },
+    'wine-tasting': { src: IMAGES.culinaryGastronomy, alt: 'Cape Winelands food and wine experience' },
+    'cellar-tours': { src: IMAGES.franschhoekTram, alt: 'Winelands wine estate and cellar experience' },
+    'wine-food-pairing': { src: IMAGES.culinaryGastronomy, alt: 'Cape Winelands food pairing experience' },
+    'vineyard-lunch': { src: IMAGES.culinaryGastronomy, alt: 'Vineyard dining experience' },
+    'franschhoek-wine-tram': { src: IMAGES.franschhoekTram, alt: 'Franschhoek Wine Tram' },
+    'historical-stellenbosch': { src: IMAGES.capeWinelands, alt: 'Historic Stellenbosch and surrounding vineyards' },
+    'local-markets': { src: IMAGES.culinaryGastronomy, alt: 'Local food and craft market experience' },
+    'drakenstein-lion-park': { src: IMAGES.wildlifeSavanna, alt: 'Wildlife conservation experience' },
+    'wildlife-sanctuaries': { src: IMAGES.wildlifeSavanna, alt: 'South African wildlife sanctuary' },
+    'aquila-half-day': { src: IMAGES.aquilaSafari, alt: 'Aquila guided safari game drive' },
+    'aquila-full-day': { src: IMAGES.aquilaSafari, alt: 'Aquila full-day safari experience' },
+    'big-five-game-drive': { src: IMAGES.wildlifeSavanna, alt: 'Big Five wildlife safari' },
+    'quad-bike-safari': { src: IMAGES.wildlifeSavanna, alt: 'Safari quad bike adventure' },
+    'horseback-safari': { src: IMAGES.wildlifeSavanna, alt: 'Guided horseback safari' },
+    'safari-lunch': { src: IMAGES.culinaryGastronomy, alt: 'Safari lodge dining experience' },
+    'overnight-safari': { src: IMAGES.aquilaSafari, alt: 'South African safari lodge and game drive' },
+    'private-safari-transfers': { src: IMAGES.localHeroCapeTown, alt: 'Private road transfer through South Africa' },
+  };
+  return visuals[activity.id] ?? {
+    src: activity.categoryId === 'winelands' ? IMAGES.capeWinelands
+      : activity.categoryId === 'peninsula' ? IMAGES.localCapePointCoastalRoad
+      : activity.categoryId === 'safari' ? IMAGES.aquilaSafari : IMAGES.localHeroCapeTown,
+    alt: activity.name,
+  };
+};
+
+const makeEstimateRange = (amount: number) => {
+  const variance = GROUP2AFRICA_CONFIG.estimateVariancePercent;
+  return {
+    low: Math.max(0, Math.floor((amount * (1 - variance)) / 10) * 10),
+    high: Math.ceil((amount * (1 + variance)) / 10) * 10,
+  };
+};
+
+const calculateExperienceEstimate = (
+  activities: ActivityConfig[], selectedIds: string[], packageId: PackageId,
+  adults: number, children: number,
+) => {
+  const pkg = GROUP2AFRICA_CONFIG.packages[packageId];
+  const selected = activities.filter((activity) => selectedIds.includes(activity.id));
+  const routeExtension = Math.max(0, selected.length - 1) * GROUP2AFRICA_CONFIG.additionalStopCharge;
+  const transport = GROUP2AFRICA_CONFIG.transportBaseCharge + routeExtension;
+  const packageFee = adults * pkg.packageFeeAdult + children * pkg.packageFeeChild;
+  let includedActivityCosts = 0;
+  let additionalServiceCosts = 0;
+  let customerPayableCosts = 0;
+
+  selected.forEach((activity) => {
+    if (activity.pricingType === 'free_sightseeing') return;
+    const amount = adults * activity.adultPrice + children * activity.childPrice;
+    if (packageId === 'bronze') customerPayableCosts += amount;
+    else if (packageId === 'gold' && activity.pricingType !== 'specialist_addon') includedActivityCosts += amount;
+    else if (packageId === 'silver' && activity.pricingType === 'standard_entrance') includedActivityCosts += amount;
+    else additionalServiceCosts += amount;
+  });
+
+  const serviceTotal = transport + packageFee + includedActivityCosts + additionalServiceCosts;
+  const overallTotal = serviceTotal + customerPayableCosts;
+  return {
+    selectedCount: selected.length,
+    transport,
+    packageFee,
+    includedActivityCosts,
+    additionalServiceCosts,
+    customerPayableCosts,
+    serviceRange: makeEstimateRange(serviceTotal),
+    venueRange: makeEstimateRange(customerPayableCosts),
+    overallRange: makeEstimateRange(overallTotal),
+  };
+};
+
+const formatEstimateRange = (range: { low: number; high: number }) =>
+  `${formatZar(range.low)} – ${formatZar(range.high)}`;
+
+const getActivityPricingLabel = (activity: ActivityConfig, packageId: PackageId) => {
+  if (activity.pricingType === 'free_sightseeing') return 'No admission fee recorded';
+  if (packageId === 'bronze') return 'Paid directly at the attraction';
+  if (packageId === 'gold' && activity.pricingType !== 'specialist_addon') return 'Included in the Gold estimate';
+  if (packageId === 'silver' && activity.pricingType === 'standard_entrance') return 'Standard admission included in Silver';
+  return 'Additional activity cost in the estimate';
+};
+
 interface ConfirmedPackageSelection {
   itemId: string;
   title: string;
@@ -67,6 +191,11 @@ interface ConfirmedPackageSelection {
   destination: string;
   experienceCategory: string;
   attractions: string[];
+  activityIds: string[];
+  adults: number;
+  children: number;
+  estimateLow: number;
+  estimateHigh: number;
   packageTier: PackageTier;
 }
 
@@ -84,13 +213,17 @@ export default function App() {
 
   // Unified Two-Column Details & Package Selection Modal State
   const [activeModalItem, setActiveModalItem] = useState<UnifiedModalItem | null>(null);
-  const [modalSelectedAttractions, setModalSelectedAttractions] = useState<string[]>([]);
+  const [selectionStage, setSelectionStage] = useState<'package' | 'attractions'>('package');
+  const [selectedActivityIds, setSelectedActivityIds] = useState<string[]>([]);
+  const [activeActivityId, setActiveActivityId] = useState<string | null>(null);
   const [modalSelectedPackage, setModalSelectedPackage] = useState<PackageTier | null>(null);
   const [modalValidationMessage, setModalValidationMessage] = useState<string | null>(null);
+  const [modalAdults, setModalAdults] = useState(2);
+  const [modalChildren, setModalChildren] = useState(0);
 
   // Per-item memory so reopening a modal preserves the visitor's attraction & package selections
   const [savedSelectionsById, setSavedSelectionsById] = useState<
-    Record<string, { attractions: string[]; packageTier: PackageTier | null }>
+    Record<string, { activityIds: string[]; packageTier: PackageTier | null }>
   >({});
 
   // Confirmed selection carried into the Trip Enquiry Modal
@@ -117,6 +250,13 @@ export default function App() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
   const activePackage = PACKAGE_OPTIONS.find((pkg) => pkg.tier === activePackageTier) ?? null;
+  const activeCategory = activeModalItem
+    ? GROUP2AFRICA_CONFIG.categories.find((category) => category.id === getPricingCategoryId(activeModalItem.id))
+    : undefined;
+  const activeActivity = activeCategory?.activities.find((activity) => activity.id === activeActivityId);
+  const liveEstimate = activeCategory && modalSelectedPackage
+    ? calculateExperienceEstimate(activeCategory.activities, selectedActivityIds, modalSelectedPackage.toLowerCase() as PackageId, modalAdults, modalChildren)
+    : null;
 
   // Close any open modal on Escape key
   useEffect(() => {
@@ -146,14 +286,16 @@ export default function App() {
     return () => window.removeEventListener('scroll', dismissHeroIntro);
   }, []);
 
-  // Open the Unified Two-Column Details & Package Selection Modal
+  // Each destination/tour starts with package selection before attractions.
   const openUnifiedDetailsModal = (item: UnifiedModalItem) => {
     const existing = savedSelectionsById[item.id];
-    const initialAttractions = existing ? existing.attractions : [];
-    const initialPackage = existing ? existing.packageTier : null;
-
-    setModalSelectedAttractions(initialAttractions);
-    setModalSelectedPackage(initialPackage);
+    const category = GROUP2AFRICA_CONFIG.categories.find((entry) => entry.id === getPricingCategoryId(item.id));
+    setSelectedActivityIds(existing?.activityIds ?? []);
+    setModalSelectedPackage(existing?.packageTier ?? null);
+    setActiveActivityId(category?.activities[0]?.id ?? null);
+    setModalAdults(2);
+    setModalChildren(0);
+    setSelectionStage('package');
     setModalValidationMessage(null);
     setActiveModalItem(item);
   };
@@ -215,39 +357,43 @@ export default function App() {
     });
   };
 
-  // Toggle attraction checkbox inside Left Column of Unified Modal
-  const toggleModalAttraction = (attraction: string) => {
-    setModalSelectedAttractions((prev) => {
-      const updated = prev.includes(attraction)
-        ? prev.filter((item) => item !== attraction)
-        : [...prev, attraction];
-
-      if (activeModalItem) {
-        setSavedSelectionsById((map) => ({
-          ...map,
-          [activeModalItem.id]: {
-            attractions: updated,
-            packageTier: modalSelectedPackage,
-          },
-        }));
-      }
-      return updated;
-    });
-  };
-
-  // Select Gold, Silver, or Bronze package in Right Column of Unified Modal
   const handleSelectModalPackage = (tier: PackageTier) => {
     setModalSelectedPackage(tier);
     setModalValidationMessage(null);
     if (activeModalItem) {
       setSavedSelectionsById((map) => ({
         ...map,
-        [activeModalItem.id]: {
-          attractions: modalSelectedAttractions,
-          packageTier: tier,
-        },
+        [activeModalItem.id]: { activityIds: selectedActivityIds, packageTier: tier },
       }));
     }
+  };
+
+  const handleContinueToAttractions = () => {
+    if (!activeModalItem || !modalSelectedPackage || !activeCategory) {
+      setModalValidationMessage('Please select a package before continuing.');
+      return;
+    }
+    setSelectionStage('attractions');
+    setActiveActivityId((current) =>
+      current && activeCategory.activities.some((activity) => activity.id === current)
+        ? current : activeCategory.activities[0]?.id ?? null
+    );
+    setModalValidationMessage(null);
+  };
+
+  const toggleSelectedActivity = (activity: ActivityConfig) => {
+    setSelectedActivityIds((current) => {
+      const updated = current.includes(activity.id)
+        ? current.filter((id) => id !== activity.id)
+        : [...current, activity.id];
+      if (activeModalItem) {
+        setSavedSelectionsById((map) => ({
+          ...map,
+          [activeModalItem.id]: { activityIds: updated, packageTier: modalSelectedPackage },
+        }));
+      }
+      return updated;
+    });
   };
 
   // Open the Main Trip Enquiry Modal (either directly from CTAs/Search or via "Continue With This Package")
@@ -277,6 +423,8 @@ export default function App() {
     if (options?.fromPackageModal) {
       const sel = options.fromPackageModal;
       setConfirmedSelection(sel);
+      setAdultsCount(String(sel.adults));
+      setChildrenCount(String(sel.children));
 
       // Update destination without stale defaults
       if (ENQUIRY_DESTINATION_OPTIONS.includes(sel.destination)) {
@@ -305,29 +453,23 @@ export default function App() {
     setEnquiryModalOpen(true);
   };
 
-  // Handler for "Continue With This Package" button inside the Two-Column Details Modal
   const handleContinueWithPackage = () => {
-    if (!activeModalItem) return;
-
-    if (!modalSelectedPackage) {
-      setModalValidationMessage(
-        'Please select a package (Gold, Silver or Bronze) before continuing.'
-      );
-      return;
-    }
-
-    const deduplicatedAttractions = Array.from(new Set(modalSelectedAttractions));
-
+    if (!activeModalItem || !activeCategory || !modalSelectedPackage || !liveEstimate) return;
+    const chosenActivities = activeCategory.activities.filter((activity) => selectedActivityIds.includes(activity.id));
     const selection: ConfirmedPackageSelection = {
       itemId: activeModalItem.id,
       title: activeModalItem.title,
       categoryLabel: activeModalItem.categoryLabel,
       destination: activeModalItem.enquiryDestinationValue,
       experienceCategory: activeModalItem.enquiryExperienceValue,
-      attractions: deduplicatedAttractions,
+      attractions: chosenActivities.map((activity) => activity.name),
+      activityIds: chosenActivities.map((activity) => activity.id),
+      adults: modalAdults,
+      children: modalChildren,
+      estimateLow: liveEstimate.overallRange.low,
+      estimateHigh: liveEstimate.overallRange.high,
       packageTier: modalSelectedPackage,
     };
-
     openTripEnquiry({ fromPackageModal: selection });
   };
 
@@ -358,22 +500,27 @@ export default function App() {
     }
   };
 
-  // Remove a single attraction from the confirmed selection inside the Enquiry Modal
   const handleRemoveConfirmedAttraction = (attractionToRemove: string) => {
     if (!confirmedSelection) return;
-    const updatedAttractions = confirmedSelection.attractions.filter(
-      (a) => a !== attractionToRemove
-    );
+    const updatedAttractions = confirmedSelection.attractions.filter((name) => name !== attractionToRemove);
+    const updatedActivityIds = confirmedSelection.activityIds.filter((id) => {
+      const category = GROUP2AFRICA_CONFIG.categories.find((entry) => entry.activities.some((activity) => activity.id === id));
+      return category?.activities.find((activity) => activity.id === id)?.name !== attractionToRemove;
+    });
+    const category = GROUP2AFRICA_CONFIG.categories.find((entry) => entry.activities.some((activity) => updatedActivityIds.includes(activity.id)));
+    const estimate = category
+      ? calculateExperienceEstimate(category.activities, updatedActivityIds, confirmedSelection.packageTier.toLowerCase() as PackageId, confirmedSelection.adults, confirmedSelection.children)
+      : null;
     setConfirmedSelection({
       ...confirmedSelection,
       attractions: updatedAttractions,
+      activityIds: updatedActivityIds,
+      estimateLow: estimate?.overallRange.low ?? confirmedSelection.estimateLow,
+      estimateHigh: estimate?.overallRange.high ?? confirmedSelection.estimateHigh,
     });
     setSavedSelectionsById((map) => ({
       ...map,
-      [confirmedSelection.itemId]: {
-        attractions: updatedAttractions,
-        packageTier: confirmedSelection.packageTier,
-      },
+      [confirmedSelection.itemId]: { activityIds: updatedActivityIds, packageTier: confirmedSelection.packageTier },
     }));
   };
 
@@ -829,7 +976,7 @@ export default function App() {
               onClick={() => handleOpenDestination(dest)}
               className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             >
-              <div className="h-44 sm:h-48 w-full overflow-hidden rounded-sm bg-light-surface-container">
+              <div className="aspect-[3/4] w-full overflow-hidden rounded-sm bg-light-surface-container shadow-sm">
                 <img
                   src={dest.image}
                   alt={dest.alt}
@@ -888,58 +1035,39 @@ export default function App() {
       {/* =========================================================
            SECTION 4: MOST POPULAR TOURS (#popular-tours)
            ========================================================= */}
-      <section
-        id="popular-tours"
-        className="py-section px-gutter-md md:px-gutter-lg bg-light-surface-container-low/60 border-y border-light-outline-variant/25"
-      >
-        <div className="max-w-6xl mx-auto">
+      <section id="popular-tours" className="py-section px-gutter-md md:px-gutter-lg bg-light-surface-container-low/60 border-y border-light-outline-variant/25">
+        <div className="max-w-7xl mx-auto">
           <div className="mb-gutter-xl">
-            <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
-              EXPLORE OUR TOURS
-            </p>
-            <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-xs">
-              Discover Our Most Popular Tours
-            </h2>
-            <p className="font-body text-body-md text-text-muted max-w-lg text-pretty">
-              Explore three signature journeys through Cape Town, the Cape Peninsula and the Winelands.
-            </p>
+            <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">EXPLORE OUR TOURS</p>
+            <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-xs">Discover Our Most Popular Tours</h2>
+            <p className="font-body text-body-md text-text-muted max-w-lg text-pretty">Explore Cape Town, the Cape Peninsula and the Cape Winelands through three signature journeys.</p>
           </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] lg:grid-rows-2 gap-gutter-lg lg:min-h-[560px]">
-            {POPULAR_TOUR_CARDS.slice(0, 3).map((tour, idx) => (
-              <article
-                key={tour.id}
-                onClick={() => handleOpenTour(tour)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleOpenTour(tour);
-                  }
-                }}
-                className={`group flex overflow-hidden rounded-sm border border-light-outline-variant/30 bg-surface-card shadow-sm cursor-pointer hover:shadow-md transition-shadow ${idx === 0 ? 'flex-col lg:row-span-2' : 'flex-col sm:flex-row min-h-[220px]'}`}
-              >
-                <div className={`${idx === 0 ? 'h-72 sm:h-80' : 'h-48 sm:h-auto sm:min-h-[220px] sm:w-[42%]'} shrink-0 overflow-hidden`}>
-                  <img
-                    src={tour.images[0].src}
-                    alt={tour.images[0].alt}
-                    className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
-                  />
-                </div>
-                <div className={`flex flex-1 flex-col justify-between gap-gutter-md p-gutter-md ${idx === 0 ? 'sm:p-gutter-lg' : ''}`}>
-                  <div>
-                    <h3 className={`font-headline text-text-heading group-hover:text-brand-orange transition-colors ${idx === 0 ? 'text-headline-md sm:text-headline-lg' : 'text-headline-sm'}`}>
-                      {tour.title}
-                    </h3>
-                    <p className="mt-2 font-body text-body-sm text-text-muted">
-                      {tour.description}
-                    </p>
+          <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-3">
+            {POPULAR_TOUR_CARDS.slice(0, 3).map((tour) => (
+              <article key={tour.id} onClick={() => handleOpenTour(tour)} role="button" tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpenTour(tour); } }}
+                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-sm border border-light-outline-variant/30 bg-surface-card shadow-sm transition-shadow hover:shadow-md">
+                <div className="p-gutter-sm">
+                  <div className="grid h-52 grid-cols-3 gap-1.5 overflow-hidden sm:h-56">
+                    <div className="col-span-2 min-h-0 overflow-hidden rounded-sm">
+                      <img src={tour.images[0].src} alt={tour.images[0].alt} className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105" />
+                    </div>
+                    <div className="grid min-h-0 grid-rows-2 gap-1.5">
+                      <div className="min-h-0 overflow-hidden rounded-sm"><img src={tour.images[1].src} alt={tour.images[1].alt} className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105" /></div>
+                      <div className="min-h-0 overflow-hidden rounded-sm"><img src={tour.images[2].src} alt={tour.images[2].alt} className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105" /></div>
+                    </div>
                   </div>
-                  <span className="inline-flex items-center gap-2 font-label text-label-sm text-brand-blue">
-                    View Details
-                    <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
-                  </span>
+                </div>
+                <div className="flex flex-1 flex-col px-gutter-md pb-gutter-md pt-gutter-xs">
+                  <p className="mb-1 inline-flex items-center gap-1 font-label text-label-sm text-brand-orange">
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">location_on</span>
+                    {tour.id === 'tour-cape-town-city' ? 'Cape Town, South Africa' : tour.id === 'tour-cape-peninsula' ? 'Cape Peninsula, South Africa' : 'Cape Winelands, South Africa'}
+                  </p>
+                  <h3 className="font-headline text-headline-md text-text-heading group-hover:text-brand-orange transition-colors">{tour.title}</h3>
+                  <p className="mt-2 flex-1 font-body text-body-sm leading-relaxed text-text-muted">{tour.description}</p>
+                  <div className="mt-gutter-md flex items-center justify-end border-t border-light-outline-variant/30 pt-gutter-sm">
+                    <span className="inline-flex items-center gap-2 rounded-sm bg-brand-orange px-gutter-md py-2 font-label text-label-sm text-white">Explore<span className="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span></span>
+                  </div>
                 </div>
               </article>
             ))}
@@ -1111,23 +1239,33 @@ export default function App() {
       </section>
 
       {/* =========================================================
-           SECTION 7: GUEST REVIEWS
+           SECTION 7: GOOGLE REVIEWS
            ========================================================= */}
-      <section id="reviews" className="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto">
-          <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
-            GUEST FEEDBACK
-          </p>
-          <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-sm">
-            Guest Reviews
-          </h2>
-          <div className="mt-gutter-lg rounded-sm border border-light-outline-variant/30 bg-surface-card px-gutter-lg py-gutter-xl">
-            <span className="material-symbols-outlined text-3xl text-brand-orange" aria-hidden="true">
-              format_quote
-            </span>
-            <p className="mt-gutter-sm font-body text-body-md text-text-muted">
-              Verified guest reviews will be featured here.
-            </p>
+      <section id="reviews" className="bg-light-surface-container-low/55 py-section px-gutter-md md:px-gutter-lg">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-gutter-lg text-center">
+            <p className="font-label text-label-sm uppercase tracking-[0.18em] text-brand-orange">GUEST FEEDBACK</p>
+            <h2 className="mt-1 font-headline text-headline-lg text-text-heading">Google Reviews</h2>
+          </div>
+          <div className="mx-auto max-w-4xl overflow-hidden rounded-lg border border-light-outline-variant/35 bg-surface-card shadow-sm">
+            <div className="flex flex-col gap-4 border-b border-light-outline-variant/30 px-gutter-lg py-gutter-md sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-light-outline-variant/40 bg-white font-display text-2xl font-bold" aria-label="Google"><span className="text-[#4285F4]">G</span></span>
+                <div><p className="font-headline text-headline-sm text-text-heading">G2A Tours &amp; Safaris</p><p className="font-body text-body-sm text-text-muted">Google Business reviews</p></div>
+              </div>
+              <a href="https://www.google.com/search?q=G2A+Tours+%26+Safaris+reviews" target="_blank" rel="noreferrer"
+                className="inline-flex items-center justify-center rounded-sm border border-light-outline-variant/60 px-gutter-md py-2 font-label text-label-sm text-text-heading hover:bg-light-surface-container">Find us on Google</a>
+            </div>
+            <div className="grid grid-cols-1 gap-gutter-lg px-gutter-lg py-gutter-xl sm:grid-cols-[0.8fr_1.2fr] sm:items-center">
+              <div className="border-b border-light-outline-variant/30 pb-gutter-lg text-center sm:border-b-0 sm:border-r sm:pb-0 sm:pr-gutter-xl">
+                <p className="font-label text-label-sm text-text-muted">Customer feedback</p>
+                <p className="mt-2 font-headline text-headline-md text-text-heading">Reviews coming soon</p>
+                <p className="mt-1 font-body text-body-sm text-text-muted">Verified Google ratings will appear here once the G2A Business Profile is connected.</p>
+              </div>
+              <div><div className="flex items-center gap-2"><span className="material-symbols-outlined text-2xl text-brand-blue" aria-hidden="true">rate_review</span><h3 className="font-headline text-headline-sm text-text-heading">Have you travelled with us?</h3></div>
+                <p className="mt-2 font-body text-body-sm leading-relaxed text-text-muted">Your feedback helps future travellers plan with confidence. Verified customer comments and ratings will appear in this section.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1347,210 +1485,214 @@ export default function App() {
       </footer>
 
       {/* =========================================================
-           MODAL 1: REUSABLE TWO-COLUMN DETAILS & PACKAGE SELECTION MODAL
-           Left Column: Destination/Tour Image, Title, Description, Vertical "Choose Your Attractions"
-           Right Column: "Select Your Package" (GOLD, SILVER, BRONZE) + "Continue With This Package"
+           MODAL 1: SELECT YOUR PACKAGE — no attraction controls here
            ========================================================= */}
-      {activeModalItem && (
-        <div
-          id="details-package-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="details-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setActiveModalItem(null);
-              setModalValidationMessage(null);
-            }
-          }}
-          className="fixed inset-0 z-50 bg-dark-surface/65 flex items-center justify-center p-gutter-md overflow-y-auto"
-        >
-          <div className="bg-surface-card rounded shadow-xl max-w-5xl w-full p-gutter-lg md:p-gutter-xl relative my-6 max-h-[92vh] overflow-y-auto">
-            {/* Close Button */}
-            <button
-              type="button"
-              aria-label="Close details modal"
-              onClick={() => {
-                setActiveModalItem(null);
-                setModalValidationMessage(null);
-              }}
-              className="absolute top-4 right-4 w-9 h-9 rounded-sm text-text-muted hover:text-text-heading hover:bg-light-surface-container flex items-center justify-center transition-colors"
-            >
-              <span className="material-symbols-outlined" aria-hidden="true">
-                close
-              </span>
+      {activeModalItem && selectionStage === 'package' && (
+        <div id="package-choice-modal" role="dialog" aria-modal="true" aria-labelledby="package-choice-title"
+          onClick={(e) => { if (e.target === e.currentTarget) setActiveModalItem(null); }}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md">
+          <div className="relative my-6 w-full max-w-4xl rounded-sm bg-surface-card p-gutter-lg shadow-xl sm:p-gutter-xl">
+            <button type="button" aria-label="Close package selection" onClick={() => setActiveModalItem(null)}
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-text-muted hover:bg-light-surface-container">
+              <span className="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
-              {/* LEFT COLUMN — DESTINATION AND ATTRACTION SELECTION */}
-              <div className="lg:col-span-6 flex flex-col gap-gutter-md">
-                {/* One large destination photograph */}
-                <div className="w-full h-56 sm:h-64 rounded-sm overflow-hidden shadow-sm">
-                  <img
-                    src={activeModalItem.image}
-                    alt={activeModalItem.alt}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                {/* Title & Short Description */}
-                <div>
-                  <span className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">
-                    {activeModalItem.categoryLabel}
-                  </span>
-                  <h3
-                    id="details-modal-title"
-                    className="font-headline text-headline-md text-text-heading mt-0.5"
-                  >
-                    {activeModalItem.title}
-                  </h3>
-                  <p className="font-body text-body-md text-text-muted mt-1">
-                    {activeModalItem.description}
-                  </p>
-                </div>
-
-                {/* Choose Your Attractions — Vertically Organised Selectable List */}
-                <div className="pt-gutter-sm border-t border-light-outline-variant/40">
-                  <div className="flex items-center justify-between gap-2 mb-gutter-sm">
-                    <h4 className="font-headline text-headline-sm text-text-heading">
-                      Choose Your Attractions
-                    </h4>
-                    <span className="font-body text-body-sm text-text-muted">
-                      {modalSelectedAttractions.length} selected
+            <div className="mb-gutter-lg pr-10">
+              <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">G2A TOURS &amp; SAFARIS</p>
+              <h2 id="package-choice-title" className="mt-1 font-headline text-headline-lg text-text-heading">Select Your Package</h2>
+              <p className="mt-2 max-w-2xl font-body text-body-md text-text-muted">
+                Choose how you would like transport, refreshments, attraction tickets and meals arranged.
+              </p>
+              <p className="mt-2 font-label text-label-sm text-brand-navy">Selected journey: {activeModalItem.title}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-3" role="radiogroup" aria-label="Choose Gold, Silver or Bronze">
+              {PACKAGE_OPTIONS.map((pkg) => {
+                const selected = modalSelectedPackage === pkg.tier;
+                return (
+                  <button key={pkg.tier} type="button" role="radio" aria-checked={selected}
+                    onClick={() => handleSelectModalPackage(pkg.tier)}
+                    className={`flex h-full flex-col rounded-sm border p-gutter-md text-left transition-all ${selected ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm' : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/50'}`}>
+                    <span className="flex w-full items-center justify-between gap-2">
+                      <span className="font-headline text-headline-md text-text-heading">{pkg.tier}</span>
+                      <span className={`material-symbols-outlined text-xl ${selected ? 'text-brand-orange' : 'text-text-muted'}`} aria-hidden="true">
+                        {selected ? 'radio_button_checked' : 'radio_button_unchecked'}
+                      </span>
                     </span>
-                  </div>
+                    <span className="mt-1 font-label text-label-sm uppercase tracking-wide text-brand-orange">
+                      {pkg.tier === 'Gold' ? 'Premium' : pkg.tier === 'Silver' ? 'Comfort' : 'Essential'}
+                    </span>
+                    <span className="mt-3 font-body text-body-sm leading-relaxed text-text-muted">{pkg.description}</span>
+                    <span className="mt-4 block font-label text-label-sm text-text-heading">Included</span>
+                    <ul className="mt-2 space-y-2">
+                      {pkg.includes.map((feature) => (
+                        <li key={feature} className="flex items-start gap-2 font-body text-body-sm text-text-heading">
+                          <span className="material-symbols-outlined mt-0.5 text-base text-brand-orange" aria-hidden="true">check_circle</span><span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {pkg.excludes && pkg.excludes.length > 0 && (
+                      <>
+                        <span className="mt-4 block border-t border-light-outline-variant/35 pt-3 font-label text-label-sm text-text-heading">Not Included</span>
+                        <ul className="mt-2 space-y-2">
+                          {pkg.excludes.map((feature) => (
+                            <li key={feature} className="flex items-start gap-2 font-body text-body-sm text-text-muted">
+                              <span className="material-symbols-outlined mt-0.5 text-base text-text-muted" aria-hidden="true">remove_circle_outline</span><span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {modalValidationMessage && <p className="mt-gutter-sm font-body text-body-sm text-light-error">{modalValidationMessage}</p>}
+            <div className="mt-gutter-lg flex flex-col-reverse justify-end gap-gutter-sm sm:flex-row">
+              <button type="button" onClick={() => setActiveModalItem(null)}
+                className="rounded-sm border border-light-outline-variant px-gutter-lg py-3 font-label text-label-sm text-text-heading hover:bg-light-surface-container">Close</button>
+              <button type="button" disabled={!modalSelectedPackage} onClick={handleContinueToAttractions}
+                className={`rounded-sm px-gutter-lg py-3 font-label text-label-sm transition-colors ${modalSelectedPackage ? 'bg-brand-orange text-white hover:bg-light-secondary' : 'cursor-not-allowed bg-light-surface-container-high text-text-muted'}`}>
+                Continue to Attractions
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
-                  <div className="flex flex-col divide-y divide-light-outline-variant/30 border border-light-outline-variant/50 rounded-sm bg-surface-card">
-                    {activeModalItem.attractions.map((attraction) => {
-                      const isChecked = modalSelectedAttractions.includes(attraction);
-                      return (
-                        <label
-                          key={attraction}
-                          className={`flex items-center gap-3 px-gutter-md py-2.5 cursor-pointer transition-colors ${
-                            isChecked
-                              ? 'bg-light-surface-container-low/70 text-text-heading'
-                              : 'text-text-muted hover:bg-light-surface-container-low/40'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => toggleModalAttraction(attraction)}
-                            className="h-4 w-4 rounded-sm border-light-outline text-brand-orange focus:ring-brand-orange cursor-pointer"
-                          />
-                          <span className="font-body text-body-sm text-text-heading flex-1">
-                            {attraction}
-                          </span>
-                          {isChecked && (
-                            <span
-                              className="material-symbols-outlined text-brand-orange text-base"
-                              aria-hidden="true"
-                            >
-                              check
-                            </span>
-                          )}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
+      {/* =========================================================
+           MODAL 2: SELECT ATTRACTIONS WITH LIVE ESTIMATE
+           ========================================================= */}
+      {activeModalItem && selectionStage === 'attractions' && activeCategory && modalSelectedPackage && (
+        <div id="attraction-builder-modal" role="dialog" aria-modal="true" aria-labelledby="attraction-builder-title"
+          onClick={(e) => { if (e.target === e.currentTarget) setActiveModalItem(null); }}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md">
+          <div className="relative my-4 flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-sm bg-surface-card shadow-xl">
+            <div className="flex items-start justify-between gap-4 border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
+              <div>
+                <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">{activeModalItem.title} · {modalSelectedPackage} Package</p>
+                <h2 id="attraction-builder-title" className="mt-1 font-headline text-headline-lg text-text-heading">Choose Your Attractions</h2>
+                <p className="mt-1 font-body text-body-sm text-text-muted">Select a place to see its photograph and description, then add it to your itinerary.</p>
               </div>
+              <button type="button" aria-label="Close attraction selection" onClick={() => setActiveModalItem(null)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-light-surface-container">
+                <span className="material-symbols-outlined" aria-hidden="true">close</span>
+              </button>
+            </div>
 
-              {/* RIGHT COLUMN — SELECT YOUR PACKAGE */}
-              <div className="lg:col-span-6 flex flex-col gap-gutter-md lg:pt-1">
-                <div>
-                  <span className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">
-                    Tailored Travel Options
-                  </span>
-                  <h4 className="font-headline text-headline-md text-text-heading mt-0.5">
-                    Select Your Package
-                  </h4>
-                  <p className="font-body text-body-sm text-text-muted mt-1">
-                    Choose the level of inclusion that best suits your travel preferences.
-                  </p>
+            <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[0.9fr_1.1fr]">
+              <div className="border-b border-light-outline-variant/35 p-gutter-md lg:overflow-y-auto lg:border-b-0 lg:border-r sm:p-gutter-lg">
+                <div className="mb-gutter-md grid grid-cols-2 gap-gutter-sm">
+                  <label className="font-label text-label-sm text-text-heading">Adults
+                    <input type="number" min="1" max="50" value={modalAdults}
+                      onChange={(e) => setModalAdults(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
+                      className="mt-1 w-full rounded-sm border border-light-outline-variant px-3 py-2 font-body text-body-sm" />
+                  </label>
+                  <label className="font-label text-label-sm text-text-heading">Children
+                    <input type="number" min="0" max="30" value={modalChildren}
+                      onChange={(e) => setModalChildren(Math.max(0, Math.min(30, Number(e.target.value) || 0)))}
+                      className="mt-1 w-full rounded-sm border border-light-outline-variant px-3 py-2 font-body text-body-sm" />
+                  </label>
                 </div>
-
-                {/* Package Cards: GOLD, SILVER, BRONZE */}
-                <div className="flex flex-col gap-gutter-sm" role="radiogroup" aria-label="Select Your Package">
-                  {PACKAGE_OPTIONS.map((pkg) => {
-                    const isSelected = modalSelectedPackage === pkg.tier;
-                    const packageLabel =
-                      pkg.tier === 'Gold'
-                        ? 'Premium'
-                        : pkg.tier === 'Silver'
-                          ? 'Comfort'
-                          : 'Essential';
+                <div className="mb-gutter-sm flex items-center justify-between gap-2">
+                  <h3 className="font-headline text-headline-sm text-text-heading">Available Places &amp; Activities</h3>
+                  <span className="font-label text-label-sm text-brand-orange">{selectedActivityIds.length} selected</span>
+                </div>
+                <div className="space-y-2">
+                  {activeCategory.activities.map((activity) => {
+                    const visual = getActivityVisual(activity);
+                    const selected = selectedActivityIds.includes(activity.id);
+                    const active = activeActivityId === activity.id;
                     return (
-                      <button
-                        key={pkg.tier}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() => handleSelectModalPackage(pkg.tier)}
-                        className={`w-full text-left flex items-start gap-3 p-gutter-md rounded-sm border transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'border-2 border-brand-orange bg-brand-orange/5'
-                            : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/60'
-                        }`}
-                      >
-                        <span
-                          className={`material-symbols-outlined text-xl mt-0.5 ${
-                            isSelected ? 'text-brand-orange' : 'text-text-muted'
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {isSelected ? 'radio_button_checked' : 'radio_button_unchecked'}
-                        </span>
+                      <button key={activity.id} type="button" onClick={() => setActiveActivityId(activity.id)}
+                        className={`flex w-full items-center gap-3 rounded-sm border p-2 text-left transition-colors ${active ? 'border-brand-orange bg-brand-orange/5' : selected ? 'border-brand-blue/40 bg-light-surface-container-low/50' : 'border-light-outline-variant/40 hover:border-brand-blue/50'}`}>
+                        <img src={visual.src} alt={visual.alt} className="h-16 w-20 shrink-0 rounded-sm object-cover" />
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-center justify-between gap-2">
-                            <span className="font-headline text-headline-sm text-text-heading">
-                              {pkg.tier} <span className="font-label text-label-sm text-text-muted">— {packageLabel}</span>
-                            </span>
-                            {isSelected && (
-                              <span className="font-label text-label-sm text-brand-orange shrink-0">
-                                Selected
-                              </span>
-                            )}
-                          </span>
-                          <span className="block font-body text-body-sm text-text-muted mt-1">
-                            {pkg.description}
-                          </span>
+                          <span className="block font-label text-label-lg text-text-heading">{activity.name}</span>
+                          <span className="mt-0.5 block font-body text-body-sm text-text-muted">{activity.duration ?? 'Duration arranged to suit your itinerary'}</span>
                         </span>
+                        {selected && <span className="material-symbols-outlined text-brand-orange" aria-hidden="true">check_circle</span>}
                       </button>
                     );
                   })}
-                {/* Validation feedback if package not chosen */}
-                {modalValidationMessage && (
-                  <p className="font-body text-body-sm text-light-error">
-                    {modalValidationMessage}
+                </div>
+                {activeModalItem.id.includes('rest-of-africa') && (
+                  <p className="mt-gutter-md rounded-sm bg-light-surface-container-low p-gutter-sm font-body text-body-sm text-text-muted">
+                    For wider African extensions such as Victoria Falls, Namibia or East Africa, add your preferred countries in the enquiry notes and we will prepare a tailored itinerary.
                   </p>
                 )}
+              </div>
 
-                {/* Bottom Action: Continue With This Package */}
-                <div className="pt-gutter-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-gutter-sm">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveModalItem(null);
-                      setModalValidationMessage(null);
-                    }}
-                    className="px-gutter-md py-2.5 rounded-sm border border-light-outline-variant text-text-heading font-label text-label-sm hover:bg-light-surface-container transition-colors"
-                  >
-                    Close
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!modalSelectedPackage}
-                    onClick={handleContinueWithPackage}
-                    className={`px-gutter-lg py-3 rounded-sm font-label text-label-lg transition-colors shadow-sm ${
-                      modalSelectedPackage
-                        ? 'bg-brand-orange text-light-on-primary hover:bg-light-secondary cursor-pointer'
-                        : 'bg-light-surface-container-high text-text-muted cursor-not-allowed'
-                    }`}
-                  >
-                    Continue With This Package
-                  </button>
-                </div>
+              <div className="flex min-h-0 flex-col p-gutter-md sm:p-gutter-lg lg:overflow-y-auto">
+                {activeActivity ? (
+                  <>
+                    {(() => {
+                      const visual = getActivityVisual(activeActivity);
+                      const selected = selectedActivityIds.includes(activeActivity.id);
+                      return (
+                        <>
+                          <div className="relative h-52 shrink-0 overflow-hidden rounded-sm sm:h-64">
+                            <img src={visual.src} alt={visual.alt} className="h-full w-full object-cover" />
+                          </div>
+                          <div className="mt-gutter-md">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <h3 className="font-headline text-headline-md text-text-heading">{activeActivity.name}</h3>
+                              <span className="rounded-full bg-light-surface-container px-3 py-1 font-label text-label-sm text-text-muted">
+                                {getActivityPricingLabel(activeActivity, modalSelectedPackage.toLowerCase() as PackageId)}
+                              </span>
+                            </div>
+                            <p className="mt-2 font-body text-body-md leading-relaxed text-text-muted">{activeActivity.description}</p>
+                            {activeActivity.duration && <p className="mt-2 font-label text-label-sm text-text-heading">Suggested time: {activeActivity.duration}</p>}
+                            {activeActivity.availabilityNote && <p className="mt-2 font-body text-body-sm text-text-muted">{activeActivity.availabilityNote}</p>}
+                            {activeActivity.ageRestriction && <p className="mt-2 font-body text-body-sm text-text-muted">{activeActivity.ageRestriction}</p>}
+                          </div>
+                          <button type="button" onClick={() => toggleSelectedActivity(activeActivity)}
+                            className={`mt-gutter-md inline-flex w-full items-center justify-center gap-2 rounded-sm px-gutter-lg py-3 font-label text-label-sm transition-colors ${selected ? 'border border-light-outline-variant text-text-heading hover:bg-light-surface-container' : 'bg-brand-blue text-white hover:bg-light-primary'}`}>
+                            <span className="material-symbols-outlined text-base" aria-hidden="true">{selected ? 'remove_circle_outline' : 'add_circle_outline'}</span>
+                            {selected ? 'Remove from Itinerary' : 'Add to Itinerary'}
+                          </button>
+                        </>
+                      );
+                    })()}
+                  </>
+                ) : <div className="flex flex-1 items-center justify-center p-gutter-xl text-center font-body text-body-sm text-text-muted">Select a place to view its details.</div>}
+
+                {liveEstimate && (
+                  <div className="mt-gutter-lg rounded-sm border border-light-outline-variant/45 bg-light-surface-container-low/60 p-gutter-md">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-headline text-headline-sm text-text-heading">Your Estimate</h3>
+                      <span className="font-label text-label-sm text-brand-orange">{liveEstimate.selectedCount} selected</span>
+                    </div>
+                    <div className="mt-3 space-y-2 font-body text-body-sm">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-text-muted">G2A package &amp; service estimate</span>
+                        <span className="font-label text-text-heading tabular-nums">{formatEstimateRange(liveEstimate.serviceRange)}</span>
+                      </div>
+                      {liveEstimate.customerPayableCosts > 0 && (
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-text-muted">Attraction fees paid at venues</span>
+                          <span className="font-label text-text-heading tabular-nums">{formatEstimateRange(liveEstimate.venueRange)}</span>
+                        </div>
+                      )}
+                      <div className="flex items-start justify-between gap-3 border-t border-light-outline-variant/35 pt-3">
+                        <span className="font-headline text-headline-sm text-text-heading">Overall trip estimate</span>
+                        <span className="text-right font-headline text-headline-sm text-brand-orange tabular-nums">{formatEstimateRange(liveEstimate.overallRange)}</span>
+                      </div>
+                    </div>
+                    <p className="mt-3 font-body text-[11px] leading-relaxed text-text-muted">{PRICING_DISCLAIMER}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse gap-gutter-sm border-t border-light-outline-variant/35 px-gutter-md py-gutter-md sm:flex-row sm:items-center sm:justify-between sm:px-gutter-lg">
+              <button type="button" onClick={() => { setSelectionStage('package'); setModalValidationMessage(null); }}
+                className="inline-flex items-center justify-center gap-2 rounded-sm border border-light-outline-variant px-gutter-lg py-3 font-label text-label-sm text-text-heading hover:bg-light-surface-container">
+                <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>Back to Packages
+              </button>
+              <div className="flex flex-col-reverse gap-gutter-sm sm:flex-row">
+                <button type="button" onClick={() => setActiveModalItem(null)}
+                  className="rounded-sm border border-light-outline-variant px-gutter-lg py-3 font-label text-label-sm text-text-heading hover:bg-light-surface-container">Close</button>
+                <button type="button" onClick={handleContinueWithPackage}
+                  className="rounded-sm bg-brand-orange px-gutter-lg py-3 font-label text-label-sm text-white hover:bg-light-secondary">Continue With This Selection</button>
               </div>
             </div>
           </div>
@@ -1679,6 +1821,9 @@ export default function App() {
                     <h4 className="font-headline text-headline-sm text-text-heading">
                       {confirmedSelection.title} — {confirmedSelection.packageTier} Package
                     </h4>
+                    <p className="mt-1 font-label text-label-sm text-brand-orange">
+                      Indicative estimate: {formatZar(confirmedSelection.estimateLow)} – {formatZar(confirmedSelection.estimateHigh)}
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -1765,6 +1910,9 @@ export default function App() {
                       </p>
                       <p>
                         <strong>Selected Package:</strong> {confirmedSelection.packageTier} Package
+                      </p>
+                      <p>
+                        <strong>Indicative Estimate:</strong> {formatZar(confirmedSelection.estimateLow)} – {formatZar(confirmedSelection.estimateHigh)}
                       </p>
                       <p>
                         <strong>Selected Attractions:</strong>{' '}

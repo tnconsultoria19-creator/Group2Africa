@@ -52,7 +52,9 @@ export interface PackageConfig {
 }
 
 export const PRICING_DISCLAIMER =
-  'Placeholder Rate Notice: All ZAR amounts shown are configurable placeholder rates for estimation purposes only until Group2Africa confirms final commercial transport, supplier, and ticket rates.';
+  'Indicative planning estimate only. These amounts use editable placeholder rates and a 10% planning range; they are not a confirmed offer or booking price. Final pricing must be confirmed by G2A after checking travel dates, group size, route, venue tariffs and supplier availability.';
+
+export const ESTIMATE_VARIANCE_PERCENT = 0.10;
 
 export const COMPANY_CONTACT = {
   brandName: 'Group2Africa',
@@ -68,10 +70,13 @@ export const COMPANY_CONTACT = {
 };
 
 export const GROUP2AFRICA_CONFIG = {
+  estimateVariancePercent: ESTIMATE_VARIANCE_PERCENT,
   currency: 'ZAR',
   currencySymbol: 'R',
   /** Configurable placeholder private vehicle & driver transport charge per primary route */
   transportBaseCharge: 1850,
+  /** Configurable placeholder allowance for each selected itinerary stop after the first */
+  additionalStopCharge: 250,
   /** Configurable placeholder route extension charge for each additional tour category combined */
   additionalCategoryTransportCharge: 750,
   /** Configurable placeholder reference value for bottled water per person (included in Gold & Silver) */
@@ -87,7 +92,7 @@ export const GROUP2AFRICA_CONFIG = {
       tagline: 'Premium All-Inclusive',
       badgeText: 'All-Inclusive',
       summary:
-        'Private transport, bottled water, standard entrance fees, Fast Track admission where available, lunch, and included curated experiences without double charging.',
+        'Private return collection and drop-off, refreshments in the vehicle to and from attractions and throughout the tour, selected attraction admission tickets, lunch, and priority entry where a venue offers it and availability is confirmed.',
       packageFeeAdult: 2450,
       packageFeeChild: 1450,
       includesTransport: true,
@@ -97,12 +102,11 @@ export const GROUP2AFRICA_CONFIG = {
       includesLunch: true,
       includesSelectedPremiumExperiences: true,
       highlights: [
-        { label: 'Private transport and collection', included: true },
-        { label: 'Water during the tour', included: true },
-        { label: 'Standard entrance fees', included: true },
-        { label: 'Premium or Fast Track admission where available', included: true },
-        { label: 'Lunch included', included: true },
-        { label: 'Selected premium experiences (per package)', included: true },
+        { label: 'Private return collection from your accommodation or agreed address, travel between selected stops, and drop-off at the end of the tour', included: true },
+        { label: 'Bottled water and non-alcoholic refreshments in the vehicle for the outbound and return journeys and while touring', included: true },
+        { label: 'Standard admission tickets for the attractions selected in your itinerary', included: true },
+        { label: 'Lunch during the tour', included: true },
+        { label: 'Priority / fast-track entry where the venue offers it and availability is confirmed', included: true },
       ],
     },
     silver: {
@@ -111,7 +115,7 @@ export const GROUP2AFRICA_CONFIG = {
       tagline: 'Comfort and Convenience',
       badgeText: 'Popular Balance',
       summary:
-        'Private transport, bottled water, and standard entrance tickets for your selected attractions. Lunch is excluded; Fast Track upgrades and optional experiences are charged separately.',
+        'Private return collection and drop-off, bottled water and non-alcoholic refreshments in the vehicle for both journeys and during the tour, plus standard admission tickets for the attractions selected in your itinerary. Meals, priority entry and premium activities are not included.',
       packageFeeAdult: 850,
       packageFeeChild: 450,
       includesTransport: true,
@@ -121,11 +125,11 @@ export const GROUP2AFRICA_CONFIG = {
       includesLunch: false,
       includesSelectedPremiumExperiences: false,
       highlights: [
-        { label: 'Private transport and collection', included: true },
-        { label: 'Water during the tour', included: true },
-        { label: 'Standard entrance tickets for selected attractions', included: true },
-        { label: 'Lunch excluded (optional add-on available)', included: false },
-        { label: 'Premium upgrades & optional activities charged separately', included: false },
+        { label: 'Private return collection from your accommodation or agreed address, travel between selected stops, and drop-off at the end of the tour', included: true },
+        { label: 'Bottled water and non-alcoholic refreshments in the vehicle for the outbound and return journeys and while touring', included: true },
+        { label: 'Standard admission tickets for the attractions selected in your itinerary', included: true },
+        { label: 'Lunch and meals are not included', included: false },
+        { label: 'Priority / fast-track entry and premium or specialist activities are charged separately', included: false },
       ],
     },
     bronze: {
@@ -134,7 +138,7 @@ export const GROUP2AFRICA_CONFIG = {
       tagline: 'Transport Only',
       badgeText: 'Flexible Base',
       summary:
-        'Private transport and collection to your chosen destinations. All entrance fees, activity tickets, meals, and refreshments are paid separately by the customer.',
+        'Private return transport with collection and drop-off at your accommodation or agreed address, and travel between the destinations on your route. Attraction entry, activities, food, drinks and refreshments are paid separately by you.',
       packageFeeAdult: 0,
       packageFeeChild: 0,
       includesTransport: true,
@@ -144,10 +148,11 @@ export const GROUP2AFRICA_CONFIG = {
       includesLunch: false,
       includesSelectedPremiumExperiences: false,
       highlights: [
-        { label: 'Private transport and collection', included: true },
-        { label: 'Choose your preferred destinations', included: true },
-        { label: 'All entrance fees & activity costs paid separately', included: false },
-        { label: 'Meals and refreshments excluded', included: false },
+        { label: 'Private return transport with collection and drop-off at your accommodation or agreed address', included: true },
+        { label: 'Travel between the destinations on the agreed itinerary', included: true },
+        { label: 'Bottled water and refreshments are not supplied', included: false },
+        { label: 'All attraction entrance tickets and activity fees are paid directly at the venues', included: false },
+        { label: 'Lunch, meals and drinks are not included', included: false },
       ],
     },
   } as Record<PackageId, PackageConfig>,
