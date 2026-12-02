@@ -918,9 +918,9 @@ export default function App() {
                     handleOpenTour(tour);
                   }
                 }}
-                className={`group flex overflow-hidden rounded-sm border border-light-outline-variant/30 bg-surface-card shadow-sm cursor-pointer hover:shadow-md transition-shadow ${idx === 0 ? 'flex-col lg:row-span-2' : 'flex-col sm:flex-row'}`}
+                className={`group flex overflow-hidden rounded-sm border border-light-outline-variant/30 bg-surface-card shadow-sm cursor-pointer hover:shadow-md transition-shadow ${idx === 0 ? 'flex-col lg:row-span-2' : 'flex-col sm:flex-row min-h-[220px]'}`}
               >
-                <div className={`${idx === 0 ? 'h-72 sm:h-80' : 'h-48 sm:h-auto sm:w-[42%]'} shrink-0 overflow-hidden`}>
+                <div className={`${idx === 0 ? 'h-72 sm:h-80' : 'h-48 sm:h-auto sm:min-h-[220px] sm:w-[42%]'} shrink-0 overflow-hidden`}>
                   <img
                     src={tour.images[0].src}
                     alt={tour.images[0].alt}
