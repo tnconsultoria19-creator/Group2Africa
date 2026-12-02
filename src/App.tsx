@@ -1005,7 +1005,7 @@ export default function App() {
                 data-component-id="card-action"
                 data-component-type="card"
                 data-component-variant="action"
-                className="bg-surface-card rounded shadow-sm border border-light-outline-variant/30 flex flex-col overflow-hidden cursor-pointer group w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] hover:shadow-md transition-shadow duration-state-change"
+                className="bg-surface-card rounded shadow-sm border border-light-outline-variant/30 flex flex-col overflow-hidden cursor-pointer group w-full sm:w-[calc(50%_-_12px)] lg:w-[calc(33.333%_-_16px)] hover:shadow-md transition-shadow duration-state-change"
               >
                 {/* Photographic Collage (1 larger image on left + 2 stacked images on right) */}
                 <div className="p-gutter-sm">
