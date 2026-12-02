@@ -7,6 +7,8 @@ export type PackageTier = 'Gold' | 'Silver' | 'Bronze';
 
 export interface PackageOption {
   tier: PackageTier;
+  image: string;
+  alt: string;
   badgeTitle: string;
   description: string;
   includes: string[];
@@ -116,6 +118,8 @@ export const IMAGES = {
 export const PACKAGE_OPTIONS: PackageOption[] = [
   {
     tier: 'Gold',
+    image: IMAGES.aquilaSafari,
+    alt: 'Premium safari experience in a South African private game reserve',
     badgeTitle: 'GOLD — PREMIUM EXPERIENCE',
     description:
       'Transport, water, lunch and standard attraction tickets. Priority admission where available.',
@@ -129,6 +133,8 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
   },
   {
     tier: 'Silver',
+    image: IMAGES.franschhoekTram,
+    alt: 'Franschhoek Wine Tram passing through Cape Winelands vineyards',
     badgeTitle: 'SILVER — COMFORT EXPERIENCE',
     description: 'Transport, water and standard attraction tickets. Lunch and priority admission are excluded.',
     includes: [
@@ -140,6 +146,8 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
   },
   {
     tier: 'Bronze',
+    image: IMAGES.localTableMountain,
+    alt: 'Table Mountain overlooking Cape Town',
     badgeTitle: 'BRONZE — ESSENTIAL EXPERIENCE',
     description:
       'Transport and collection only. Tickets, activities, meals and drinks are paid separately.',

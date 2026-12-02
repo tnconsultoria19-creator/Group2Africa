@@ -73,6 +73,8 @@ interface ConfirmedPackageSelection {
 export default function App() {
   // Navigation & mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroIntroVisible, setHeroIntroVisible] = useState(true);
+  const [activePackageTier, setActivePackageTier] = useState<PackageTier | null>(null);
 
   // Search bar state
   const [searchTravellingFrom, setSearchTravellingFrom] = useState('');
@@ -114,6 +116,7 @@ export default function App() {
   // Form validation & prototype submission state
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
+  const activePackage = PACKAGE_OPTIONS.find((pkg) => pkg.tier === activePackageTier) ?? null;
 
   // Close any open modal on Escape key
   useEffect(() => {
@@ -124,12 +127,24 @@ export default function App() {
         } else if (activeModalItem) {
           setActiveModalItem(null);
           setModalValidationMessage(null);
+        } else if (activePackageTier) {
+          setActivePackageTier(null);
         }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [enquiryModalOpen, activeModalItem]);
+  }, [enquiryModalOpen, activeModalItem, activePackageTier]);
+
+  // The introductory hero message dismisses as soon as the visitor scrolls.
+  useEffect(() => {
+    const dismissHeroIntro = () => {
+      if (window.scrollY > 24) setHeroIntroVisible(false);
+    };
+    window.addEventListener('scroll', dismissHeroIntro, { passive: true });
+    dismissHeroIntro();
+    return () => window.removeEventListener('scroll', dismissHeroIntro);
+  }, []);
 
   // Open the Unified Two-Column Details & Package Selection Modal
   const openUnifiedDetailsModal = (item: UnifiedModalItem) => {
@@ -473,7 +488,7 @@ export default function App() {
                 <span data-design-text-token="label-lg">Home</span>
               </a>
               <a
-                href="#guideline"
+                href="/about.html"
                 className="font-label text-label-lg text-surface-card/95 hover:text-brand-orange transition-colors duration-state-change whitespace-nowrap"
               >
                 <span data-design-text-token="label-lg">About Us</span>
@@ -562,7 +577,7 @@ export default function App() {
                 <span data-design-text-token="label-lg">Home</span>
               </a>
               <a
-                href="#guideline"
+                href="/about.html"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1.5 font-label text-label-lg text-text-heading hover:text-brand-orange"
               >
@@ -622,43 +637,27 @@ export default function App() {
             </nav>
           </div>
 
-          {/* Hero Center Content */}
-          <div className="relative z-10 flex-1 flex items-center justify-center px-gutter-md pb-20 pt-8">
-            <div className="w-full max-w-2xl mx-auto text-center px-gutter-lg py-gutter-xl rounded bg-dark-surface/55 border border-surface-card/20">
-              <p
-                className="font-script text-script-md text-surface-card mb-gutter-xs"
-                data-design-text-token="script-md"
-              >
-                G2A TOURS &amp; SAFARIS
-              </p>
-              <h1
-                data-component-id="typography-display"
-                data-component-type="typography"
-                data-component-variant="display"
-                data-design-text-token="display-lg"
-                className="font-display text-display-lg-mobile md:text-display-lg text-surface-card text-balance mb-gutter-sm"
-              >
-                Discover Africa. Experience the Extraordinary.
-              </h1>
-              <p
-                className="font-body text-body-md text-surface-card/95 max-w-lg mx-auto text-pretty mb-gutter-lg"
-                data-design-text-token="body-md"
-              >
-                Your gateway to unforgettable African experiences. Explore South Africa through
-                tailor-made tours, wildlife safaris, cultural encounters and private travel
-                arrangements.
-              </p>
-              <a
-                href="#promotions"
-                data-component-id="button-primary"
-                data-component-type="button"
-                data-component-variant="primary"
-                className="inline-flex items-center justify-center px-gutter-xl py-3 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change ease-state-change shadow-md"
-              >
-                <span data-design-text-token="label-lg">Explore Our Experiences</span>
-              </a>
+          {/* Introductory brand panel over the hero image */}
+          {heroIntroVisible && (
+            <div className="absolute z-10 inset-x-5 top-1/2 -translate-y-1/2 mx-auto max-w-2xl">
+              <div className="relative rounded-sm border border-surface-card/20 bg-dark-surface/60 px-7 py-10 sm:px-12 sm:py-14 text-center shadow-xl backdrop-blur-sm">
+                <button
+                  type="button"
+                  aria-label="Close introduction"
+                  onClick={() => setHeroIntroVisible(false)}
+                  className="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-surface-card/90 hover:bg-surface-card/15 hover:text-surface-card transition-colors"
+                >
+                  <span className="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+                <p className="font-label text-label-sm uppercase tracking-[0.2em] text-dark-secondary mb-4">
+                  G2A TOURS &amp; SAFARIS
+                </p>
+                <h1 className="font-display text-display-lg-mobile md:text-display-lg text-surface-card text-balance">
+                  Discover Africa. Experience the Extraordinary.
+                </h1>
+              </div>
             </div>
-          </div>
+          )}
         </section>
 
         {/* Overlapping Search & Trip Planning Bar */}
@@ -801,7 +800,7 @@ export default function App() {
       >
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
           <p
-            className="font-script text-script-md text-brand-orange mb-gutter-xs"
+            className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange mb-gutter-xs"
             data-design-text-token="script-md"
           >
             DISCOVER SOUTH AFRICA
@@ -821,176 +820,93 @@ export default function App() {
           </p>
         </div>
 
-        {/* 5-Column Destination Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter-md mb-gutter-xl">
-          {DESTINATIONS.map((dest, idx) => (
+        {/* Five destination photographs with simple labels beneath */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
+          {DESTINATIONS.map((dest) => (
             <button
               key={dest.id}
               type="button"
               onClick={() => handleOpenDestination(dest)}
-              data-component-id="card-interactive"
-              data-component-type="card"
-              data-component-variant="interactive"
-              className={`group relative block text-left h-72 rounded-sm overflow-hidden shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-orange ${
-                idx === 4 ? 'sm:col-span-2 md:col-span-1' : ''
-              }`}
+              className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             >
-              <img
-                src={dest.image}
-                alt={dest.alt}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/90 via-dark-surface/35 to-transparent"></div>
-              <div className="absolute inset-x-0 bottom-0 p-gutter-md flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-1">
-                  <span
-                    className="font-headline text-headline-sm text-surface-card"
-                    data-design-text-token="headline-sm"
-                  >
-                    {dest.name}
-                  </span>
-                  <span
-                    className="material-symbols-outlined text-surface-card text-base group-hover:translate-x-0.5 transition-transform"
-                    aria-hidden="true"
-                  >
-                    arrow_forward
-                  </span>
-                </div>
-                <p
-                  className="font-body text-body-sm text-surface-card/90 line-clamp-2"
-                  data-design-text-token="body-sm"
-                >
-                  {dest.shortDesc}
-                </p>
+              <div className="h-44 sm:h-48 w-full overflow-hidden rounded-sm bg-light-surface-container">
+                <img
+                  src={dest.image}
+                  alt={dest.alt}
+                  className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
+                />
               </div>
+              <span className="w-full pt-3 text-center font-headline text-headline-sm text-text-heading group-hover:text-brand-orange transition-colors">
+                {dest.id === 'dest-cape-winelands' ? 'Winelands' : dest.name}
+              </span>
             </button>
           ))}
-        </div>
-
-        <div className="text-center">
-          <button
-            type="button"
-            onClick={() => openTripEnquiry()}
-            data-component-id="button-primary-blue"
-            data-component-type="button"
-            data-component-variant="primary"
-            className="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-sm bg-brand-blue text-light-on-primary font-label text-label-sm hover:bg-light-primary transition-colors duration-state-change ease-state-change shadow-sm"
-          >
-            <span data-design-text-token="label-sm">Plan Your South African Journey</span>
-          </button>
         </div>
       </section>
 
       {/* =========================================================
-           SECTION 3: FEATURED EXPERIENCES — THREE MAIN BLOCKS (#promotions)
+           SECTION 3: OUR PACKAGES (#promotions)
            ========================================================= */}
       <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
-          <p
-            className="font-script text-script-md text-brand-orange mb-gutter-xs"
-            data-design-text-token="script-md"
-          >
-            EXPERIENCE AFRICA
+          <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
+            OUR PACKAGES
           </p>
-          <h2
-            className="font-headline text-headline-lg text-text-heading mb-gutter-sm"
-            data-design-text-token="headline-lg"
-          >
+          <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-sm">
             Experiences Worth Discovering
           </h2>
-          <p
-            className="font-body text-body-md text-text-muted text-pretty"
-            data-design-text-token="body-md"
-          >
-            Choose from carefully selected experiences designed around your interests, preferences
-            and travel plans.
+          <p className="font-body text-body-md text-text-muted text-pretty">
+            Choose the level of comfort and inclusions that suits your journey.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-          {FEATURED_EXPERIENCES.map((exp) => (
-            <div
-              key={exp.id}
-              onClick={() => handleOpenExperience(exp)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleOpenExperience(exp);
-                }
-              }}
-              className="relative min-h-[300px] rounded-sm overflow-hidden shadow-md group cursor-pointer flex flex-col justify-end"
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          {PACKAGE_OPTIONS.map((pkg) => (
+            <button
+              key={pkg.tier}
+              type="button"
+              onClick={() => setActivePackageTier(pkg.tier)}
+              className="group overflow-hidden rounded-sm bg-surface-card border border-light-outline-variant/30 text-left shadow-sm hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             >
-              <img
-                src={exp.image}
-                alt={exp.alt}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/90 via-dark-surface/55 to-dark-surface/20"></div>
-              <div className="relative z-10 p-gutter-lg flex flex-col items-start gap-gutter-sm">
-                <h3
-                  className="font-headline text-headline-md text-surface-card"
-                  data-design-text-token="headline-md"
-                >
-                  {exp.title}
-                </h3>
-                <p
-                  className="font-body text-body-sm text-surface-card/90 text-pretty"
-                  data-design-text-token="body-sm"
-                >
-                  {exp.shortDesc}
-                </p>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleOpenExperience(exp);
-                  }}
-                  className="mt-gutter-xs inline-flex items-center justify-center px-gutter-md py-2 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change"
-                >
-                  <span data-design-text-token="label-sm">Explore Experience</span>
-                </button>
+              <div className="h-64 overflow-hidden">
+                <img
+                  src={pkg.image}
+                  alt={pkg.alt}
+                  className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
+                />
               </div>
-            </div>
+              <div className="px-gutter-md py-gutter-md text-center">
+                <h3 className="font-headline text-headline-md text-text-heading group-hover:text-brand-orange transition-colors">
+                  {pkg.tier}
+                </h3>
+              </div>
+            </button>
           ))}
         </div>
       </section>
 
       {/* =========================================================
            SECTION 4: MOST POPULAR TOURS (#popular-tours)
-           5 Clean Photographic Tour Cards (No activity chips, no extra metadata, no carousel)
            ========================================================= */}
       <section
         id="popular-tours"
         className="py-section px-gutter-md md:px-gutter-lg bg-light-surface-container-low/60 border-y border-light-outline-variant/25"
       >
         <div className="max-w-6xl mx-auto">
-          {/* Clean section heading — no secondary action row above the cards */}
           <div className="mb-gutter-xl">
-            <p
-              className="font-script text-script-md text-brand-orange mb-gutter-xs"
-              data-design-text-token="script-md"
-            >
+            <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
               EXPLORE OUR TOURS
             </p>
-            <h2
-              className="font-headline text-headline-lg text-text-heading mb-gutter-xs"
-              data-design-text-token="headline-lg"
-            >
+            <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-xs">
               Discover Our Most Popular Tours
             </h2>
-            <p
-              className="font-body text-body-md text-text-muted max-w-lg text-pretty"
-              data-design-text-token="body-md"
-            >
-              Explore Cape Town, the Cape Peninsula, the Winelands, wildlife safaris and destinations across Africa through carefully planned tours.
+            <p className="font-body text-body-md text-text-muted max-w-lg text-pretty">
+              Explore three signature journeys through Cape Town, the Cape Peninsula and the Winelands.
             </p>
           </div>
 
-          {/* Tour Cards Grid: 3-column desktop layout for the 5 clean photographic collage cards */}
-          <div className="flex flex-wrap justify-center gap-gutter-lg">
-            {POPULAR_TOUR_CARDS.map((tour) => (
+          <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] lg:grid-rows-2 gap-gutter-lg lg:min-h-[560px]">
+            {POPULAR_TOUR_CARDS.slice(0, 3).map((tour, idx) => (
               <article
                 key={tour.id}
                 onClick={() => handleOpenTour(tour)}
@@ -1002,72 +918,28 @@ export default function App() {
                     handleOpenTour(tour);
                   }
                 }}
-                data-component-id="card-action"
-                data-component-type="card"
-                data-component-variant="action"
-                className="bg-surface-card rounded shadow-sm border border-light-outline-variant/30 flex flex-col overflow-hidden cursor-pointer group w-full sm:w-[calc(50%_-_12px)] lg:w-[calc(33.333%_-_16px)] hover:shadow-md transition-shadow duration-state-change"
+                className={`group flex overflow-hidden rounded-sm border border-light-outline-variant/30 bg-surface-card shadow-sm cursor-pointer hover:shadow-md transition-shadow ${idx === 0 ? 'flex-col lg:row-span-2' : 'flex-col sm:flex-row'}`}
               >
-                {/* Photographic Collage (1 larger image on left + 2 stacked images on right) */}
-                <div className="p-gutter-sm">
-                  <div className="grid grid-cols-3 gap-1.5 h-44 overflow-hidden">
-                    <div className="col-span-2 relative h-full min-h-0 rounded-sm overflow-hidden">
-                      <img
-                        src={tour.images[0].src}
-                        alt={tour.images[0].alt}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter"
-                      />
-                    </div>
-                    <div className="grid grid-rows-2 gap-1.5 h-full min-h-0">
-                      <div className="min-h-0 overflow-hidden rounded-sm">
-                        <img
-                          src={tour.images[1].src}
-                          alt={tour.images[1].alt}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter"
-                        />
-                      </div>
-                      <div className="min-h-0 overflow-hidden rounded-sm">
-                        <img
-                          src={tour.images[2].src}
-                          alt={tour.images[2].alt}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter"
-                        />
-                      </div>
-                    </div>
-                  </div>
+                <div className={`${idx === 0 ? 'h-72 sm:h-80' : 'h-48 sm:h-auto sm:w-[42%]'} shrink-0 overflow-hidden`}>
+                  <img
+                    src={tour.images[0].src}
+                    alt={tour.images[0].alt}
+                    className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
+                  />
                 </div>
-
-                {/* Clean Card Body: Short Title, Brief Description, Single Action Button */}
-                <div className="px-gutter-md pb-gutter-md pt-gutter-xs flex-1 flex flex-col justify-between gap-gutter-md">
-                  <div className="flex flex-col gap-1">
-                    <h3
-                      className="font-headline text-headline-sm text-text-heading group-hover:text-brand-orange transition-colors"
-                      data-design-text-token="headline-sm"
-                    >
+                <div className={`flex flex-1 flex-col justify-between gap-gutter-md p-gutter-md ${idx === 0 ? 'sm:p-gutter-lg' : ''}`}>
+                  <div>
+                    <h3 className={`font-headline text-text-heading group-hover:text-brand-orange transition-colors ${idx === 0 ? 'text-headline-md sm:text-headline-lg' : 'text-headline-sm'}`}>
                       {tour.title}
                     </h3>
-                    <p
-                      className="font-body text-body-sm text-text-muted"
-                      data-design-text-token="body-sm"
-                    >
+                    <p className="mt-2 font-body text-body-sm text-text-muted">
                       {tour.description}
                     </p>
                   </div>
-
-                  <footer className="pt-gutter-sm border-t border-light-outline-variant/30 flex items-center justify-end">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleOpenTour(tour);
-                      }}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-gutter-md py-2 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change whitespace-nowrap"
-                    >
-                      <span data-design-text-token="label-sm">View Details</span>
-                      <span className="material-symbols-outlined text-base" aria-hidden="true">
-                        arrow_forward
-                      </span>
-                    </button>
-                  </footer>
+                  <span className="inline-flex items-center gap-2 font-label text-label-sm text-brand-blue">
+                    View Details
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+                  </span>
                 </div>
               </article>
             ))}
@@ -1173,7 +1045,7 @@ export default function App() {
       >
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
           <p
-            className="font-script text-script-md text-brand-orange mb-gutter-xs"
+            className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange mb-gutter-xs"
             data-design-text-token="script-md"
           >
             FIND YOUR EXPERIENCE
@@ -1239,221 +1111,23 @@ export default function App() {
       </section>
 
       {/* =========================================================
-           SECTION 7: ABOUT G2A TOURS & SAFARIS + RIGHT-HAND CTA PANEL (#guideline)
+           SECTION 7: GUEST REVIEWS
            ========================================================= */}
-      <section
-        id="guideline"
-        className="grid grid-cols-1 lg:grid-cols-2 border-t border-light-outline-variant/30"
-      >
-        {/* Left Column: About G2A Tours & Safaris */}
-        <div className="bg-surface-card px-gutter-lg md:px-14 py-section flex flex-col justify-center">
-          <div className="max-w-xl mx-auto lg:mx-0">
-            <p
-              className="font-script text-script-md text-brand-orange mb-gutter-xs"
-              data-design-text-token="script-md"
-            >
-              A Division of G2A GROUP
-            </p>
-            <h2
-              className="font-headline text-headline-lg text-text-heading mb-gutter-sm"
-              data-design-text-token="headline-lg"
-            >
-              About G2A Tours &amp; Safaris
-            </h2>
-            <div className="space-y-gutter-sm font-body text-body-md text-text-muted text-pretty mb-gutter-lg">
-              <p>
-                G2A Tours &amp; Safaris is a South African-based tourism and destination management
-                company dedicated to delivering exceptional travel experiences across South Africa
-                and the African continent.
-              </p>
-              <p>
-                We specialise in tailor-made tours, wildlife safaris, luxury travel, cultural
-                experiences, private transportation and comprehensive holiday packages for
-                international visitors, families, corporate clients and travel agencies.
-              </p>
-              <p>
-                Our mission is to showcase the beauty, diversity, wildlife, culture and hospitality
-                of Africa through professional tourism services and unforgettable travel
-                experiences.
-              </p>
-            </div>
-
-            {/* Mission & Vision */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md mb-gutter-lg pt-gutter-md border-t border-light-outline-variant/30">
-              <div id="about-mission">
-                <h3
-                  className="font-headline text-headline-sm text-text-heading mb-1 flex items-center gap-1.5"
-                  data-design-text-token="headline-sm"
-                >
-                  <span
-                    className="material-symbols-outlined text-brand-orange text-lg"
-                    aria-hidden="true"
-                  >
-                    flag
-                  </span>
-                  Our Mission
-                </h3>
-                <p className="font-body text-body-sm text-text-muted">
-                  To provide reliable, professional and memorable travel experiences while promoting
-                  African tourism, creating business partnerships and contributing to sustainable
-                  tourism development.
-                </p>
-              </div>
-
-              <div id="about-vision">
-                <h3
-                  className="font-headline text-headline-sm text-text-heading mb-1 flex items-center gap-1.5"
-                  data-design-text-token="headline-sm"
-                >
-                  <span
-                    className="material-symbols-outlined text-brand-orange text-lg"
-                    aria-hidden="true"
-                  >
-                    visibility
-                  </span>
-                  Our Vision
-                </h3>
-                <p className="font-body text-body-sm text-text-muted">
-                  To become a recognised international African tourism brand, connecting global
-                  travellers with authentic African destinations and experiences.
-                </p>
-              </div>
-            </div>
-
-            {/* Values — Outline icons without fill */}
-            <div id="about-values" className="pt-gutter-md border-t border-light-outline-variant/30">
-              <h3
-                className="font-headline text-headline-sm text-text-heading mb-gutter-sm"
-                data-design-text-token="headline-sm"
-              >
-                Our Values
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-gutter-sm gap-x-gutter-md">
-                <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="material-symbols-outlined text-brand-orange text-xl"
-                    aria-hidden="true"
-                  >
-                    workspace_premium
-                  </span>
-                  <span
-                    className="font-label text-label-lg text-text-heading"
-                    data-design-text-token="label-lg"
-                  >
-                    Professionalism
-                  </span>
-                </div>
-                <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="material-symbols-outlined text-brand-orange text-xl"
-                    aria-hidden="true"
-                  >
-                    handshake
-                  </span>
-                  <span
-                    className="font-label text-label-lg text-text-heading"
-                    data-design-text-token="label-lg"
-                  >
-                    Integrity
-                  </span>
-                </div>
-                <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="material-symbols-outlined text-brand-orange text-xl"
-                    aria-hidden="true"
-                  >
-                    sentiment_satisfied
-                  </span>
-                  <span
-                    className="font-label text-label-lg text-text-heading"
-                    data-design-text-token="label-lg"
-                  >
-                    Customer Satisfaction
-                  </span>
-                </div>
-                <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="material-symbols-outlined text-brand-orange text-xl"
-                    aria-hidden="true"
-                  >
-                    diversity_3
-                  </span>
-                  <span
-                    className="font-label text-label-lg text-text-heading"
-                    data-design-text-token="label-lg"
-                  >
-                    Cultural Diversity
-                  </span>
-                </div>
-                <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="material-symbols-outlined text-brand-orange text-xl"
-                    aria-hidden="true"
-                  >
-                    verified_user
-                  </span>
-                  <span
-                    className="font-label text-label-lg text-text-heading"
-                    data-design-text-token="label-lg"
-                  >
-                    Safety &amp; Reliability
-                  </span>
-                </div>
-                <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="material-symbols-outlined text-brand-orange text-xl"
-                    aria-hidden="true"
-                  >
-                    eco
-                  </span>
-                  <span
-                    className="font-label text-label-lg text-text-heading"
-                    data-design-text-token="label-lg"
-                  >
-                    Sustainable Tourism
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Strong G2A Call-To-Action Panel */}
-        <div className="relative min-h-[380px] flex items-center justify-center text-center px-gutter-lg py-section overflow-hidden">
-          <img
-            src={IMAGES.aquilaSafari}
-            alt="African wildlife safari game drive in South Africa"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-dark-surface/75"></div>
-
-          <div className="relative z-10 flex flex-col items-center gap-gutter-xs max-w-md">
-            <span
-              className="font-script text-script-md text-dark-secondary"
-              data-design-text-token="script-md"
-            >
-              YOUR JOURNEY STARTS HERE
+      <section id="reviews" className="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto">
+          <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
+            GUEST FEEDBACK
+          </p>
+          <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-sm">
+            Guest Reviews
+          </h2>
+          <div className="mt-gutter-lg rounded-sm border border-light-outline-variant/30 bg-surface-card px-gutter-lg py-gutter-xl">
+            <span className="material-symbols-outlined text-3xl text-brand-orange" aria-hidden="true">
+              format_quote
             </span>
-            <h3
-              className="font-display text-display-promo-mobile md:text-display-promo text-surface-card my-gutter-xs"
-              data-design-text-token="display-promo"
-            >
-              Discover Africa Your Way
-            </h3>
-            <p
-              className="font-body text-body-md text-surface-card/95 mb-gutter-md"
-              data-design-text-token="body-md"
-            >
-              Tell us where you want to go, what you would like to experience and when you plan to
-              travel.
+            <p className="mt-gutter-sm font-body text-body-md text-text-muted">
+              Verified guest reviews will be featured here.
             </p>
-            <button
-              type="button"
-              onClick={() => openTripEnquiry()}
-              className="px-gutter-xl py-3 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change shadow-md"
-            >
-              <span data-design-text-token="label-lg">Start Planning</span>
-            </button>
           </div>
         </div>
       </section>
@@ -1463,9 +1137,16 @@ export default function App() {
            ========================================================= */}
       <footer
         id="footer-contact"
-        className="bg-dark-surface text-surface-card border-t border-surface-card/10"
+        className="relative isolate overflow-hidden bg-dark-surface text-surface-card border-t border-surface-card/10"
       >
-        <div className="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg py-section">
+        <img
+          src={IMAGES.localHeroCapeTown}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-dark-surface/90" aria-hidden="true"></div>
+        <div className="relative z-10 max-w-6xl mx-auto px-gutter-md md:px-gutter-lg py-section">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter-xl">
             {/* Brand Column */}
             <div className="lg:col-span-4 flex flex-col gap-gutter-sm">
@@ -1605,25 +1286,25 @@ export default function App() {
                 </h4>
                 <ul className="space-y-2 font-body text-body-sm text-surface-card/85">
                   <li>
-                    <a href="#guideline" className="hover:text-dark-secondary transition-colors">
+                    <a href="/about.html" className="hover:text-dark-secondary transition-colors">
                       About Us
                     </a>
                   </li>
                   <li>
                     <a
-                      href="#about-mission"
+                      href="/about.html#mission"
                       className="hover:text-dark-secondary transition-colors"
                     >
                       Our Mission
                     </a>
                   </li>
                   <li>
-                    <a href="#about-vision" className="hover:text-dark-secondary transition-colors">
+                    <a href="/about.html#vision" className="hover:text-dark-secondary transition-colors">
                       Our Vision
                     </a>
                   </li>
                   <li>
-                    <a href="#about-values" className="hover:text-dark-secondary transition-colors">
+                    <a href="/about.html#values" className="hover:text-dark-secondary transition-colors">
                       Our Values
                     </a>
                   </li>
@@ -1714,7 +1395,7 @@ export default function App() {
 
                 {/* Title & Short Description */}
                 <div>
-                  <span className="font-script text-script-md text-brand-orange">
+                  <span className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">
                     {activeModalItem.categoryLabel}
                   </span>
                   <h3
@@ -1778,7 +1459,7 @@ export default function App() {
               {/* RIGHT COLUMN — SELECT YOUR PACKAGE */}
               <div className="lg:col-span-6 flex flex-col gap-gutter-md lg:pt-1">
                 <div>
-                  <span className="font-script text-script-md text-brand-orange">
+                  <span className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">
                     Tailored Travel Options
                   </span>
                   <h4 className="font-headline text-headline-md text-text-heading mt-0.5">
@@ -1877,6 +1558,74 @@ export default function App() {
       )}
 
       {/* =========================================================
+           MODAL: PACKAGE DETAILS
+           ========================================================= */}
+      {activePackage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="package-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActivePackageTier(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md"
+        >
+          <div className="relative my-6 grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-sm bg-surface-card shadow-xl md:grid-cols-2">
+            <button
+              type="button"
+              aria-label="Close package details"
+              onClick={() => setActivePackageTier(null)}
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-dark-surface/65 text-surface-card hover:bg-dark-surface"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+            <div className="relative min-h-56 md:min-h-full">
+              <img src={activePackage.image} alt={activePackage.alt} className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/75 to-transparent"></div>
+              <div className="absolute bottom-0 left-0 p-gutter-lg text-surface-card">
+                <p className="font-label text-label-sm uppercase tracking-[0.18em] text-dark-secondary">G2A Tours &amp; Safaris</p>
+                <h3 className="mt-1 font-headline text-headline-lg" id="package-modal-title">{activePackage.tier} Package</h3>
+              </div>
+            </div>
+            <div className="flex flex-col p-gutter-lg sm:p-gutter-xl">
+              <p className="font-body text-body-md text-text-muted">{activePackage.description}</p>
+              <div className="mt-gutter-lg">
+                <h4 className="font-headline text-headline-sm text-text-heading mb-gutter-sm">Included</h4>
+                <ul className="space-y-3">
+                  {activePackage.includes.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2 font-body text-body-sm text-text-heading">
+                      <span className="material-symbols-outlined text-brand-orange text-lg" aria-hidden="true">check_circle</span>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {activePackage.excludes && activePackage.excludes.length > 0 && (
+                <div className="mt-gutter-lg border-t border-light-outline-variant/30 pt-gutter-md">
+                  <h4 className="font-headline text-headline-sm text-text-heading mb-gutter-sm">Not Included</h4>
+                  <ul className="space-y-3">
+                    {activePackage.excludes.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2 font-body text-body-sm text-text-muted">
+                        <span className="material-symbols-outlined text-text-muted text-lg" aria-hidden="true">remove_circle_outline</span>
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setActivePackageTier(null)}
+                className="mt-auto pt-gutter-lg text-left font-label text-label-sm text-brand-blue hover:text-brand-orange transition-colors"
+              >
+                Close details
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
            MODAL 2: MAIN TRIP ENQUIRY MODAL (#action-modal)
            ========================================================= */}
       {enquiryModalOpen && (
@@ -1904,7 +1653,7 @@ export default function App() {
             </button>
 
             <div className="mb-gutter-md pr-8">
-              <p className="font-script text-script-md text-brand-orange">
+              <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">
                 G2A TOURS &amp; SAFARIS
               </p>
               <h3

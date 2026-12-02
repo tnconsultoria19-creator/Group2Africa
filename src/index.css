@@ -70,11 +70,11 @@
   --spacing-section: 64px;
   --spacing-page-margin: 24px;
 
-  --font-display: "Instrument Sans", sans-serif;
-  --font-headline: "Instrument Sans", sans-serif;
-  --font-script: "Caveat", sans-serif;
-  --font-body: "Alata", sans-serif;
-  --font-label: "Instrument Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --font-headline: "Manrope", sans-serif;
+  --font-script: "Manrope", sans-serif;
+  --font-body: "Manrope", sans-serif;
+  --font-label: "Manrope", sans-serif;
 }
 
 .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
