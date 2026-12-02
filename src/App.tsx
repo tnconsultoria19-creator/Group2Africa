@@ -1270,7 +1270,9 @@ export default function App() {
           <div className="mx-auto max-w-4xl overflow-hidden rounded-lg border border-light-outline-variant/35 bg-surface-card shadow-sm">
             <div className="flex flex-col gap-4 border-b border-light-outline-variant/30 px-gutter-lg py-gutter-md sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-light-outline-variant/40 bg-white font-display text-2xl font-bold" aria-label="Google"><span className="text-[#4285F4]">G</span></span>
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-light-outline-variant/40 bg-white font-display text-xl font-bold" aria-label="Google">
+                  <span className="text-[#4285F4]">G</span><span className="text-[#EA4335]">o</span><span className="text-[#FBBC05]">o</span><span className="text-[#4285F4]">g</span><span className="text-[#34A853]">l</span><span className="text-[#EA4335]">e</span>
+                </span>
                 <div><p className="font-headline text-headline-sm text-text-heading">G2A Tours &amp; Safaris</p><p className="font-body text-body-sm text-text-muted">Google Business reviews</p></div>
               </div>
               <a href="https://www.google.com/search?q=G2A+Tours+%26+Safaris+reviews" target="_blank" rel="noreferrer"
