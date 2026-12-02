@@ -122,11 +122,12 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
     alt: 'Premium safari experience in a South African private game reserve',
     badgeTitle: 'GOLD — PREMIUM EXPERIENCE',
     description:
-      'Private return transport with collection and drop-off at your accommodation or agreed meeting point. Bottled water and non-alcoholic refreshments are provided in the vehicle for the journey to and from each attraction and while touring. Selected attraction admission tickets, lunch and priority entry where a participating venue offers it are included.',
+      'Private return collection and drop-off, water and non-alcoholic refreshments in the vehicle for both journeys and while touring, standard admission for selected attractions, lunch, and priority entry where the venue offers it. Selected premium experiences are covered only when listed as included in the confirmed itinerary; specialist add-ons may cost extra.',
     includes: [
       'Private return transport: collection from your hotel, accommodation or agreed address, travel between selected stops, and drop-off at the end of the tour.',
       'Bottled water and non-alcoholic refreshments in the vehicle for the outbound journey, return journey and during the tour.',
       'Standard admission tickets for the attractions selected in your itinerary.',
+      'Selected premium experiences specifically listed as included in your confirmed itinerary. Specialist add-ons may carry an additional charge.',
       'Lunch during the tour.',
       'Priority or fast-track admission where the attraction offers it and availability is confirmed.',
     ],

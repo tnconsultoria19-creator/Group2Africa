@@ -92,7 +92,7 @@ export const GROUP2AFRICA_CONFIG = {
       tagline: 'Premium All-Inclusive',
       badgeText: 'All-Inclusive',
       summary:
-        'Private return collection and drop-off, refreshments in the vehicle to and from attractions and throughout the tour, selected attraction admission tickets, lunch, and priority entry where a venue offers it and availability is confirmed.',
+        'Private return collection and drop-off, water and non-alcoholic refreshments in the vehicle for both journeys and while touring, standard admission for selected attractions, lunch, and priority entry where the venue offers it. Selected premium experiences are covered only when listed as included in the confirmed itinerary; specialist add-ons may cost extra.',
       packageFeeAdult: 2450,
       packageFeeChild: 1450,
       includesTransport: true,
@@ -105,6 +105,7 @@ export const GROUP2AFRICA_CONFIG = {
         { label: 'Private return collection from your accommodation or agreed address, travel between selected stops, and drop-off at the end of the tour', included: true },
         { label: 'Bottled water and non-alcoholic refreshments in the vehicle for the outbound and return journeys and while touring', included: true },
         { label: 'Standard admission tickets for the attractions selected in your itinerary', included: true },
+        { label: 'Selected premium experiences listed as included in the confirmed itinerary; specialist add-ons may cost extra', included: true },
         { label: 'Lunch during the tour', included: true },
         { label: 'Priority / fast-track entry where the venue offers it and availability is confirmed', included: true },
       ],

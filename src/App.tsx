@@ -1538,9 +1538,15 @@ export default function App() {
               {PACKAGE_OPTIONS.map((pkg) => {
                 const selected = modalSelectedPackage === pkg.tier;
                 return (
-                  <button key={pkg.tier} type="button" role="radio" aria-checked={selected}
+                  <div key={pkg.tier} role="radio" aria-checked={selected} tabIndex={0}
                     onClick={() => handleSelectModalPackage(pkg.tier)}
-                    className={`flex h-full flex-col rounded-sm border p-gutter-md text-left transition-all ${selected ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm' : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/50'}`}>
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelectModalPackage(pkg.tier);
+                      }
+                    }}
+                    className={`flex h-full cursor-pointer flex-col rounded-sm border p-gutter-md text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${selected ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm' : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/50'}`}>
                     <span className="flex w-full items-center justify-between gap-2">
                       <span className="font-headline text-headline-md text-text-heading">{pkg.tier}</span>
                       <span className={`material-symbols-outlined text-xl ${selected ? 'text-brand-orange' : 'text-text-muted'}`} aria-hidden="true">
@@ -1571,7 +1577,7 @@ export default function App() {
                         </ul>
                       </>
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>
