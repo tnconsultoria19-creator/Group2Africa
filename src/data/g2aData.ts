@@ -78,12 +78,12 @@ export interface InspirationCategoryItem {
 // Verified Local Cape Town Images (/src/assets/images/) + Verified South African Reference Assets
 export const IMAGES = {
   // Local verified Cape Town & Cape Peninsula photographic assets
-  localHeroCapeTown: '/src/assets/images/hero_cape_town_1796209522540.jpg',
-  localTableMountain: '/src/assets/images/table_mountain_1796209522887.jpg',
-  localCampsBay: '/src/assets/images/camps_bay_1796209524086.jpg',
-  localBouldersBeach: '/src/assets/images/boulders_beach_1796209524053.jpg',
-  localCapePointCoastalRoad: '/src/assets/images/cape_point_1796209524749.jpg',
-  localBoKaapHouses: '/src/assets/images/bokaap_houses_1796209525510.jpg',
+  localHeroCapeTown: new URL('../assets/images/hero_cape_town_1796209522540.jpg', import.meta.url).href,
+  localTableMountain: new URL('../assets/images/table_mountain_1796209522887.jpg', import.meta.url).href,
+  localCampsBay: new URL('../assets/images/camps_bay_1796209524086.jpg', import.meta.url).href,
+  localBouldersBeach: new URL('../assets/images/boulders_beach_1796209524053.jpg', import.meta.url).href,
+  localCapePointCoastalRoad: new URL('../assets/images/cape_point_1796209524749.jpg', import.meta.url).href,
+  localBoKaapHouses: new URL('../assets/images/bokaap_houses_1796209525510.jpg', import.meta.url).href,
 
   // Primary verified external reference images from brief
   campsBay:
@@ -118,7 +118,7 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
     tier: 'Gold',
     badgeTitle: 'GOLD — PREMIUM EXPERIENCE',
     description:
-      'A more inclusive experience designed for visitors seeking additional comfort and convenience.',
+      'Transport, water, lunch and standard attraction tickets. Priority admission where available.',
     includes: [
       'Private transport and collection.',
       'Water.',
@@ -130,7 +130,7 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
   {
     tier: 'Silver',
     badgeTitle: 'SILVER — COMFORT EXPERIENCE',
-    description: 'A convenient option covering transport and standard attraction admission.',
+    description: 'Transport, water and standard attraction tickets. Lunch and priority admission are excluded.',
     includes: [
       'Private transport and collection.',
       'Water.',
@@ -142,7 +142,7 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
     tier: 'Bronze',
     badgeTitle: 'BRONZE — ESSENTIAL EXPERIENCE',
     description:
-      'A transport-focused option that gives visitors flexibility over their own activities.',
+      'Transport and collection only. Tickets, activities, meals and drinks are paid separately.',
     includes: ['Private transport and collection.'],
     excludes: ['Entrance tickets.', 'Activities.', 'Meals.', 'Drinks and refreshments.'],
   },

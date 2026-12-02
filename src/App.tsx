@@ -134,7 +134,7 @@ export default function App() {
   // Open the Unified Two-Column Details & Package Selection Modal
   const openUnifiedDetailsModal = (item: UnifiedModalItem) => {
     const existing = savedSelectionsById[item.id];
-    const initialAttractions = existing ? existing.attractions : [...item.attractions];
+    const initialAttractions = existing ? existing.attractions : [];
     const initialPackage = existing ? existing.packageTier : null;
 
     setModalSelectedAttractions(initialAttractions);
@@ -831,7 +831,7 @@ export default function App() {
               data-component-id="card-interactive"
               data-component-type="card"
               data-component-variant="interactive"
-              className={`group relative block text-left h-80 rounded-sm overflow-hidden shadow-md focus:outline-none focus:ring-2 focus:ring-brand-orange ${
+              className={`group relative block text-left h-72 rounded-sm overflow-hidden shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-orange ${
                 idx === 4 ? 'sm:col-span-2 md:col-span-1' : ''
               }`}
             >
@@ -966,43 +966,30 @@ export default function App() {
         className="py-section px-gutter-md md:px-gutter-lg bg-light-surface-container-low/60 border-y border-light-outline-variant/25"
       >
         <div className="max-w-6xl mx-auto">
-          {/* Header Row */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
-            <div>
-              <p
-                className="font-script text-script-md text-brand-orange mb-gutter-xs"
-                data-design-text-token="script-md"
-              >
-                EXPLORE OUR TOURS
-              </p>
-              <h2
-                className="font-headline text-headline-lg text-text-heading mb-gutter-xs"
-                data-design-text-token="headline-lg"
-              >
-                Discover Our Most Popular Tours
-              </h2>
-              <p
-                className="font-body text-body-md text-text-muted max-w-lg text-pretty"
-                data-design-text-token="body-md"
-              >
-                Explore Cape Town, the Cape Peninsula, the Winelands, wildlife safaris and
-                destinations across Africa through carefully planned tours.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openTripEnquiry()}
-              data-component-id="button-outlined"
-              data-component-type="button"
-              data-component-variant="tertiary"
-              className="self-start md:self-auto inline-flex items-center justify-center px-gutter-md py-2.5 rounded-sm border border-light-outline-variant bg-surface-card text-text-heading font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change whitespace-nowrap"
+          {/* Clean section heading — no secondary action row above the cards */}
+          <div className="mb-gutter-xl">
+            <p
+              className="font-script text-script-md text-brand-orange mb-gutter-xs"
+              data-design-text-token="script-md"
             >
-              <span data-design-text-token="label-sm">Request Custom Tour Itinerary</span>
-            </button>
+              EXPLORE OUR TOURS
+            </p>
+            <h2
+              className="font-headline text-headline-lg text-text-heading mb-gutter-xs"
+              data-design-text-token="headline-lg"
+            >
+              Discover Our Most Popular Tours
+            </h2>
+            <p
+              className="font-body text-body-md text-text-muted max-w-lg text-pretty"
+              data-design-text-token="body-md"
+            >
+              Explore Cape Town, the Cape Peninsula, the Winelands, wildlife safaris and destinations across Africa through carefully planned tours.
+            </p>
           </div>
 
           {/* Tour Cards Grid: 3-column desktop layout for the 5 clean photographic collage cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <div className="flex flex-wrap justify-center gap-gutter-lg">
             {POPULAR_TOUR_CARDS.map((tour) => (
               <article
                 key={tour.id}
@@ -1018,11 +1005,11 @@ export default function App() {
                 data-component-id="card-action"
                 data-component-type="card"
                 data-component-variant="action"
-                className="bg-surface-card rounded shadow-md border border-light-outline-variant/30 flex flex-col overflow-hidden cursor-pointer group hover:shadow-lg transition-shadow duration-state-change"
+                className="bg-surface-card rounded shadow-sm border border-light-outline-variant/30 flex flex-col overflow-hidden cursor-pointer group w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] hover:shadow-md transition-shadow duration-state-change"
               >
                 {/* Photographic Collage (1 larger image on left + 2 stacked images on right) */}
                 <div className="p-gutter-sm">
-                  <div className="grid grid-cols-3 gap-1.5 h-48 overflow-hidden">
+                  <div className="grid grid-cols-3 gap-1.5 h-44 overflow-hidden">
                     <div className="col-span-2 relative h-full min-h-0 rounded-sm overflow-hidden">
                       <img
                         src={tour.images[0].src}
@@ -1697,7 +1684,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 bg-dark-surface/65 flex items-center justify-center p-gutter-md overflow-y-auto"
         >
-          <div className="bg-surface-card rounded shadow-xl max-w-5xl w-full p-gutter-lg relative my-8 max-h-[92vh] overflow-y-auto">
+          <div className="bg-surface-card rounded shadow-xl max-w-5xl w-full p-gutter-lg md:p-gutter-xl relative my-6 max-h-[92vh] overflow-y-auto">
             {/* Close Button */}
             <button
               type="button"
@@ -1713,7 +1700,7 @@ export default function App() {
               </span>
             </button>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
               {/* LEFT COLUMN — DESTINATION AND ATTRACTION SELECTION */}
               <div className="lg:col-span-6 flex flex-col gap-gutter-md">
                 {/* One large destination photograph */}
@@ -1803,101 +1790,54 @@ export default function App() {
                 </div>
 
                 {/* Package Cards: GOLD, SILVER, BRONZE */}
-                <div className="flex flex-col gap-gutter-md" role="radiogroup" aria-label="Select Your Package">
+                <div className="flex flex-col gap-gutter-sm" role="radiogroup" aria-label="Select Your Package">
                   {PACKAGE_OPTIONS.map((pkg) => {
                     const isSelected = modalSelectedPackage === pkg.tier;
+                    const packageLabel =
+                      pkg.tier === 'Gold'
+                        ? 'Premium'
+                        : pkg.tier === 'Silver'
+                          ? 'Comfort'
+                          : 'Essential';
                     return (
-                      <div
+                      <button
                         key={pkg.tier}
+                        type="button"
                         role="radio"
                         aria-checked={isSelected}
-                        tabIndex={0}
                         onClick={() => handleSelectModalPackage(pkg.tier)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            handleSelectModalPackage(pkg.tier);
-                          }
-                        }}
-                        className={`p-gutter-md rounded-sm border transition-all cursor-pointer ${
+                        className={`w-full text-left flex items-start gap-3 p-gutter-md rounded-sm border transition-colors cursor-pointer ${
                           isSelected
-                            ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm'
+                            ? 'border-2 border-brand-orange bg-brand-orange/5'
                             : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/60'
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-2 mb-1.5">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`material-symbols-outlined text-xl ${
-                                isSelected ? 'text-brand-orange' : 'text-text-muted'
-                              }`}
-                              aria-hidden="true"
-                            >
-                              {isSelected ? 'radio_button_checked' : 'radio_button_unchecked'}
+                        <span
+                          className={`material-symbols-outlined text-xl mt-0.5 ${
+                            isSelected ? 'text-brand-orange' : 'text-text-muted'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {isSelected ? 'radio_button_checked' : 'radio_button_unchecked'}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="font-headline text-headline-sm text-text-heading">
+                              {pkg.tier} <span className="font-label text-label-sm text-text-muted">— {packageLabel}</span>
                             </span>
-                            <h5 className="font-headline text-headline-sm text-text-heading">
-                              {pkg.badgeTitle}
-                            </h5>
-                          </div>
-                          {isSelected && (
-                            <span className="font-label text-label-sm text-brand-orange shrink-0">
-                              Selected
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="font-body text-body-sm text-text-muted mb-gutter-sm">
-                          {pkg.description}
-                        </p>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant/30">
-                          {/* Includes */}
-                          <div>
-                            <span className="block font-label text-label-sm text-text-heading mb-1">
-                              Includes:
-                            </span>
-                            <ul className="space-y-1 font-body text-body-sm text-text-heading">
-                              {pkg.includes.map((inc) => (
-                                <li key={inc} className="flex items-start gap-1.5">
-                                  <span
-                                    className="material-symbols-outlined text-brand-orange text-base mt-0.5 shrink-0"
-                                    aria-hidden="true"
-                                  >
-                                    check
-                                  </span>
-                                  <span>{inc}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          {/* Excludes (if applicable) */}
-                          {pkg.excludes && pkg.excludes.length > 0 && (
-                            <div>
-                              <span className="block font-label text-label-sm text-text-muted mb-1">
-                                Excludes:
+                            {isSelected && (
+                              <span className="font-label text-label-sm text-brand-orange shrink-0">
+                                Selected
                               </span>
-                              <ul className="space-y-1 font-body text-body-sm text-text-muted">
-                                {pkg.excludes.map((exc) => (
-                                  <li key={exc} className="flex items-start gap-1.5">
-                                    <span
-                                      className="material-symbols-outlined text-text-muted text-base mt-0.5 shrink-0"
-                                      aria-hidden="true"
-                                    >
-                                      remove
-                                    </span>
-                                    <span>{exc}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </div>
+                            )}
+                          </span>
+                          <span className="block font-body text-body-sm text-text-muted mt-1">
+                            {pkg.description}
+                          </span>
+                        </span>
+                      </button>
                     );
                   })}
-                </div>
-
                 {/* Validation feedback if package not chosen */}
                 {modalValidationMessage && (
                   <p className="font-body text-body-sm text-light-error">
