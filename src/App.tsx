@@ -196,6 +196,14 @@ type PricingActivity = {
   ageRestriction?: string;
 };
 
+type PricingCategory = {
+  id: CategoryId;
+  title: string;
+  subtitle: string;
+  icon: string;
+  activities: PricingActivity[];
+};
+
 interface ConfirmedPackageSelection {
   itemId: string;
   title: string;
@@ -262,9 +270,9 @@ export default function App() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
   const activePackage = PACKAGE_OPTIONS.find((pkg) => pkg.tier === activePackageTier) ?? null;
-  const activeCategory = activeModalItem
+  const activeCategory = (activeModalItem
     ? GROUP2AFRICA_CONFIG.categories.find((category) => category.id === getPricingCategoryId(activeModalItem.id))
-    : undefined;
+    : undefined) as PricingCategory | undefined;
   const activeActivity = activeCategory?.activities.find((activity) => activity.id === activeActivityId);
   const selectedActivityDetails = activeCategory?.activities.filter((activity) => selectedActivityIds.includes(activity.id)) ?? [];
   const liveEstimate = activeCategory && modalSelectedPackage
