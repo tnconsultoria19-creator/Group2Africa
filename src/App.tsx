@@ -22,7 +22,6 @@ import {
   GROUP2AFRICA_CONFIG,
   PRICING_DISCLAIMER,
   formatZar,
-  type ActivityConfig,
   type CategoryId,
   type PackageId,
 } from './config/pricingConfig';
@@ -76,7 +75,7 @@ const getPricingCategoryId = (itemId: string): CategoryId => {
   return 'city';
 };
 
-const getActivityVisual = (activity: ActivityConfig) => {
+const getActivityVisual = (activity: PricingActivity) => {
   const visuals: Record<string, { src: string; alt: string }> = {
     'table-mountain': { src: IMAGES.localTableMountain, alt: 'Table Mountain above Cape Town' },
     'bo-kaap': { src: IMAGES.localBoKaapHouses, alt: 'Colourful Bo-Kaap heritage houses' },
@@ -137,7 +136,7 @@ const makeEstimateRange = (amount: number) => {
 };
 
 const calculateExperienceEstimate = (
-  activities: ActivityConfig[], selectedIds: string[], packageId: PackageId,
+  activities: PricingActivity[], selectedIds: string[], packageId: PackageId,
   adults: number, children: number,
 ) => {
   const pkg = GROUP2AFRICA_CONFIG.packages[packageId];
@@ -176,12 +175,25 @@ const calculateExperienceEstimate = (
 const formatEstimateRange = (range: { low: number; high: number }) =>
   `${formatZar(range.low)} – ${formatZar(range.high)}`;
 
-const getActivityPricingLabel = (activity: ActivityConfig, packageId: PackageId) => {
+const getActivityPricingLabel = (activity: PricingActivity, packageId: PackageId) => {
   if (activity.pricingType === 'free_sightseeing') return 'No admission fee recorded';
   if (packageId === 'bronze') return 'Paid directly at the attraction';
   if (packageId === 'gold' && activity.pricingType !== 'specialist_addon') return 'Included in the Gold estimate';
   if (packageId === 'silver' && activity.pricingType === 'standard_entrance') return 'Standard admission included in Silver';
   return 'Additional activity cost in the estimate';
+};
+
+type PricingActivity = {
+  id: string;
+  categoryId: string;
+  name: string;
+  description: string;
+  pricingType: string;
+  adultPrice: number;
+  childPrice: number;
+  duration?: string;
+  availabilityNote?: string;
+  ageRestriction?: string;
 };
 
 interface ConfirmedPackageSelection {
@@ -223,7 +235,7 @@ export default function App() {
 
   // Per-item memory so reopening a modal preserves the visitor's attraction & package selections
   const [savedSelectionsById, setSavedSelectionsById] = useState<
-    Record<string, { activityIds: string[]; packageTier: PackageTier | null }>
+    Record<string, { activityIds: string[]; packageTier: PackageTier | null; adults: number; children: number }>
   >({});
 
   // Confirmed selection carried into the Trip Enquiry Modal
@@ -293,8 +305,8 @@ export default function App() {
     setSelectedActivityIds(existing?.activityIds ?? []);
     setModalSelectedPackage(existing?.packageTier ?? null);
     setActiveActivityId(category?.activities[0]?.id ?? null);
-    setModalAdults(2);
-    setModalChildren(0);
+    setModalAdults(existing?.adults ?? 2);
+    setModalChildren(existing?.children ?? 0);
     setSelectionStage('package');
     setModalValidationMessage(null);
     setActiveModalItem(item);
@@ -363,7 +375,7 @@ export default function App() {
     if (activeModalItem) {
       setSavedSelectionsById((map) => ({
         ...map,
-        [activeModalItem.id]: { activityIds: selectedActivityIds, packageTier: tier },
+        [activeModalItem.id]: { activityIds: selectedActivityIds, packageTier: tier, adults: modalAdults, children: modalChildren },
       }));
     }
   };
@@ -381,7 +393,7 @@ export default function App() {
     setModalValidationMessage(null);
   };
 
-  const toggleSelectedActivity = (activity: ActivityConfig) => {
+  const toggleSelectedActivity = (activity: PricingActivity) => {
     setSelectedActivityIds((current) => {
       const updated = current.includes(activity.id)
         ? current.filter((id) => id !== activity.id)
@@ -389,7 +401,7 @@ export default function App() {
       if (activeModalItem) {
         setSavedSelectionsById((map) => ({
           ...map,
-          [activeModalItem.id]: { activityIds: updated, packageTier: modalSelectedPackage },
+          [activeModalItem.id]: { activityIds: updated, packageTier: modalSelectedPackage, adults: modalAdults, children: modalChildren },
         }));
       }
       return updated;
@@ -507,7 +519,7 @@ export default function App() {
       const category = GROUP2AFRICA_CONFIG.categories.find((entry) => entry.activities.some((activity) => activity.id === id));
       return category?.activities.find((activity) => activity.id === id)?.name !== attractionToRemove;
     });
-    const category = GROUP2AFRICA_CONFIG.categories.find((entry) => entry.activities.some((activity) => updatedActivityIds.includes(activity.id)));
+    const category = GROUP2AFRICA_CONFIG.categories.find((entry) => entry.id === getPricingCategoryId(confirmedSelection.itemId));
     const estimate = category
       ? calculateExperienceEstimate(category.activities, updatedActivityIds, confirmedSelection.packageTier.toLowerCase() as PackageId, confirmedSelection.adults, confirmedSelection.children)
       : null;
@@ -520,7 +532,7 @@ export default function App() {
     });
     setSavedSelectionsById((map) => ({
       ...map,
-      [confirmedSelection.itemId]: { activityIds: updatedActivityIds, packageTier: confirmedSelection.packageTier },
+      [confirmedSelection.itemId]: { activityIds: updatedActivityIds, packageTier: confirmedSelection.packageTier, adults: confirmedSelection.adults, children: confirmedSelection.children },
     }));
   };
 
