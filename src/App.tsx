@@ -1606,7 +1606,7 @@ export default function App() {
               <div>
                 <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">{activeModalItem.title} · {modalSelectedPackage} Package</p>
                 <h2 id="attraction-builder-title" className="mt-1 font-headline text-headline-lg text-text-heading">Choose Your Attractions</h2>
-                <p className="mt-1 font-body text-body-sm text-text-muted">Select a place to see its photograph and description, then add it to your itinerary.</p>
+                <p className="mt-1 font-body text-body-sm text-text-muted">Select a place to view its photograph and description. Each selected place is added to your itinerary estimate.</p>
               </div>
               <button type="button" aria-label="Close attraction selection" onClick={() => setActiveModalItem(null)}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-light-surface-container">
@@ -1638,7 +1638,10 @@ export default function App() {
                     const selected = selectedActivityIds.includes(activity.id);
                     const active = activeActivityId === activity.id;
                     return (
-                      <button key={activity.id} type="button" onClick={() => setActiveActivityId(activity.id)}
+                      <button key={activity.id} type="button" onClick={() => {
+                        setActiveActivityId(activity.id);
+                        if (!selected) toggleSelectedActivity(activity);
+                      }}
                         className={`flex w-full items-center gap-3 rounded-sm border p-2 text-left transition-colors ${active ? 'border-brand-orange bg-brand-orange/5' : selected ? 'border-brand-blue/40 bg-light-surface-container-low/50' : 'border-light-outline-variant/40 hover:border-brand-blue/50'}`}>
                         <img src={visual.src} alt={visual.alt} className="h-16 w-20 shrink-0 rounded-sm object-cover" />
                         <span className="min-w-0 flex-1">
