@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-orange: #C84409;
+  --color-brand-blue: #3957C9;
+  --color-brand-navy: #183B73;
+  --color-surface-canvas: #F5F6F8;
+  --color-surface-card: #FFFFFF;
+  --color-text-heading: #1E2433;
+  --color-text-muted: #59606D;
+  --color-star-gold: #F59E0B;
+  --color-light-primary: #1A3DB0;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #3957C9;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-secondary: #A63B00;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FF6F2E;
+  --color-light-on-secondary-container: #5E1E00;
+  --color-light-tertiary: #7A3500;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-background: #F5F6F8;
+  --color-light-on-background: #151B2A;
+  --color-light-surface: #FAF8FF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2F3FF;
+  --color-light-surface-container: #E9EDFF;
+  --color-light-surface-container-high: #E2E8FC;
+  --color-light-on-surface: #151B2A;
+  --color-light-on-surface-variant: #444653;
+  --color-light-outline: #757685;
+  --color-light-outline-variant: #C4C5D6;
+  --color-dark-primary: #B8C4FF;
+  --color-dark-on-primary: #002485;
+  --color-dark-primary-container: #3957C9;
+  --color-dark-on-primary-container: #D5DBFF;
+  --color-dark-secondary: #FFB599;
+  --color-dark-on-secondary: #5A1C00;
+  --color-dark-secondary-container: #CB4A02;
+  --color-dark-on-secondary-container: #FFFBFF;
+  --color-dark-tertiary: #FFB68E;
+  --color-dark-on-tertiary: #532200;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-background: #0D1321;
+  --color-dark-on-background: #DDE2F7;
+  --color-dark-surface: #0D1321;
+  --color-dark-surface-container-lowest: #080E1C;
+  --color-dark-surface-container-low: #151B2A;
+  --color-dark-surface-container: #191F2E;
+  --color-dark-surface-container-high: #242A39;
+  --color-dark-on-surface: #DDE2F7;
+  --color-dark-on-surface-variant: #C4C5D6;
+  --color-dark-outline: #8E909F;
+  --color-dark-outline-variant: #444653;
+
+  --radius-sm: 4px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+  --spacing-page-margin: 24px;
+
+  --font-display: "Instrument Sans", sans-serif;
+  --font-headline: "Instrument Sans", sans-serif;
+  --font-script: "Caveat", sans-serif;
+  --font-body: "Alata", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+}
+
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+

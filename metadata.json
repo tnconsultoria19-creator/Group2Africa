@@ -1,0 +1,6 @@
+{
+  "name": "Tourvisor — Tour & Travels Agency",
+  "description": "G2A Tours & Safaris, a Division of G2A GROUP. Discover Africa. Experience the Extraordinary.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

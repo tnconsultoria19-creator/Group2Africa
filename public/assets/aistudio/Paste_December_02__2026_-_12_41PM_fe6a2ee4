@@ -1,0 +1,909 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tourvisor — Tour &amp; Travels Agency</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-orange': '#C84409',
+        'brand-blue': '#3957C9',
+        'brand-navy': '#183B73',
+        'surface-canvas': '#F5F6F8',
+        'surface-card': '#FFFFFF',
+        'text-heading': '#1E2433',
+        'text-muted': '#59606D',
+        'star-gold': '#F59E0B',
+        'light-primary': '#1A3DB0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3957C9',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#A63B00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FF6F2E',
+        'light-on-secondary-container': '#5E1E00',
+        'light-tertiary': '#7A3500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#F5F6F8',
+        'light-on-background': '#151B2A',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FF',
+        'light-surface-container': '#E9EDFF',
+        'light-surface-container-high': '#E2E8FC',
+        'light-on-surface': '#151B2A',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757685',
+        'light-outline-variant': '#C4C5D6',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002485',
+        'dark-primary-container': '#3957C9',
+        'dark-on-primary-container': '#D5DBFF',
+        'dark-secondary': '#FFB599',
+        'dark-on-secondary': '#5A1C00',
+        'dark-secondary-container': '#CB4A02',
+        'dark-on-secondary-container': '#FFFBFF',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#532200',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-background': '#0D1321',
+        'dark-on-background': '#DDE2F7',
+        'dark-surface': '#0D1321',
+        'dark-surface-container-lowest': '#080E1C',
+        'dark-surface-container-low': '#151B2A',
+        'dark-surface-container': '#191F2E',
+        'dark-surface-container-high': '#242A39',
+        'dark-on-surface': '#DDE2F7',
+        'dark-on-surface-variant': '#C4C5D6',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'script': ['"Caveat"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-promo': ['42px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-promo-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'script-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Caveat:wght@600&amp;family=Instrument+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-background text-light-on-background font-body antialiased overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- =========================================================
+       PORTION 1: HEADER + HERO + OVERLAPPING SEARCH BAR
+       ========================================================= -->
+  <div class="relative">
+    <section id="home" class="relative min-h-[600px] md:min-h-[640px] flex flex-col justify-between overflow-hidden">
+      <!-- Full-bleed hero background -->
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhZSvjbwmVAqRQ_f_NecJtbVEul_xncOP7vzgbqhoUcCJr0L3a6YzUwB_8wP9_01-tvWjqzvKK2S0z0217I-07qZdv_Q7_8V1Ta8LCGD54Qd7dTvjA2AVMTld43ospgu7gCvY5eOEuw81svLymvQJT9s7mWXHHc0KYsLk5DY9xPtnfVb7TDwz0wbpmyOAJD_qW-_RiE9riIxP4O9YRPa8SU3zJWFe8tXT6B1u-wQFzjH1-JA" alt="Tropical overwater bungalows and turquoise lagoon" class="absolute inset-0 w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-b from-dark-surface/70 via-dark-surface/40 to-dark-surface/60"></div>
+
+      <!-- Top Navigation Bar -->
+      <header class="relative z-20 w-full max-w-6xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <!-- Brand Logo -->
+        <a href="#home" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-brand-orange text-light-on-primary">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">explore</span>
+          </span>
+          <span class="font-headline text-headline-md tracking-tight">
+            <span class="text-dark-secondary" data-design-text-token="headline-md">TOUR</span><span class="text-surface-card" data-design-text-token="headline-md">VISOR</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#home" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-surface-card hover:text-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Home</span>
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
+          </a>
+          <a href="#guideline" class="font-label text-label-lg text-surface-card/95 hover:text-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">About Us</span>
+          </a>
+          <a href="#promotions" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-surface-card/95 hover:text-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Pages</span>
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
+          </a>
+          <a href="#popular-destinations" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-surface-card/95 hover:text-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Destinations</span>
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
+          </a>
+          <a href="#inspiration" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-surface-card/95 hover:text-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Blog</span>
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
+          </a>
+          <a href="#guideline" class="font-label text-label-lg text-surface-card/95 hover:text-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Contact</span>
+          </a>
+        </nav>
+
+        <!-- Header Action Buttons -->
+        <div class="hidden md:flex items-center gap-gutter-sm shrink-0">
+          <button type="button" data-modal-trigger="expert" data-component-id="button-secondary-navy" data-component-type="button" data-component-variant="secondary" class="px-gutter-md py-2 rounded-sm bg-brand-navy text-light-on-primary font-label text-label-sm hover:bg-light-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Become An Expert</span>
+          </button>
+          <button type="button" data-modal-trigger="auth" data-component-id="button-nav-cta" data-component-type="button" data-component-variant="primary" class="px-gutter-md py-2 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Sign In / Sign Up</span>
+          </button>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-sm bg-dark-surface/70 text-surface-card hover:bg-brand-orange transition-colors duration-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </header>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" class="hidden lg:hidden relative z-30 mx-gutter-md mb-gutter-md p-gutter-md rounded bg-surface-card shadow-lg border border-light-outline-variant/40">
+        <nav aria-label="Mobile Navigation" class="flex flex-col gap-gutter-sm">
+          <a href="#home" class="py-1.5 font-label text-label-lg text-text-heading hover:text-brand-orange">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="#popular-destinations" class="py-1.5 font-label text-label-lg text-text-heading hover:text-brand-orange">
+            <span data-design-text-token="label-lg">Destinations</span>
+          </a>
+          <a href="#popular-tours" class="py-1.5 font-label text-label-lg text-text-heading hover:text-brand-orange">
+            <span data-design-text-token="label-lg">Most Popular Tours</span>
+          </a>
+          <a href="#inspiration" class="py-1.5 font-label text-label-lg text-text-heading hover:text-brand-orange">
+            <span data-design-text-token="label-lg">Inspiration</span>
+          </a>
+          <a href="#guideline" class="py-1.5 font-label text-label-lg text-text-heading hover:text-brand-orange">
+            <span data-design-text-token="label-lg">About Us &amp; Contact</span>
+          </a>
+          <div class="pt-gutter-sm border-t border-light-outline-variant/40 flex flex-wrap gap-gutter-sm">
+            <button type="button" data-modal-trigger="expert" class="flex-1 px-gutter-md py-2 rounded-sm bg-brand-navy text-light-on-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Become An Expert</span>
+            </button>
+            <button type="button" data-modal-trigger="auth" class="flex-1 px-gutter-md py-2 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Sign In / Sign Up</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Hero Center Content -->
+      <div class="relative z-10 flex-1 flex items-center justify-center px-gutter-md pb-20 pt-8">
+        <div class="w-full max-w-2xl mx-auto text-center px-gutter-lg py-gutter-xl rounded bg-dark-surface/55 border border-surface-card/20">
+          <p class="font-script text-script-md text-surface-card mb-gutter-xs" data-design-text-token="script-md">Explore The World</p>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-surface-card text-balance mb-gutter-sm">Find the next destination</h1>
+          <p class="font-body text-body-md text-surface-card/95 max-w-lg mx-auto text-pretty mb-gutter-lg" data-design-text-token="body-md">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore
+          </p>
+          <a href="#popular-destinations" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-xl py-3 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change ease-state-change shadow-md">
+            <span data-design-text-token="label-lg">Take Me There</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Small floating left utility button matching reference -->
+      <a href="#popular-tours" aria-label="Quick jump to featured tours" class="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full bg-brand-orange text-light-on-primary shadow-md absolute left-4 top-1/2 -translate-y-1/2 z-20 hover:bg-light-secondary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">travel_explore</span>
+      </a>
+    </section>
+
+    <!-- Overlapping Search Bar -->
+    <div class="relative z-30 max-w-5xl mx-auto px-gutter-md -mt-12">
+      <form id="tour-search-form" class="bg-surface-card rounded shadow-lg border border-light-outline-variant/30 p-gutter-md md:p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-center">
+        <!-- Location -->
+        <label class="flex items-start gap-gutter-sm lg:border-r lg:border-light-outline-variant/40 lg:pr-gutter-md cursor-pointer">
+          <span class="material-symbols-outlined text-text-muted text-lg mt-0.5" aria-hidden="true">location_on</span>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-label text-label-sm text-text-heading" data-design-text-token="label-sm">Location</span>
+            <input id="search-location" type="text" placeholder="Where are you going?" class="w-full p-0 border-0 bg-transparent font-body text-body-sm text-text-muted placeholder:text-text-muted focus:ring-0">
+          </div>
+        </label>
+
+        <!-- Check In -->
+        <label class="flex items-start gap-gutter-sm lg:border-r lg:border-light-outline-variant/40 lg:pr-gutter-md cursor-pointer">
+          <span class="material-symbols-outlined text-text-muted text-lg mt-0.5" aria-hidden="true">calendar_month</span>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-label text-label-sm text-text-heading" data-design-text-token="label-sm">Check in</span>
+            <input id="search-checkin" type="text" onfocus="this.type=&#39;date&#39;" onblur="if(!this.value)this.type=&#39;text&#39;" placeholder="Set Date" class="w-full p-0 border-0 bg-transparent font-body text-body-sm text-text-muted placeholder:text-text-muted focus:ring-0">
+          </div>
+        </label>
+
+        <!-- Check Out -->
+        <label class="flex items-start gap-gutter-sm lg:border-r lg:border-light-outline-variant/40 lg:pr-gutter-md cursor-pointer">
+          <span class="material-symbols-outlined text-text-muted text-lg mt-0.5" aria-hidden="true">calendar_month</span>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-label text-label-sm text-text-heading" data-design-text-token="label-sm">Check Out</span>
+            <input id="search-checkout" type="text" onfocus="this.type=&#39;date&#39;" onblur="if(!this.value)this.type=&#39;text&#39;" placeholder="Set Date" class="w-full p-0 border-0 bg-transparent font-body text-body-sm text-text-muted placeholder:text-text-muted focus:ring-0">
+          </div>
+        </label>
+
+        <!-- Activity -->
+        <label class="flex items-start gap-gutter-sm cursor-pointer">
+          <span class="material-symbols-outlined text-text-muted text-lg mt-0.5" aria-hidden="true">hiking</span>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-label text-label-sm text-text-heading" data-design-text-token="label-sm">Activity</span>
+            <select id="search-activity" class="w-full p-0 border-0 bg-transparent font-body text-body-sm text-text-muted focus:ring-0">
+              <option value>Activity</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Beach">Beach</option>
+              <option value="City Break">City Break</option>
+              <option value="Romance">Romance</option>
+              <option value="Wellness">Wellness</option>
+            </select>
+          </div>
+        </label>
+
+        <!-- Search Button -->
+        <button type="submit" data-component-id="button-search-cta" data-component-type="button" data-component-variant="primary" class="w-full py-3 px-gutter-lg rounded-sm bg-brand-blue text-light-on-primary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Search</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SECTION 2: EXPLORE POPULAR DESTINATIONS
+       ========================================================= -->
+  <section id="popular-destinations" class="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto">
+    <div class="text-center max-w-xl mx-auto mb-gutter-xl">
+      <p class="font-script text-script-md text-brand-orange mb-gutter-xs" data-design-text-token="script-md">Top Destinations</p>
+      <h2 class="font-headline text-headline-lg text-text-heading mb-gutter-sm" data-design-text-token="headline-lg">Explore Popular Destinations</h2>
+      <p class="font-body text-body-md text-text-muted text-pretty" data-design-text-token="body-md">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore
+      </p>
+    </div>
+
+    <!-- 5-Column Destination Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter-md mb-gutter-xl">
+      <a href="#popular-tours" data-destination-pick="Phuket, Thailand" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group relative block h-72 rounded-sm overflow-hidden shadow-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-4TmulRXQtAylKGPSR6xddO2-FxMMnU-UXJpGSqoN2J63s5QxutjB3iXw38KoVVEe_d3KLxiY5zEb9S20adLK0P8xPN4Y8N5nOBNCNPvNCFjJ8me0492NoCR3rS8MCFQC_8ny4BcJTXkcXNE7icrb3t5f55pQAJknJMiqyn6pYRVMimO4Tbe-v6OK-HlmInLHMWDQzL3JPpy8NOWYdQ7XkawxjlCaY2JKl83_12BCjWw29g" alt="Krabi limestone cliffs and longtail boat in Thailand" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+        <div class="absolute inset-x-0 bottom-0 p-gutter-md bg-gradient-to-t from-dark-surface/85 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+          <span class="font-headline text-headline-sm text-surface-card" data-design-text-token="headline-sm">Krabi, Thailand</span>
+        </div>
+      </a>
+
+      <a href="#popular-tours" data-destination-pick="Dolomites, Italy" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group relative block h-72 rounded-sm overflow-hidden shadow-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCL9_PmZh6ZjVZt2gDoJlHed_IzIiLaHI5HRNJD6DxcV9yVfAX378HaRgis0N3ry6IphAkhFkR12Jmjn857h-CR4Vdnhni6EOgi9RYU1PWKYuv5jyCsx3VgNsJD5ejUjnAgPWC62P0R-BVcMAJn-WQOUXKFSpFHuvZmpEvHV_CnaEnGkWBhZEiHfS4O1WJ9zwKcVI1CJaJugtvpqypVDDb2S8ETXv8V8A1N6SrFTizGFKn2JE-f25w" alt="Dolomites alpine peaks and green valley" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+        <div class="absolute inset-x-0 bottom-0 p-gutter-md bg-gradient-to-t from-dark-surface/85 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+          <span class="font-headline text-headline-sm text-surface-card" data-design-text-token="headline-sm">Dolomites, Italy</span>
+        </div>
+      </a>
+
+      <a href="#popular-tours" data-destination-pick="Dubrovnik, Croatia" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group relative block h-72 rounded-sm overflow-hidden shadow-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDkH-Xuar-s4UCzV1ywKZsixbaR0nfCIGrUMO4SVa62QvTzW6eA8oQOnydi_iZO3ERvGgMpJ3yT43gMQvS215SjqrhyhNUwnaC9Y_9WCjWn05uEikpsLKXdDv6418NYxIffyjG3LLoPr2DYQ2fi4KQrG8rp1_Rca-nI6nkF1qUpTwgn2u7waajoPJMByq8osa2zwJeJ5_DZFXlDeU6pWIpD1XcRWQ5Z7Z37kyZcu2XUv-J5UHGcpIq2xrkD" alt="Mediterranean coastal old town with terracotta rooftops" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+        <div class="absolute inset-x-0 bottom-0 p-gutter-md bg-gradient-to-t from-dark-surface/85 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+          <span class="font-headline text-headline-sm text-surface-card" data-design-text-token="headline-sm">Dubrovnik, Croatia</span>
+        </div>
+      </a>
+
+      <a href="#popular-tours" data-destination-pick="Dubai, UAE" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group relative block h-72 rounded-sm overflow-hidden shadow-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCIiNroJapavcna0nXDBX8zcW_zwwYniDGHA4Mag6u05xcaUyExT6dXbP4KofN0uCKOnUU9X-SmTgD0MNC35RqrCsxJonGHWD-zRHrUH7t4xnv7DBHhLuacQeduUNJpvoSqffScsxDeTTwwFkt5f1NQBui-HcSUMkeAy58_AtrNbJtrDsTU-sBMEwzyvn883SIRQmlYD3p9nkBCYhJxMu-S1p6qWK9Cf8u5dL-7_dYO6paX" alt="Dubai illuminated skyline at twilight" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+        <div class="absolute inset-x-0 bottom-0 p-gutter-md bg-gradient-to-t from-dark-surface/85 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+          <span class="font-headline text-headline-sm text-surface-card" data-design-text-token="headline-sm">Dubai, UAE</span>
+        </div>
+      </a>
+
+      <a href="#popular-tours" data-destination-pick="Grand Canyon, USA" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group relative block h-72 rounded-sm overflow-hidden shadow-md sm:col-span-2 md:col-span-1">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAxwJiNzqxFqVVGcqNspYAKxsGgpdwz_h0dtC8yv8cXqIoOZtwAb3aIJ-91XE7PeXJUnV6uv2jHjdI7XXBQbTtsFWGWOIcezR1LS-FhHy3q55bg8Q13zEzczsQMi3EGRKH9TjThZTPv7_BGo5zADoI7JqLxC9nuxixbPQAVd7gMgMGOe-XhlBcYW8FBJeQk0nPte0GZEzV9yxWZgZdIgdDD1TLCUoaE61yl3x-KnV7t7sm3gp4" alt="Red sandstone canyon cliffs at sunset" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+        <div class="absolute inset-x-0 bottom-0 p-gutter-md bg-gradient-to-t from-dark-surface/85 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+          <span class="font-headline text-headline-sm text-surface-card" data-design-text-token="headline-sm">Arizona, USA</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="text-center">
+      <a href="#popular-tours" data-component-id="button-primary-blue" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-sm bg-brand-blue text-light-on-primary font-label text-label-sm hover:bg-light-primary transition-colors duration-state-change ease-state-change shadow-sm">
+        <span data-design-text-token="label-sm">View All Destinations</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: PROMOTIONAL TRAVEL CARDS (2-COLUMN SPLIT)
+       ========================================================= -->
+  <section id="promotions" class="pb-section px-gutter-md md:px-gutter-lg max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-stretch">
+      <!-- Left Promo Card -->
+      <div class="md:col-span-5 relative min-h-[280px] rounded-sm overflow-hidden shadow-md group">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAU8Acuhaz0GjNs-eDN7AdEANNRuwObe_Pxl2vCXUHMNKGSd7kIja9Y9fUu-mcwjc-e1Tsw0elxgT-kKdKItQG8qI2c_PDIP6n-zqJyWG36T0eAKIGJvtd6Q1B2nja94X1rpRa72HWi6ugnUhORzMPQVByw_3CqjljNmXUduWcxgVwXfmzG9CT-LPvgduHKjnwu_o-vZaoU0j3WyDaewe0-_pllL79Ou9VIDcLINHa9TSRoO8aeMQlOCw" alt="Misty mountain lake with wooden boat" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+        <div class="absolute inset-0 bg-gradient-to-br from-dark-surface/85 via-dark-surface/55 to-dark-surface/20"></div>
+        <div class="relative z-10 p-gutter-lg flex flex-col items-start gap-gutter-md">
+          <h3 class="font-headline text-headline-md text-surface-card" data-design-text-token="headline-md">Activities for your trip</h3>
+          <a href="#inspiration" class="inline-flex items-center justify-center px-gutter-md py-2 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Experiences</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Promo Card -->
+      <div class="md:col-span-7 relative min-h-[280px] rounded-sm overflow-hidden shadow-md group">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyLNTGUdGGuY_jWm4FKTIaeLY8NqhiJ91Jh1fS0B2SoxzdIEap5Nq7rj6y371bUMxIUb2uONbHRYBPOwv2JaIWNcXL8eJxTQQTreXfZLQ2PLFlLR4F8_awLj8lUYbKEh_e2sdOcESVD7kz2f61utntEnh2Q7z13nN4phJ9iZLj39zi1tavtVwmwR4N-YvhyQbDFMgru1HRrMo-M8h054pXcAkA3dpZGcToc_iijbv9tCnefLk" alt="Couple with backpacks overlooking ocean cliffs at sunset" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
+        <div class="absolute inset-0 bg-gradient-to-r from-dark-surface/85 via-dark-surface/60 to-dark-surface/25"></div>
+        <div class="relative z-10 p-gutter-lg flex flex-col items-start gap-gutter-sm">
+          <span class="font-label text-label-sm text-surface-card" data-design-text-token="label-sm">Enjoy Summer Deals</span>
+          <h3 class="font-headline text-headline-md text-surface-card" data-design-text-token="headline-md">Up to 80% Discount!</h3>
+          <a href="#popular-tours" class="mt-gutter-xs inline-flex items-center justify-center px-gutter-md py-2 rounded-sm bg-dark-surface/80 border border-surface-card/40 text-surface-card font-label text-label-sm hover:bg-brand-orange hover:border-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Discover</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PORTION 2 CONTINUATION: SECTION 4 — MOST POPULAR TOURS
+       ========================================================= -->
+  <section id="popular-tours" class="py-section px-gutter-md md:px-gutter-lg bg-light-surface-container-low/60 border-y border-light-outline-variant/25">
+    <div class="max-w-6xl mx-auto">
+      <!-- Header Row -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div>
+          <p class="font-script text-script-md text-brand-orange mb-gutter-xs" data-design-text-token="script-md">Explore our Tours</p>
+          <h2 class="font-headline text-headline-lg text-text-heading mb-gutter-xs" data-design-text-token="headline-lg">Most Popular Tours</h2>
+          <p class="font-body text-body-md text-text-muted max-w-lg text-pretty" data-design-text-token="body-md">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore
+          </p>
+        </div>
+        <a href="#popular-destinations" data-component-id="button-outlined" data-component-type="button" data-component-variant="tertiary" class="self-start md:self-auto inline-flex items-center justify-center px-gutter-md py-2.5 rounded-sm border border-light-outline-variant bg-surface-card text-text-heading font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">View All Destinations</span>
+        </a>
+      </div>
+
+      <!-- 3-Column Tour Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+        <!-- Tour Card 1 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card rounded shadow-md border border-light-outline-variant/30 flex flex-col overflow-hidden">
+          <div class="p-gutter-sm">
+            <div class="grid grid-cols-3 gap-1.5 h-48 overflow-hidden">
+              <div class="col-span-2 relative h-full min-h-0 rounded-sm overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAg6KP1NgcGISk_1U7ZJql6TqRriP2iApvPeJMdses4OxhEmYwNrjSV06anNi0VAuBSQQpz3DWOtM3U3oGYXmbZlFmQcJ5zfM0PiUFEMejtumcke3_hyttfyu9pER3rJTLzGG283cTklo8bX-yf-4kVkcVwPEghkIpsiL5oOHnpHtLlJ1AdggEI0aDxMWgAKM8UR14e1nrwl61-APpRrTQVKLGvNX35R0smuyl1gUSg7VarIoM" alt="Autumn foliage in Kyoto mountain lake" class="w-full h-full object-cover">
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">40% Off</span>
+                <button type="button" aria-label="Save Autumn Season tour" data-wishlist-btn class="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-card/95 text-text-muted hover:text-brand-orange flex items-center justify-center transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">favorite</span>
+                </button>
+              </div>
+              <div class="grid grid-rows-3 gap-1.5 h-full min-h-0">
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhtJtywQoSJLlKuc2rAGZtyQ6sdaPy0ZBJCKfbGtyRPy5xw4z-1kBmhQEyWd_lIb8jLYjBgjY1QV-gDV9tPk6lKXvEOpKxoqKzfwbY5Y0YQsEUZwwtGquzHB_uc2s5TFJmtDGduR3cBKfiR3Fp6IZtJZd6Eam26uGaqNYsRBOEkpnsl0rasfVBOEAGTUrRCXl_KhWvL46I4eN2LvXxCUrWV1aO8EbzH-2efQu-4ajPE5izKck" alt="Kyoto historic temple" class="w-full h-full object-cover">
+                </div>
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAU8Acuhaz0GjNs-eDN7AdEANNRuwObe_Pxl2vCXUHMNKGSd7kIja9Y9fUu-mcwjc-e1Tsw0elxgT-kKdKItQG8qI2c_PDIP6n-zqJyWG36T0eAKIGJvtd6Q1B2nja94X1rpRa72HWi6ugnUhORzMPQVByw_3CqjljNmXUduWcxgVwXfmzG9CT-LPvgduHKjnwu_o-vZaoU0j3WyDaewe0-_pllL79Ou9VIDcLINHa9TSRoO8aeMQlOCw" alt="Lake reflection" class="w-full h-full object-cover">
+                </div>
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDnU5zGtaaqgCWxOf-zUUxPVc5_BY3sJiPuc1anvGPLVJqkHIdSN-hMCT82ajintB18NpcaLzV2nNO19lYWWRh7FQfRAnJzFV1w3cFBwwIgKWYyEVzgnhf8cJYeOXi-vNyGQbOitma-bXSfhyk6_YX1wu8hef7Waoi_6Pov0w9zX5ZMGvu_x1RQ34eTNJkeZaoahtg3AbV589TPpqqs1wCj9nrcIxRthKqeKWza9w-JI3RH6M4m" alt="Zen garden" class="w-full h-full object-cover">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-gutter-md pb-gutter-md pt-gutter-xs flex-1 flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between text-body-sm text-text-muted">
+                <span class="inline-flex items-center gap-1" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-sm text-brand-orange" aria-hidden="true">schedule</span>
+                  10 days
+                </span>
+                <span class="inline-flex items-center gap-1 text-brand-orange font-label text-label-sm" data-design-text-token="label-sm">
+                  ★★★★★ <span class="text-text-muted">4.5</span>
+                </span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Autumn Season</h3>
+              <p class="inline-flex items-center gap-1 font-body text-body-sm text-brand-orange" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
+                kyoto japan
+              </p>
+            </div>
+
+            <footer class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant/30">
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-headline text-headline-sm text-text-heading tabular-nums" data-design-text-token="headline-sm">$850.00</span>
+                <span class="font-body text-body-sm text-text-muted line-through tabular-nums" data-design-text-token="body-sm">$1200.00</span>
+              </div>
+              <button type="button" data-tour-explore="Autumn Season — Kyoto, Japan" class="px-gutter-md py-1.5 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Explore</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- Tour Card 2 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card rounded shadow-md border border-light-outline-variant/30 flex flex-col overflow-hidden">
+          <div class="p-gutter-sm">
+            <div class="grid grid-cols-3 gap-1.5 h-48 overflow-hidden">
+              <div class="col-span-2 relative h-full min-h-0 rounded-sm overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDU5rGmePR7NTbwq3O_A4gXIDs4hcug6mf9oKEqv6om6tEFvw7KDrxQtwsi5H8roGyVmAfZwt_eAtjNwYF9vkmMQd8fESXaSXRV_cgsRZY7wzlmDIAoZXrPvjirI_SnixaONQLS9fNzPC8ttxINAmNap0vXBPr3VZASocbkEV7442uFcqce0txfN0Au-Zr8x_6c1M4LsoKaBF4Y8eHRdJhnkP_jiwcH83yxn3rzr18CmFOtFWh-faMkeA" alt="Aerial view of James Bond Island in Phuket" class="w-full h-full object-cover">
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">20% Off</span>
+                <button type="button" aria-label="Save James Bond Island tour" data-wishlist-btn class="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-card/95 text-text-muted hover:text-brand-orange flex items-center justify-center transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">favorite</span>
+                </button>
+              </div>
+              <div class="grid grid-rows-3 gap-1.5 h-full min-h-0">
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-4TmulRXQtAylKGPSR6xddO2-FxMMnU-UXJpGSqoN2J63s5QxutjB3iXw38KoVVEe_d3KLxiY5zEb9S20adLK0P8xPN4Y8N5nOBNCNPvNCFjJ8me0492NoCR3rS8MCFQC_8ny4BcJTXkcXNE7icrb3t5f55pQAJknJMiqyn6pYRVMimO4Tbe-v6OK-HlmInLHMWDQzL3JPpy8NOWYdQ7XkawxjlCaY2JKl83_12BCjWw29g" alt="Phuket cliffs" class="w-full h-full object-cover">
+                </div>
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrA2wYBzaSI3eJbjHApGFVUnMWF8SNh1yxftoBA5fhuiASuKH3piNJ1td9oeUkjF-YBvpLw51R0ej5eegMUR_EXbUApCj8wGwTiXsdDQk09nukkuX8Auqr6CtEJUGfHsnQR4Gtmlpz6vKmoGYzpovntLjIT2G08soHfhQYYiIj6tGMl6j3PzXDeRMfk-A0wUUnAwOkR57s2pl6E_gLQf8EgGH2fH9Yr898Dc95UWvyZjSR6z" alt="White sand beach" class="w-full h-full object-cover">
+                </div>
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2PbDS668jynTkuCQN_3WwoA1PNkC8jMnmxkrBoqU4iqrgUlazA_NW9l7WST88V9ORTGSu5G6cWZ-BVXOkRGWGEa0X0wwtq35Ll1H4g2c0BcB6PlZv4KzGCiWrRrw0qAXX2iix-ZMfCnvWVHRICPJ1L7ln-rcN3o8qXKw_JF7wKZO2komMiTwVzFIVYz01QxhgMyLuyZWbLYyGx8OGAs-GOIGt4x_zgBBvOXXsWorrfyC8-ZJYeHaPfTkgkS8" alt="Boat excursion" class="w-full h-full object-cover">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-gutter-md pb-gutter-md pt-gutter-xs flex-1 flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between text-body-sm text-text-muted">
+                <span class="inline-flex items-center gap-1" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-sm text-brand-orange" aria-hidden="true">schedule</span>
+                  7 days
+                </span>
+                <span class="inline-flex items-center gap-1 text-brand-orange font-label text-label-sm" data-design-text-token="label-sm">
+                  ★★★★★ <span class="text-text-muted">5</span>
+                </span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Aerial View Of James Bond Island</h3>
+              <p class="inline-flex items-center gap-1 font-body text-body-sm text-brand-orange" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
+                phuket thailand
+              </p>
+            </div>
+
+            <footer class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant/30">
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-headline text-headline-sm text-text-heading tabular-nums" data-design-text-token="headline-sm">$500.00</span>
+                <span class="font-body text-body-sm text-text-muted line-through tabular-nums" data-design-text-token="body-sm">$750.00</span>
+              </div>
+              <button type="button" data-tour-explore="Aerial View Of James Bond Island — Phuket, Thailand" class="px-gutter-md py-1.5 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Explore</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- Tour Card 3 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card rounded shadow-md border border-light-outline-variant/30 flex flex-col overflow-hidden md:col-span-2 lg:col-span-1">
+          <div class="p-gutter-sm">
+            <div class="grid grid-cols-3 gap-1.5 h-48 overflow-hidden">
+              <div class="col-span-2 relative h-full min-h-0 rounded-sm overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDr0wqusdmPCRBZnEiUW7Pr42ruiLIIYcEvfAmAI56S0s-qDyIv4qRAc1J1mVreEHZW_vANRQX1A85moPynMAiGO1Sj7VvXr6qcHRuIL78f2dY1xMoevwsv-fVG92JEvadR1YIC591XMl0RiIAnBclA46Cbt_Awh02GQlPBd6S6nMzYYmqCugxarXFcP2Wl6tQlNDP-numn0RPP6nLMTcwKIxGzioYfDO4LXbHR4OxEYVtZ" alt="Lake and mountains under sky in Senja Island Norway" class="w-full h-full object-cover">
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">40% Off</span>
+                <button type="button" aria-label="Save Senja Island tour" data-wishlist-btn class="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-card/95 text-text-muted hover:text-brand-orange flex items-center justify-center transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">favorite</span>
+                </button>
+              </div>
+              <div class="grid grid-rows-3 gap-1.5 h-full min-h-0">
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCL9_PmZh6ZjVZt2gDoJlHed_IzIiLaHI5HRNJD6DxcV9yVfAX378HaRgis0N3ry6IphAkhFkR12Jmjn857h-CR4Vdnhni6EOgi9RYU1PWKYuv5jyCsx3VgNsJD5ejUjnAgPWC62P0R-BVcMAJn-WQOUXKFSpFHuvZmpEvHV_CnaEnGkWBhZEiHfS4O1WJ9zwKcVI1CJaJugtvpqypVDDb2S8ETXv8V8A1N6SrFTizGFKn2JE-f25w" alt="Mountain vista" class="w-full h-full object-cover">
+                </div>
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBmTirHZZx7lHZ59mQMmfxtSeYDlL6rNvA9MbPFE9SxvWfaUuCQfz5NAk_-jDXaYVUSwAuR07JYFgL-Cv62EOs0C11egk4T5uP3Q4gdMXl-bQtGfAWv_uJqBOviVM3b9Wt0WqCESbmTeWHxmVbUrUw40zZry56Vze2JfESrhzMz_WsseO5bzn2zyqYBCY8OXl1PRhcmB9ZFirvBSy1xmjyB1POr2ZjMTt69Js8iLLoFHmUw3fJs5g" alt="Ridge hike" class="w-full h-full object-cover">
+                </div>
+                <div class="min-h-0 overflow-hidden rounded-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyLNTGUdGGuY_jWm4FKTIaeLY8NqhiJ91Jh1fS0B2SoxzdIEap5Nq7rj6y371bUMxIUb2uONbHRYBPOwv2JaIWNcXL8eJxTQQTreXfZLQ2PLFlLR4F8_awLj8lUYbKEh_e2sdOcESVD7kz2f61utntEnh2Q7z13nN4phJ9iZLj39zi1tavtVwmwR4N-YvhyQbDFMgru1HRrMo-M8h054pXcAkA3dpZGcToc_iijbv9tCnefLk" alt="Coastal overlook" class="w-full h-full object-cover">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-gutter-md pb-gutter-md pt-gutter-xs flex-1 flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between text-body-sm text-text-muted">
+                <span class="inline-flex items-center gap-1" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-sm text-brand-orange" aria-hidden="true">schedule</span>
+                  15 days
+                </span>
+                <span class="inline-flex items-center gap-1 text-brand-orange font-label text-label-sm" data-design-text-token="label-sm">
+                  ★★★★★ <span class="text-text-muted">4.5</span>
+                </span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Lake And The Mountains Under Sky</h3>
+              <p class="inline-flex items-center gap-1 font-body text-body-sm text-brand-orange" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
+                senja island norway
+              </p>
+            </div>
+
+            <footer class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant/30">
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-headline text-headline-sm text-text-heading tabular-nums" data-design-text-token="headline-sm">$1050.00</span>
+                <span class="font-body text-body-sm text-text-muted line-through tabular-nums" data-design-text-token="body-sm">$1500.00</span>
+              </div>
+              <button type="button" data-tour-explore="Lake And The Mountains Under Sky — Senja Island, Norway" class="px-gutter-md py-1.5 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Explore</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 5: BOOKING STATISTICS BANNER
+       ========================================================= -->
+  <section id="stats" class="relative py-section px-gutter-md md:px-gutter-lg overflow-hidden">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCK91ffrtvt4p3N0aLQcNXhvpY7dtyNeLkYEWaPnVN3q_V4sPucqR7DQmq60oVs0A1dLD9gFzB-8CMKalRwdf6G29hjsNat8xf-v8qEXibNmV_A3rxldnBwQI2JVAZgnLyctUe9E754MnJaF-NML4CemT-sNe-ALPPT9DCgEwPxBxSfldedE9oeBYfoFbXH9EvAg28UMURZ5cNif83nbqi9hsZIYBjmlmh_zcE0sPBIX-7tdv8A4bKJ" alt="Tropical resort infinity pool surrounded by palm trees" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-brand-navy/80"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-gutter-xl text-center">
+      <!-- Stat 1 -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-surface-card/15 border border-surface-card/25 text-surface-card">
+          <span class="material-symbols-outlined text-2xl" aria-hidden="true">directions_boat</span>
+        </span>
+        <span class="font-display text-display-lg-mobile md:text-display-lg text-surface-card tabular-nums" data-design-text-token="display-lg">28</span>
+        <span class="font-label text-label-lg text-surface-card/95" data-design-text-token="label-lg">Cruises Booking</span>
+      </div>
+
+      <!-- Stat 2 -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-surface-card/15 border border-surface-card/25 text-surface-card">
+          <span class="material-symbols-outlined text-2xl" aria-hidden="true">explore</span>
+        </span>
+        <span class="font-display text-display-lg-mobile md:text-display-lg text-surface-card tabular-nums" data-design-text-token="display-lg">84</span>
+        <span class="font-label text-label-lg text-surface-card/95" data-design-text-token="label-lg">Amazing Tour</span>
+      </div>
+
+      <!-- Stat 3 -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-surface-card/15 border border-surface-card/25 text-surface-card">
+          <span class="material-symbols-outlined text-2xl" aria-hidden="true">hotel</span>
+        </span>
+        <span class="font-display text-display-lg-mobile md:text-display-lg text-surface-card tabular-nums" data-design-text-token="display-lg">16</span>
+        <span class="font-label text-label-lg text-surface-card/95" data-design-text-token="label-lg">Hotel Booking</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 6: FIND INSPIRATION FOR YOUR NEXT TRIP (4x2 GRID)
+       ========================================================= -->
+  <section id="inspiration" class="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto">
+    <div class="text-center max-w-xl mx-auto mb-gutter-xl">
+      <p class="font-script text-script-md text-brand-orange mb-gutter-xs" data-design-text-token="script-md">Browse By Category</p>
+      <h2 class="font-headline text-headline-lg text-text-heading mb-gutter-sm" data-design-text-token="headline-lg">Find Inspiration For Your Next Trip</h2>
+      <p class="font-body text-body-md text-text-muted text-pretty" data-design-text-token="body-md">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+      <!-- Category 1: History -->
+      <a href="#popular-tours" data-category-pick="History" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex items-center gap-gutter-sm p-gutter-sm bg-surface-card rounded shadow-sm border border-light-outline-variant/30 hover:shadow-md transition-shadow duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhtJtywQoSJLlKuc2rAGZtyQ6sdaPy0ZBJCKfbGtyRPy5xw4z-1kBmhQEyWd_lIb8jLYjBgjY1QV-gDV9tPk6lKXvEOpKxoqKzfwbY5Y0YQsEUZwwtGquzHB_uc2s5TFJmtDGduR3cBKfiR3Fp6IZtJZd6Eam26uGaqNYsRBOEkpnsl0rasfVBOEAGTUrRCXl_KhWvL46I4eN2LvXxCUrWV1aO8EbzH-2efQu-4ajPE5izKck" alt="History tours" class="w-20 h-20 rounded-sm object-cover shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">History</h3>
+          <p class="font-body text-body-sm text-text-muted line-clamp-2" data-design-text-token="body-sm">Lorem ipsum dolor amet, consectetur.</p>
+        </div>
+      </a>
+
+      <!-- Category 2: Romance -->
+      <a href="#popular-tours" data-category-pick="Romance" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex items-center gap-gutter-sm p-gutter-sm bg-surface-card rounded shadow-sm border border-light-outline-variant/30 hover:shadow-md transition-shadow duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDB8qUBIaU0CvqdXN0mH4eRvoz_85Bvt0ogqk0TShmi9L-7gjwuistBwGuY2gnvO-8_yQUYu2EZVRuwwh3ToK9q95c2CulKsDGeqM6ZJxT2_wgjnBzHBTB5fkH86vJjO5a73FMW-hUCxzW1eXSNh3KD9McikQVZ3EXfYxOsn9cvG5VT8fUjX36xoWZep0iz1NA20zSbuVgAaKmD9v9L0mquPNjGA6yckokIv6sujVW1ON7ojTY" alt="Romance getaways" class="w-20 h-20 rounded-sm object-cover shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Romance</h3>
+          <p class="font-body text-body-sm text-text-muted line-clamp-2" data-design-text-token="body-sm">Lorem ipsum dolor amet, consectetur.</p>
+        </div>
+      </a>
+
+      <!-- Category 3: City Break -->
+      <a href="#popular-tours" data-category-pick="City Break" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex items-center gap-gutter-sm p-gutter-sm bg-surface-card rounded shadow-sm border border-light-outline-variant/30 hover:shadow-md transition-shadow duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDLbq-1EOgyfdCFYv_rSMtaNLGELn-2FFXrWHQj_5nVBcr5b289Go75ADiJ3zOk3fZ9bFvPIflkc4pcn9WM9MtGjdP26SSZAlB_xXIK-Ue7xNZyAmFiYdEERd8Dr7j11C8bhd594KsSiaF8UWZTkS_5_daLiHAI5Gg7JWnLiB6cBEVu8BeZd6M4loaDnDNPsFblNn_R23YggayM-SG3ornT0x939ha8drtGrfJT-w7GqE8" alt="City Break tours" class="w-20 h-20 rounded-sm object-cover shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">City Break</h3>
+          <p class="font-body text-body-sm text-text-muted line-clamp-2" data-design-text-token="body-sm">Lorem ipsum dolor amet, consectetur.</p>
+        </div>
+      </a>
+
+      <!-- Category 4: Wellness -->
+      <a href="#popular-tours" data-category-pick="Wellness" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex items-center gap-gutter-sm p-gutter-sm bg-surface-card rounded shadow-sm border border-light-outline-variant/30 hover:shadow-md transition-shadow duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDnU5zGtaaqgCWxOf-zUUxPVc5_BY3sJiPuc1anvGPLVJqkHIdSN-hMCT82ajintB18NpcaLzV2nNO19lYWWRh7FQfRAnJzFV1w3cFBwwIgKWYyEVzgnhf8cJYeOXi-vNyGQbOitma-bXSfhyk6_YX1wu8hef7Waoi_6Pov0w9zX5ZMGvu_x1RQ34eTNJkeZaoahtg3AbV589TPpqqs1wCj9nrcIxRthKqeKWza9w-JI3RH6M4m" alt="Wellness retreats" class="w-20 h-20 rounded-sm object-cover shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Wellness</h3>
+          <p class="font-body text-body-sm text-text-muted line-clamp-2" data-design-text-token="body-sm">Lorem ipsum dolor amet, consectetur.</p>
+        </div>
+      </a>
+
+      <!-- Category 5: Adventure -->
+      <a href="#popular-tours" data-category-pick="Adventure" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex items-center gap-gutter-sm p-gutter-sm bg-surface-card rounded shadow-sm border border-light-outline-variant/30 hover:shadow-md transition-shadow duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBmTirHZZx7lHZ59mQMmfxtSeYDlL6rNvA9MbPFE9SxvWfaUuCQfz5NAk_-jDXaYVUSwAuR07JYFgL-Cv62EOs0C11egk4T5uP3Q4gdMXl-bQtGfAWv_uJqBOviVM3b9Wt0WqCESbmTeWHxmVbUrUw40zZry56Vze2JfESrhzMz_WsseO5bzn2zyqYBCY8OXl1PRhcmB9ZFirvBSy1xmjyB1POr2ZjMTt69Js8iLLoFHmUw3fJs5g" alt="Adventure expeditions" class="w-20 h-20 rounded-sm object-cover shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Adventure</h3>
+          <p class="font-body text-body-sm text-text-muted line-clamp-2" data-design-text-token="body-sm">Lorem ipsum dolor amet, consectetur.</p>
+        </div>
+      </a>
+
+      <!-- Category 6: Beach -->
+      <a href="#popular-tours" data-category-pick="Beach" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex items-center gap-gutter-sm p-gutter-sm bg-surface-card rounded shadow-sm border border-light-outline-variant/30 hover:shadow-md transition-shadow duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA2wYBzaSI3eJbjHApGFVUnMWF8SNh1yxftoBA5fhuiASuKH3piNJ1td9oeUkjF-YBvpLw51R0ej5eegMUR_EXbUApCj8wGwTiXsdDQk09nukkuX8Auqr6CtEJUGfHsnQR4Gtmlpz6vKmoGYzpovntLjIT2G08soHfhQYYiIj6tGMl6j3PzXDeRMfk-A0wUUnAwOkR57s2pl6E_gLQf8EgGH2fH9Yr898Dc95UWvyZjSR6z" alt="Beach holidays" class="w-20 h-20 rounded-sm object-cover shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Beach</h3>
+          <p class="font-body text-body-sm text-text-muted line-clamp-2" data-design-text-token="body-sm">Lorem ipsum dolor amet, consectetur.</p>
+        </div>
+      </a>
+
+      <!-- Category 7: Wildlife -->
+      <a href="#popular-tours" data-category-pick="Wildlife" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex items-center gap-gutter-sm p-gutter-sm bg-surface-card rounded shadow-sm border border-light-outline-variant/30 hover:shadow-md transition-shadow duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDDfUC07ci8YViqQYVaAVH5GKTezhYIE4siwA9c315RvYgRyV6T-9j9hvfvrNKg6NuU1cVMX5ZqoStbujOuYSt2sTefcrcGsr_KRar1nsFlDjvDAMn-21zynZuYs9r8H3QRkV6V9SCyXCc2K29IfyUoARiRXRljm6oif0wSHAuHzkhtjKxeEBpPdIzR2kiTM7vb1l4WmmihrehsZvOYPmUgtpTZMtB0yZgZubc3wl7jWCi52h-f" alt="Wildlife safaris" class="w-20 h-20 rounded-sm object-cover shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Wildlife</h3>
+          <p class="font-body text-body-sm text-text-muted line-clamp-2" data-design-text-token="body-sm">Lorem ipsum dolor amet, consectetur.</p>
+        </div>
+      </a>
+
+      <!-- Category 8: Foodie -->
+      <a href="#popular-tours" data-category-pick="Foodie" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex items-center gap-gutter-sm p-gutter-sm bg-surface-card rounded shadow-sm border border-light-outline-variant/30 hover:shadow-md transition-shadow duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYMo5-QDdoBmEvzNPc8hrvYzXbKU7kxgk6PO2DWPDCpNHDVHb3jlaHHJKDOfoTcLGwpcesO9KxhvDd1ebXigDZAs6HxOWYNWHJBbTl9AYoyt7qv9Uc33X2Cvw0AQoG-FkAMNX4G5wdcTbLFahvoBBEERmFDnXChyMrj1ZJbwTvgTz2NxxawFqkQsj_Pn43R4n0-IUB7RMtdeS55vtAN5sBaTC5Qj-29V62cGzN7Gxfi9Vxdw" alt="Foodie culinary tours" class="w-20 h-20 rounded-sm object-cover shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-headline text-headline-sm text-text-heading" data-design-text-token="headline-sm">Foodie</h3>
+          <p class="font-body text-body-sm text-text-muted line-clamp-2" data-design-text-token="body-sm">Lorem ipsum dolor amet, consectetur.</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 7: OUR TRAVEL GUIDELINE + 45% OFF THAILAND PROMO
+       ========================================================= -->
+  <section id="guideline" class="grid grid-cols-1 lg:grid-cols-2 border-t border-light-outline-variant/30">
+    <!-- Left Column: Our Travel Guideline -->
+    <div class="bg-surface-card px-gutter-lg md:px-16 py-section flex flex-col justify-center">
+      <div class="max-w-lg mx-auto lg:mx-0">
+        <h2 class="font-headline text-headline-lg text-text-heading mb-gutter-sm" data-design-text-token="headline-lg">Our Travel Guideline</h2>
+        <p class="font-body text-body-md text-text-muted text-pretty mb-gutter-lg" data-design-text-token="body-md">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-gutter-md gap-x-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-brand-orange text-xl" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-lg text-text-heading" data-design-text-token="label-lg">Tour Guide</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-brand-orange text-xl" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-lg text-text-heading" data-design-text-token="label-lg">Quality you can trust</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-brand-orange text-xl" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-lg text-text-heading" data-design-text-token="label-lg">Safety</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-brand-orange text-xl" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-lg text-text-heading" data-design-text-token="label-lg">Award-winning support</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: 45% OFF Thailand Promo -->
+    <div class="relative min-h-[340px] flex items-center justify-center text-center px-gutter-lg py-section overflow-hidden">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2PbDS668jynTkuCQN_3WwoA1PNkC8jMnmxkrBoqU4iqrgUlazA_NW9l7WST88V9ORTGSu5G6cWZ-BVXOkRGWGEa0X0wwtq35Ll1H4g2c0BcB6PlZv4KzGCiWrRrw0qAXX2iix-ZMfCnvWVHRICPJ1L7ln-rcN3o8qXKw_JF7wKZO2komMiTwVzFIVYz01QxhgMyLuyZWbLYyGx8OGAs-GOIGt4x_zgBBvOXXsWorrfyC8-ZJYeHaPfTkgkS8" alt="Wooden boat on emerald lake in Thailand" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-dark-surface/75"></div>
+
+      <div class="relative z-10 flex flex-col items-center gap-gutter-xs max-w-md">
+        <span class="font-script text-script-md text-surface-card" data-design-text-token="script-md">discover</span>
+        <span class="font-body text-body-sm text-surface-card/95" data-design-text-token="body-sm">It&#39;s Limited Seating! Hurry Up</span>
+        <div class="font-display text-display-promo-mobile md:text-display-promo text-dark-secondary my-gutter-xs" data-design-text-token="display-promo">45 % OFF</div>
+        <h3 class="font-headline text-headline-md text-surface-card mb-gutter-md" data-design-text-token="headline-md">New Experiences in Thailand</h3>
+        <button type="button" data-tour-explore="New Experiences in Thailand (45% OFF)" class="px-gutter-xl py-2.5 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change shadow-md">
+          <span data-design-text-token="label-lg">Book Now</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       LIGHTWEIGHT INTERACTIVE FEEDBACK TOAST & MODAL
+       ========================================================= -->
+  <div id="toast-banner" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-brand-navy text-surface-card px-gutter-md py-gutter-sm rounded shadow-lg flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-dark-secondary" aria-hidden="true">info</span>
+    <span id="toast-message" class="font-body text-body-sm" data-design-text-token="body-sm"></span>
+  </div>
+
+  <div id="action-modal" class="hidden fixed inset-0 z-50 bg-dark-surface/60 flex items-center justify-center p-gutter-md">
+    <div class="bg-surface-card rounded shadow-xl max-w-md w-full p-gutter-lg relative">
+      <button id="modal-close" type="button" aria-label="Close modal" class="absolute top-3 right-3 w-8 h-8 rounded-full text-text-muted hover:text-text-heading flex items-center justify-center">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+      <h3 id="modal-title" class="font-headline text-headline-md text-text-heading mb-gutter-xs" data-design-text-token="headline-md">Sign In / Sign Up</h3>
+      <p id="modal-subtitle" class="font-body text-body-sm text-text-muted mb-gutter-md" data-design-text-token="body-sm">Enter your details to continue with Tourvisor.</p>
+      <form id="modal-form" class="flex flex-col gap-gutter-sm">
+        <input type="text" required placeholder="Full Name" class="w-full rounded-sm border border-light-outline-variant px-gutter-sm py-2 font-body text-body-sm text-text-heading">
+        <input type="email" required placeholder="Email Address" class="w-full rounded-sm border border-light-outline-variant px-gutter-sm py-2 font-body text-body-sm text-text-heading">
+        <button type="submit" class="mt-gutter-xs w-full py-2.5 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Continue</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const toast = document.getElementById('toast-banner');
+      const toastMsg = document.getElementById('toast-message');
+      const modal = document.getElementById('action-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalSubtitle = document.getElementById('modal-subtitle');
+      const modalClose = document.getElementById('modal-close');
+      const modalForm = document.getElementById('modal-form');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+      }
+
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => {
+          const isOpen = !mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden');
+          mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      const searchForm = document.getElementById('tour-search-form');
+      if (searchForm) {
+        searchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const loc = document.getElementById('search-location').value.trim();
+          const act = document.getElementById('search-activity').value;
+          const summary = [loc || 'All destinations', act || 'All activities'].join(' · ');
+          showToast('Showing tours for: ' + summary);
+          document.getElementById('popular-tours').scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+
+      document.querySelectorAll('[data-wishlist-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const icon = btn.querySelector('.material-symbols-outlined');
+          const active = btn.classList.toggle('text-brand-orange');
+          btn.classList.toggle('text-text-muted', !active);
+          if (icon) {
+            icon.style.fontVariationSettings = active ? "'FILL' 1" : "'FILL' 0";
+          }
+          showToast(active ? 'Saved tour to your wishlist.' : 'Removed tour from wishlist.');
+        });
+      });
+
+      document.querySelectorAll('[data-destination-pick]').forEach(card => {
+        card.addEventListener('click', () => {
+          const dest = card.getAttribute('data-destination-pick');
+          const input = document.getElementById('search-location');
+          if (input) input.value = dest;
+          showToast('Selected destination: ' + dest);
+        });
+      });
+
+      document.querySelectorAll('[data-category-pick]').forEach(card => {
+        card.addEventListener('click', () => {
+          const cat = card.getAttribute('data-category-pick');
+          showToast('Browsing ' + cat + ' tours.');
+        });
+      });
+
+      document.querySelectorAll('[data-tour-explore]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tour = btn.getAttribute('data-tour-explore');
+          modalTitle.textContent = 'Reserve Your Spot';
+          modalSubtitle.textContent = tour;
+          modal.classList.remove('hidden');
+        });
+      });
+
+      document.querySelectorAll('[data-modal-trigger]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kind = btn.getAttribute('data-modal-trigger');
+          if (kind === 'expert') {
+            modalTitle.textContent = 'Become An Expert';
+            modalSubtitle.textContent = 'Apply to join Tourvisor as a certified local travel guide.';
+          } else {
+            modalTitle.textContent = 'Sign In / Sign Up';
+            modalSubtitle.textContent = 'Access your saved tours, bookings, and exclusive deals.';
+          }
+          modal.classList.remove('hidden');
+        });
+      });
+
+      if (modalClose) {
+        modalClose.addEventListener('click', () => modal.classList.add('hidden'));
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      }
+      if (modalForm) {
+        modalForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          modal.classList.add('hidden');
+          modalForm.reset();
+          showToast('Request received! We will be in touch shortly.');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,1036 @@
+# GEMINI IMPLEMENTATION BRIEF
+## G2A TOURS & SAFARIS — Existing Website Content Replacement and Functionality
+
+I am providing you with an existing HTML website prototype. Your task is to adapt it for **G2A Tours & Safaris**, a tourism division of G2A GROUP.
+
+This is an implementation task, not a redesign.
+
+You must use the supplied HTML as the foundation and modify the existing website directly. Do not create a completely new website or replace the existing design with your own interpretation.
+
+The finished website must remain a single, continuous scrolling page.
+
+---
+
+# 1. STRICT DESIGN PRESERVATION
+
+The existing HTML is the approved visual reference.
+
+Preserve its existing:
+
+- Page structure and overall visual composition.
+- Fonts and typography hierarchy.
+- Colours and brand palette.
+- Section spacing, margins and padding.
+- Image proportions, card shapes and image treatments.
+- Button designs, borders, shadows and backgrounds.
+- Existing transitions and hover effects.
+- Responsive behaviour on desktop, tablet and mobile.
+- Overall visual identity and aesthetic.
+
+Do not modernise, simplify, redesign or introduce a different visual style.
+
+The current design uses Instrument Sans, Alata and Caveat typography, with orange, blue, navy, white and light-grey colours. Keep these design choices.
+
+You may adjust the content and the internal arrangement of elements where necessary to accommodate the requested functionality, but any adjustments must remain visually consistent with the existing prototype.
+
+### Icon requirements
+
+Use outline icons consistently throughout the website.
+
+- Use Material Symbols Outlined.
+- Keep icons unfilled and visually simple.
+- Do not place icons inside coloured circular backgrounds or decorative icon containers.
+- Do not use solid or filled icon styles.
+- Use a consistent icon size and alignment.
+- Use icons only where they improve understanding.
+
+The icons should feel light, clean and integrated into the existing design.
+
+---
+
+# 2. BUSINESS IDENTITY AND BRANDING
+
+Replace all Tourvisor branding and unrelated business information.
+
+Use the following exact business identity:
+
+**Business name:** G2A TOURS & SAFARIS
+
+**Corporate identity:** A Division of G2A GROUP
+
+**Tagline:** Discover Africa. Experience the Extraordinary.
+
+**Supporting line:** Your gateway to unforgettable African experiences.
+
+**Headquarters:** Cape Town, South Africa.
+
+**Target markets:** Brazil, Angola, Portugal, Europe, the Americas and international travellers.
+
+Use the complete business name in the appropriate brand areas. The header can use a compact version of the wordmark to fit the existing layout.
+
+The website must communicate a professional South African tourism and destination management business with an international outlook.
+
+---
+
+# 3. HEADER AND NAVIGATION
+
+**Map to:** Existing header and navigation inside `#home`.
+
+Replace the current Tourvisor logo and navigation.
+
+### Brand area
+
+Display:
+
+**G2A TOURS & SAFARIS**
+
+A Division of G2A GROUP
+
+Keep the brand styling compact and consistent with the existing header.
+
+### Navigation
+
+Use these navigation labels:
+
+- Home
+- About Us
+- Experiences
+- Destinations
+- Popular Tours
+- Contact
+
+Each navigation link must scroll smoothly to the relevant section on the same page.
+
+Remove the unrelated navigation options:
+
+- Become An Expert
+- Sign In / Sign Up
+- Blog
+
+Replace the existing action buttons with:
+
+**Button 1:** Explore Tours
+
+**Button 2:** Plan Your Trip
+
+The first button scrolls to the popular tours section. The second opens the trip enquiry pop-up described later.
+
+The mobile menu must contain the same navigation items and working actions.
+
+---
+
+# 4. HERO SECTION
+
+**Map to:** Existing hero content inside `#home`.
+
+Keep the full-width background image, overlay, centred text panel and existing button styling.
+
+Use a suitable Cape Town photograph showing the coastline, mountains or Table Mountain.
+
+### Exact website copy
+
+Small heading:
+
+G2A TOURS & SAFARIS
+
+Main heading:
+
+**Discover Africa. Experience the Extraordinary.**
+
+Supporting paragraph:
+
+Your gateway to unforgettable African experiences. Explore South Africa through tailor-made tours, wildlife safaris, cultural encounters and private travel arrangements.
+
+Main button:
+
+**Explore Our Experiences**
+
+The button must scroll to the Experiences section.
+
+Do not use generic travel phrases about exploring the whole world. The message must be focused on Africa, South Africa and the experiences offered by G2A.
+
+---
+
+# 5. SEARCH AND TRIP PLANNING BAR
+
+**Map to:** Existing overlapping search form with ID `tour-search-form`.
+
+Retain the existing overlapping search bar and its visual styling.
+
+Adapt its fields for tourism enquiries rather than generic hotel bookings.
+
+Use the following fields:
+
+1. **Travelling From**
+   - Text input for the visitor's departure city or country.
+   - Example placeholder: "Where are you travelling from?"
+
+2. **Arrival Date**
+   - Date picker.
+
+3. **Departure Date**
+   - Date picker.
+
+4. **Travel Interest**
+   - Selectable options:
+     - City & Culture
+     - Cape Peninsula
+     - Wine & Culinary
+     - Wildlife & Safari
+     - Family Holiday
+     - Adventure
+     - Multi-Day Tour
+     - Other
+
+5. **Button: Plan My Trip**
+
+When the visitor submits the form, open the trip planning pop-up and carry the information entered into the relevant fields.
+
+Do not simply display a toast saying that tours have been found. The form must lead to a useful trip enquiry process.
+
+---
+
+# 6. POPULAR DESTINATIONS
+
+**Map to:** Existing `#popular-destinations` section.
+
+Replace the generic international destinations with South African and African destinations relevant to G2A.
+
+Keep the existing destination-card design and image arrangement.
+
+### Section heading
+
+Small heading:
+
+DISCOVER SOUTH AFRICA
+
+Main heading:
+
+**Explore Our Destinations**
+
+Supporting paragraph:
+
+From Cape Town's iconic landscapes to unforgettable safari experiences, discover destinations worth experiencing.
+
+### Five destination cards
+
+**Card 1 — Cape Town**
+
+Discover a vibrant city surrounded by mountains, beaches and unforgettable attractions.
+
+Image: Table Mountain and Cape Town.
+
+**Card 2 — Cape Winelands**
+
+Explore beautiful vineyards, wine estates and memorable culinary experiences.
+
+Image: Franschhoek Wine Tram and Winelands scenery.
+
+Important: The Franschhoek Wine Tram must be used as the second main destination image in this sequence.
+
+**Card 3 — Cape Peninsula**
+
+Experience scenic coastal roads, beautiful beaches and spectacular ocean views.
+
+Image: Camps Bay, Chapman's Peak or Cape Point.
+
+**Card 4 — Wildlife & Safari**
+
+Discover African wildlife and experience guided safari adventures.
+
+Image: African wildlife or safari vehicle.
+
+**Card 5 — Beyond Cape Town**
+
+Extend your journey with more South African destinations and experiences.
+
+Image: A suitable South African landscape or destination.
+
+### Destination-card functionality
+
+Every destination card must be clickable.
+
+When a visitor clicks a destination:
+
+1. Open a destination-details pop-up.
+2. Display the selected destination's image.
+3. Display the destination name.
+4. Display a short description underneath the image.
+5. On the right-hand side, display two interactive information boxes.
+
+The two information boxes must work as expandable accordions.
+
+**Information box 1: What You Can Experience**
+
+Show useful information about the destination, including attractions, activities and experiences available.
+
+**Information box 2: Planning Your Visit**
+
+Show relevant trip-planning guidance, such as travel preferences, possible activities, transport arrangements and details that need to be confirmed.
+
+At the bottom of the pop-up, include:
+
+**Plan a Trip to This Destination**
+
+When clicked, open the trip enquiry form with the selected destination already populated.
+
+Visitors must also be able to close the pop-up easily using the close icon, clicking outside the modal or pressing Escape.
+
+Do not create separate website pages for individual destinations. Keep everything within the single-page website.
+
+---
+
+# 7. FEATURED EXPERIENCES — THREE MAIN BLOCKS
+
+**Map to:** Existing `#promotions` section, which currently contains two promotional travel cards.
+
+Replace the two generic promotional cards with three experience cards.
+
+The current section must become a three-column presentation on desktop, with responsive stacking on smaller screens.
+
+Keep the existing visual design language, photograph treatments, image overlays, text positioning and button styling.
+
+### Section heading
+
+Small heading:
+
+EXPERIENCE AFRICA
+
+Main heading:
+
+**Experiences Worth Discovering**
+
+Supporting paragraph:
+
+Choose from carefully selected experiences designed around your interests, preferences and travel plans.
+
+### Experience Card 1
+
+**Title:** Private Tours & Excursions
+
+**Description:** Discover Cape Town and beyond through personalised private and group tours.
+
+**Button:** Explore Experience
+
+Image: Cape Town sightseeing, scenic city views or private touring.
+
+### Experience Card 2
+
+**Title:** Wine & Culinary Journeys
+
+**Description:** Discover beautiful wine estates, local cuisine and memorable tasting experiences.
+
+**Button:** Explore Experience
+
+Image: Franschhoek Wine Tram, vineyards or wine tasting.
+
+### Experience Card 3
+
+**Title:** Wildlife & Safari
+
+**Description:** Experience African wildlife and unforgettable guided safari adventures.
+
+**Button:** Explore Experience
+
+Image: Safari vehicle, wildlife or an African game reserve.
+
+### Functionality
+
+Each card must open the same reusable experience-details pop-up, with the relevant information loaded dynamically.
+
+Do not create three unrelated pop-up designs. Use one consistent modal structure that changes its content according to the selected card.
+
+---
+
+# 8. EXPERIENCE DETAILS POP-UP — FIVE INFORMATION BOXES
+
+This functionality is important.
+
+When a visitor clicks an experience card or a specific activity, open a detailed pop-up.
+
+The pop-up must display:
+
+- A relevant photograph.
+- The experience title.
+- A short introductory description.
+- Five clearly separated information boxes.
+
+The five information boxes must contain:
+
+### Box 1 — About This Experience
+
+Explain what the experience is and what the visitor can expect.
+
+### Box 2 — Highlights
+
+Show the main attractions, activities or memorable features.
+
+### Box 3 — Duration
+
+Explain the expected duration.
+
+Do not invent specific hours or durations where they have not been confirmed. Use wording such as "Duration confirmed when preparing your itinerary" where necessary.
+
+### Box 4 — Transport & Inclusions
+
+Explain relevant transport arrangements and what may be included.
+
+Mention water or refreshments only where they are actually confirmed as part of the selected arrangement. Do not imply that every activity includes them.
+
+### Box 5 — Important Information & Safety
+
+Display useful considerations, such as weather conditions, operator requirements, age restrictions or activity-specific safety information.
+
+Where information has not been confirmed, clearly indicate that it will be verified before booking.
+
+### Design and interaction
+
+Each box must have a matching outline icon.
+
+Do not place the icons inside coloured circles or backgrounds.
+
+The information boxes should be easy to read and visually consistent with the existing website.
+
+Use a clean pop-up layout. On desktop, arrange the image and introductory information on the left, with the five information boxes arranged neatly on the right or underneath where space requires.
+
+On mobile, stack the elements vertically.
+
+Include a button:
+
+**Add to My Trip**
+
+This must carry the selected experience into the visitor's trip enquiry.
+
+Include a visible close icon.
+
+---
+
+# 9. MOST POPULAR TOURS
+
+**Map to:** Existing `#popular-tours` section.
+
+Keep the existing section background, heading treatment and three-column card design.
+
+The section should showcase three main tour categories, each with a photographic collage of three images.
+
+The three photographs within each card should show different aspects of the same tour.
+
+### Section heading
+
+Small heading:
+
+EXPLORE OUR TOURS
+
+Main heading:
+
+**Discover Our Most Popular Tours**
+
+Supporting paragraph:
+
+Explore Cape Town's most memorable routes, attractions and experiences through carefully planned tours.
+
+### Tour Card 1 — Cape Town City Tour
+
+Use three photographs representing:
+
+1. Table Mountain.
+2. Bo-Kaap.
+3. V&A Waterfront or another city attraction.
+
+Description:
+
+Discover Cape Town's history, landmarks, culture and iconic city attractions.
+
+Below the description, create a horizontal scrollable list of activities:
+
+- Table Mountain
+- Bo-Kaap
+- Greenmarket Square
+- Company's Garden
+- V&A Waterfront
+- Robben Island
+- Castle of Good Hope
+- District Six Museum
+- Kirstenbosch Botanical Gardens
+
+Each activity must be individually clickable.
+
+When an activity is selected, open the experience-details pop-up with its relevant image, description and five information boxes.
+
+### Tour Card 2 — Cape Peninsula Tour
+
+Use three photographs representing:
+
+1. Camps Bay or Clifton.
+2. Chapman's Peak Drive.
+3. Cape Point or Boulders Beach.
+
+Description:
+
+Experience dramatic coastlines, beautiful beaches and the Cape Peninsula's highlights.
+
+Create a horizontal scrollable activity list:
+
+- Camps Bay
+- Clifton Beaches
+- Hout Bay
+- Seal Island
+- Chapman's Peak Drive
+- Noordhoek
+- Cape Point
+- Cape of Good Hope
+- Boulders Beach
+- Simon's Town
+
+Each item must open the relevant activity-details pop-up.
+
+### Tour Card 3 — Cape Winelands Tour
+
+Use three photographs representing:
+
+1. Franschhoek Wine Tram.
+2. Stellenbosch vineyards.
+3. Wine estate or wine-tasting experience.
+
+Description:
+
+Discover beautiful vineyards, historic towns and exceptional culinary experiences.
+
+Create a horizontal scrollable activity list:
+
+- Franschhoek Wine Tram
+- Stellenbosch
+- Paarl
+- Wine Tasting
+- Cellar Tours
+- Wine & Food Pairing
+- Vineyard Lunch
+- Historical Town Tours
+
+Each item must open its relevant activity-details pop-up.
+
+### Additional safari tours
+
+Below the three main tour cards, create a horizontal scrolling row of additional featured experiences.
+
+Include:
+
+- Big Five Safari
+- Aquila Safari Experience
+- Game Drive
+- Drakenstein Lion Park
+- Multi-Day South African Tours
+
+These must use the same card styling and pop-up functionality.
+
+Do not guarantee that visitors will see specific wildlife during a safari.
+
+### Scrolling behaviour
+
+The activity lists must scroll horizontally.
+
+On desktop, visitors should be able to use arrows or a trackpad.
+
+On mobile, visitors should be able to swipe naturally.
+
+Do not make the entire page horizontally scrollable. Only the individual activity strips should scroll.
+
+---
+
+# 10. REPLACE THE STATISTICS SECTION
+
+**Map to:** Existing statistics banner, currently showing figures such as 28 cruises, 84 tours and 16 hotel bookings.
+
+Remove all fictional numerical statistics.
+
+Do not invent customer numbers, booking figures, years of operation or other business performance claims.
+
+Keep the existing banner's visual treatment, but replace the three numerical blocks with three service highlights.
+
+### Heading
+
+**Why Travel With G2A?**
+
+### Block 1
+
+Icon: Outline map or route icon.
+
+Title:
+
+Tailor-Made Experiences
+
+Description:
+
+Journeys shaped around your interests, schedule and travel preferences.
+
+### Block 2
+
+Icon: Outline vehicle or transport icon.
+
+Title:
+
+Private Travel Arrangements
+
+Description:
+
+Transport and touring options for individuals, families and groups.
+
+### Block 3
+
+Icon: Outline compass or globe icon.
+
+Title:
+
+Destination Management
+
+Description:
+
+Travel planning and destination support for international visitors and agencies.
+
+Use outline icons without circular or coloured icon backgrounds.
+
+---
+
+# 11. TRIP INSPIRATION — FIVE VISITOR CATEGORIES
+
+**Map to:** Existing `#inspiration` section.
+
+Replace the generic travel inspiration grid with five categories that help visitors identify the type of holiday they want.
+
+### Section heading
+
+Small heading:
+
+FIND YOUR EXPERIENCE
+
+Main heading:
+
+**What Would You Like to Experience?**
+
+Supporting paragraph:
+
+Whether you are travelling with family, celebrating a special occasion or seeking adventure, we can help shape your journey.
+
+### Five inspiration cards
+
+**Card 1 — Family Holidays**
+
+Create memorable family experiences across Cape Town and beyond.
+
+Image: Family-friendly Cape Town or outdoor experience.
+
+**Card 2 — Weddings & Honeymoons**
+
+Celebrate special moments with beautiful destinations and tailored travel experiences.
+
+Image: Romantic Winelands or coastal scenery.
+
+**Card 3 — Adventure & Outdoors**
+
+Discover exciting outdoor activities, scenic routes and unforgettable adventures.
+
+Image: Paragliding, hiking or outdoor activities.
+
+**Card 4 — Wildlife & Safari**
+
+Experience African wildlife through guided safari and nature experiences.
+
+Image: Safari and wildlife.
+
+**Card 5 — Culture & Gastronomy**
+
+Explore local heritage, authentic cuisine and the diversity of African culture.
+
+Image: Bo-Kaap, local cuisine or a cultural experience.
+
+### Card functionality
+
+Each inspiration card must be clickable.
+
+Clicking a card opens an inspiration-details pop-up.
+
+The pop-up must include:
+
+- A large relevant image.
+- The category title.
+- A short description.
+- Two expandable information boxes on the right.
+
+The two information boxes should be:
+
+**Experiences to Consider**
+
+Explain the type of tours, activities and destinations that fit the selected interest.
+
+**Planning Your Experience**
+
+Explain relevant planning considerations and what G2A can help arrange.
+
+Include a button:
+
+**Build My Trip**
+
+When clicked, open the main trip enquiry pop-up and preselect the visitor's chosen category.
+
+Do not create five new website pages. This must work through pop-ups and the existing single-page design.
+
+---
+
+# 12. ABOUT G2A TOURS & SAFARIS
+
+**Map to:** The left-hand column of the existing `#guideline` section.
+
+Replace the existing "Our Travel Guideline" content with the company's profile.
+
+### Section heading
+
+**About G2A Tours & Safaris**
+
+### Main description
+
+G2A Tours & Safaris is a South African-based tourism and destination management company dedicated to delivering exceptional travel experiences across South Africa and the African continent.
+
+We specialise in tailor-made tours, wildlife safaris, luxury travel, cultural experiences, private transportation and comprehensive holiday packages for international visitors, families, corporate clients and travel agencies.
+
+Our mission is to showcase the beauty, diversity, wildlife, culture and hospitality of Africa through professional tourism services and unforgettable travel experiences.
+
+### Mission
+
+**Our Mission**
+
+To provide reliable, professional and memorable travel experiences while promoting African tourism, creating business partnerships and contributing to sustainable tourism development.
+
+### Vision
+
+**Our Vision**
+
+To become a recognised international African tourism brand, connecting global travellers with authentic African destinations and experiences.
+
+### Values
+
+Display the following values using outline icons:
+
+- Professionalism
+- Integrity
+- Customer Satisfaction
+- Cultural Diversity
+- Safety & Reliability
+- Sustainable Tourism
+
+Keep the values compact so that they fit comfortably into the existing layout.
+
+---
+
+# 13. RIGHT-HAND PROMOTIONAL PANEL
+
+**Map to:** The right-hand column of the existing `#guideline` section, currently containing the Thailand discount promotion.
+
+Remove all Thailand references, discount percentages and unrelated promotional claims.
+
+Replace this with a strong G2A call-to-action panel.
+
+Use an African destination photograph, preferably a safari or Cape Town landscape.
+
+### Exact content
+
+Small heading:
+
+YOUR JOURNEY STARTS HERE
+
+Main heading:
+
+**Discover Africa Your Way**
+
+Supporting paragraph:
+
+Tell us where you want to go, what you would like to experience and when you plan to travel.
+
+Button:
+
+**Start Planning**
+
+When clicked, open the main trip enquiry pop-up.
+
+---
+
+# 14. MAIN TRIP ENQUIRY POP-UP
+
+This is the central enquiry functionality of the website.
+
+It must be accessible from:
+
+- The header's Plan Your Trip button.
+- The overlapping search form.
+- Destination pop-ups.
+- Experience pop-ups.
+- Inspiration cards.
+- The right-hand About section.
+- The footer.
+
+Use one consistent enquiry pop-up throughout the website.
+
+### Pop-up title
+
+**Plan Your African Journey**
+
+Supporting text:
+
+Share a few details about your trip and let us help you plan an experience around your preferences.
+
+### Required fields
+
+**1. Full Name**
+
+Text input.
+
+**2. Email Address**
+
+Email input.
+
+**3. Contact Number**
+
+Telephone input with country code.
+
+**4. Travelling From**
+
+Allow the visitor to specify their departure city or country.
+
+**5. Destination**
+
+Allow the visitor to select or enter their preferred destination.
+
+Available starting options:
+
+- Cape Town
+- Cape Peninsula
+- Cape Winelands
+- South African Safari
+- Garden Route
+- Other South African Destination
+- Other African Destination
+
+**6. Arrival Date**
+
+Date picker.
+
+**7. Departure Date**
+
+Date picker.
+
+**8. Number of Travellers**
+
+Allow adults and children to be specified separately.
+
+**9. What Would You Like to Experience?**
+
+Allow multiple selections:
+
+- City & Sightseeing
+- Cape Peninsula
+- Wine & Culinary
+- Wildlife & Safari
+- Adventure
+- Family Holiday
+- Wedding & Honeymoon
+- Cultural Experiences
+- Corporate or Group Travel
+- Other
+
+**10. Flight Assistance**
+
+Ask:
+
+Would you like assistance arranging international flights?
+
+Options:
+
+- Yes, I would like assistance.
+- No, I will arrange my own flights.
+- I am not sure yet.
+
+Important: This is an enquiry preference only. Do not imply that the website can search live airline fares, issue tickets or confirm flights.
+
+**11. Additional Information**
+
+A text area where visitors can explain their requirements, special requests or preferred experiences.
+
+### Functionality
+
+- Automatically carry over previously selected destinations and experiences.
+- Automatically carry over dates and travel details entered into the search bar.
+- Allow the visitor to change any selection.
+- Validate mandatory fields.
+- Display clear validation messages.
+- Keep the form responsive and easy to complete on mobile.
+- Provide a clear Submit Enquiry button.
+
+The form must not pretend that an enquiry has been emailed or received when no email service is connected.
+
+If the existing HTML does not have a working email endpoint, prepare the front-end form and clearly identify where a real email service or backend must be connected.
+
+Until that integration exists, display a clear prototype message rather than a false booking confirmation.
+
+---
+
+# 15. FOOTER — CORPORATE IDENTITY
+
+The existing HTML currently does not contain a complete corporate footer.
+
+Create a proper footer after the final content section.
+
+It must follow the same design language as the existing website.
+
+### Brand column
+
+**G2A TOURS & SAFARIS**
+
+A Division of G2A GROUP
+
+**Discover Africa. Experience the Extraordinary.**
+
+Your gateway to unforgettable African experiences.
+
+### Footer navigation
+
+**Explore**
+- Home
+- Destinations
+- Experiences
+- Popular Tours
+- Trip Inspiration
+
+**Our Services**
+- Private & Group Tours
+- Wildlife Safaris
+- Wine & Culinary Experiences
+- Private Transportation
+- Holiday Packages
+- Destination Management
+
+**About G2A**
+- About Us
+- Our Mission
+- Our Vision
+- Our Values
+
+**Contact**
+- Plan Your Trip
+- Submit an Enquiry
+
+The contact actions must open the enquiry pop-up.
+
+Do not invent email addresses, telephone numbers, physical office addresses or social media profile links. Only add actual contact details and social links if they have been supplied.
+
+Include a copyright line:
+
+© G2A Tours & Safaris. A Division of G2A GROUP. All rights reserved.
+
+---
+
+# 16. IMAGE DIRECTION AND SEQUENCE
+
+The website must use images that accurately represent South Africa and the African tourism experience.
+
+Remove the unrelated Thailand, Europe and generic travel imagery currently used in the prototype.
+
+Prioritise the following visual sequence:
+
+1. **First image:** Cape Town coastline, Camps Bay or Table Mountain. This is the main hero visual.
+2. **Second image:** Franschhoek Wine Tram. Use this as the second main destination/experience image.
+3. **Third image:** A suitable private tourism transfer vehicle or passenger pick-up image. Do not apply G2A branding to a vehicle unless an actual branded vehicle image is provided.
+4. Additional images: Bo-Kaap, Cape Point, Cape Peninsula, Winelands, vineyards, wildlife and safari experiences.
+
+Reference image URLs:
+
+**Camps Bay**
+
+https://res.cloudinary.com/worldpackers/image/upload/c_limit%2Cf_auto%2Cq_auto%2Cw_1140/l8rtprlwnojicmqkakcz
+
+**Bo-Kaap**
+
+https://gangwaze.supabase.co/storage/v1/object/public/system/cruise-excursions/cape-town-south-africa-table-mountain-signal-hill-bo-kaap-and-robben-island-luxury-private-tour-0f115.jpg
+
+**Franschhoek Wine Tram**
+
+https://www.franschhoekboutiquehotel.co.za/system/refinery/images/W1siZiIsIjIwMjUvMDQvMDIvMDkvMDMvMDIvZjFiNGQwNmQtYzNmZS00NzMwLTgwOWItM2I3NWUyZTRmMWQ2L0ZSQU5TQ0hIT0VLIEJPVVRJUVVFIEhPVEVMIExJT04gUk9BUlNfV0lORSBUUkFNLSBIT0xERVIuanBnIl0sWyJwIiwidGh1bWIiLCI4NTB4NTY3I2MiXV0/FRANSCHHOEK%20BOUTIQUE%20HOTEL%20LION%20ROARS_WINE%20TRAM-%20HOLDER.jpg
+
+**Cape Winelands**
+
+https://specials-images.forbesimg.com/imageserve/617d40897e4a13fb0c06fdde/Cape-winelands--South-Africa/960x0.jpg?fit=scale
+
+**Cape Point**
+
+https://humbo.s3.eu-north-1.amazonaws.com/place-photo/65926fe57761021efd37e586/zleS-i2Ws2.jpeg
+
+**Aquila Safari**
+
+https://www.mycapetownstay.com/uploads/1/4/0/8/1408331/aquila-safari-game-drive-2_orig.jpg
+
+Check that every image loads correctly before final delivery. Use an appropriate replacement if a reference image is inaccessible.
+
+Maintain the existing image crops and card proportions.
+
+Use meaningful alternative text for all images.
+
+---
+
+# 17. TECHNICAL FUNCTIONALITY AND QUALITY REQUIREMENTS
+
+Implement all interactions in the existing HTML and JavaScript.
+
+Do not leave buttons that look clickable but do nothing.
+
+The following functionality must be tested:
+
+1. Desktop and mobile navigation work.
+2. Navigation links scroll to the correct sections.
+3. The hero button scrolls to Experiences.
+4. Search fields accept and retain visitor selections.
+5. Destination cards open the correct destination pop-up.
+6. Destination pop-ups show the correct image and information.
+7. The two destination accordion panels expand and collapse.
+8. The three experience cards open the correct details.
+9. The five experience information boxes display correctly.
+10. Tour activity strips scroll horizontally.
+11. Individual activities open their own relevant details.
+12. The five inspiration cards open the appropriate pop-ups.
+13. Build My Trip and Add to My Trip carry selections into the enquiry form.
+14. The enquiry form validates its mandatory fields.
+15. The enquiry form can be closed without losing selections unnecessarily.
+16. The modal closes with its close icon, outside click and Escape key.
+17. The page works properly on small mobile screens.
+18. Images load and display without broken-image icons.
+19. No old Tourvisor or Thailand content remains.
+20. No invented statistics or unsupported business claims remain.
+
+Use lightweight JavaScript and CSS. Avoid introducing unnecessary frameworks or external dependencies.
+
+Keep the website fast and responsive.
+
+---
+
+# 18. FINAL DELIVERY
+
+Return the completed website as a working HTML file.
+
+Prefer a single self-contained `index.html`, keeping the CSS inside `<style>` and JavaScript inside `<script>`.
+
+Do not return isolated snippets or an explanation of what you would do.
+
+Implement the changes directly in the supplied HTML.
+
+Before delivery, inspect the entire website to ensure:
+
+- Every section contains G2A Tours & Safaris content.
+- All requested sections appear in the correct sequence.
+- The original design is preserved.
+- All pop-ups and accordions work.
+- The three featured experience blocks work.
+- The three popular tour cards contain the appropriate image collages.
+- The five visitor inspiration categories work.
+- The destination and trip enquiry process carries selections correctly.
+- The new footer is included.
+- No placeholder Lorem Ipsum text remains.
+- No unrelated Tourvisor, Thailand or generic booking content remains.
+
+**Most importantly: Do not redesign the website. Adapt the existing prototype into the G2A Tours & Safaris website, using the content and instructions provided in this brief.**
