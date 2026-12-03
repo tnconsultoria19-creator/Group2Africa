@@ -143,6 +143,7 @@ export default function App() {
   // Navigation & mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroIntroVisible, setHeroIntroVisible] = useState(true);
+  const [isDesktopHero, setIsDesktopHero] = useState(() => window.matchMedia('(min-width: 768px)').matches);
   const [activePackageTier, setActivePackageTier] = useState<PackageTier | null>(null);
   const [activeDestinationDetails, setActiveDestinationDetails] = useState<DestinationItem | null>(null);
   const [preferredPackageTier, setPreferredPackageTier] = useState<PackageTier | null>(null);
@@ -304,6 +305,16 @@ export default function App() {
     window.addEventListener('scroll', dismissHeroIntro, { passive: true });
     dismissHeroIntro();
     return () => window.removeEventListener('scroll', dismissHeroIntro);
+  }, []);
+
+  // Use the motion video on desktop and a scenic static hero image on mobile.
+  // This avoids mobile autoplay restrictions and keeps the hero visually complete.
+  useEffect(() => {
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    const updateHeroMode = () => setIsDesktopHero(desktopQuery.matches);
+    updateHeroMode();
+    desktopQuery.addEventListener('change', updateHeroMode);
+    return () => desktopQuery.removeEventListener('change', updateHeroMode);
   }, []);
 
   // Upsert a journey entry into the persistent Multi-Destination Itinerary Cart
@@ -835,19 +846,29 @@ export default function App() {
           id="home"
           className="relative min-h-[600px] md:min-h-[640px] flex flex-col justify-between overflow-hidden"
         >
-          {/* Full-bleed Pexels video hero. The local Cape Town image remains the poster fallback. */}
-          <video
-            className="absolute inset-0 h-full w-full object-cover object-center"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster={IMAGES.localHeroCapeTown}
-            aria-hidden="true"
-          >
-            <source src="https://www.pexels.com/download/video/5214219/" type="video/mp4" />
-          </video>
+          {isDesktopHero ? (
+            <video
+              className="absolute inset-0 h-full w-full object-cover object-center"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+            >
+              <source src="https://www.pexels.com/download/video/5214219/" type="video/mp4" />
+            </video>
+          ) : (
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage:
+                  'url("https://images.pexels.com/photos/33886253/pexels-photo-33886253.jpeg")',
+                backgroundPosition: 'center 42%',
+              }}
+              aria-hidden="true"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-b from-dark-surface/75 via-dark-surface/45 to-dark-surface/65"></div>
 
           {/* Top Navigation Bar */}
