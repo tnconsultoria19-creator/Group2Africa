@@ -1,6 +1,163 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import AboutPage from './About';
+import { IMAGES } from './data/g2aData';
 import './index.css';
+
+export function AboutPage() {
+  return (
+    <main className="min-h-screen bg-light-background text-text-heading">
+      <header className="relative z-10 border-b border-light-outline-variant/30 bg-surface-card">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-gutter-md py-gutter-md md:px-gutter-lg">
+          <a href="/" className="flex flex-col leading-tight">
+            <span className="font-headline text-headline-sm tracking-tight">
+              <span className="text-brand-orange">G2A</span> TOURS &amp; SAFARIS
+            </span>
+            <span className="font-label text-[11px] text-text-muted">A Division of G2A GROUP</span>
+          </a>
+          <nav className="flex items-center gap-5 font-label text-label-sm text-text-heading">
+            <a href="/" className="hover:text-brand-orange">
+              Home
+            </a>
+            <a
+              href="/#popular-destinations"
+              className="hidden sm:inline hover:text-brand-orange"
+            >
+              Destinations
+            </a>
+            <a href="/#popular-tours" className="hidden sm:inline hover:text-brand-orange">
+              Popular Tours
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <section className="relative flex min-h-[340px] items-center overflow-hidden px-gutter-md py-section md:min-h-[420px] md:px-gutter-lg">
+        <img
+          src={IMAGES.localHeroCapeTown}
+          alt="Cape Town coastline"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-dark-surface/65"></div>
+        <div className="relative z-10 mx-auto w-full max-w-6xl">
+          <p className="font-label text-label-sm uppercase tracking-[0.18em] text-dark-secondary">
+            A Division of G2A GROUP
+          </p>
+          <h1 className="mt-3 max-w-2xl font-display text-display-lg-mobile text-surface-card md:text-display-lg">
+            About G2A Tours &amp; Safaris
+          </h1>
+          <p className="mt-4 max-w-2xl font-body text-body-md text-surface-card/90">
+            Discover the people, purpose and values behind your African travel experience.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-gutter-xl px-gutter-md py-section md:grid-cols-2 md:px-gutter-lg">
+        <div>
+          <p className="font-label text-label-sm uppercase tracking-[0.18em] text-brand-orange">
+            Our Story
+          </p>
+          <h2 className="mt-2 font-headline text-headline-lg text-text-heading">
+            Connecting travellers with Africa
+          </h2>
+          <div className="mt-gutter-md space-y-4 font-body text-body-md text-text-muted">
+            <p>
+              G2A Tours &amp; Safaris is a South African-based tourism and destination management
+              company dedicated to delivering exceptional travel experiences across South Africa
+              and the African continent.
+            </p>
+            <p>
+              We specialise in tailor-made tours, wildlife safaris, cultural experiences, private
+              transportation and holiday packages for international visitors, families, corporate
+              clients and travel agencies.
+            </p>
+            <p>
+              Our aim is to showcase the beauty, diversity, wildlife, culture and hospitality of
+              Africa through professional tourism services and memorable travel experiences.
+            </p>
+          </div>
+        </div>
+        <div className="min-h-[320px] overflow-hidden rounded-sm">
+          <img
+            src={IMAGES.aquilaSafari}
+            alt="Guided safari game drive in South Africa"
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        <div id="mission" className="border-t border-light-outline-variant/30 pt-gutter-lg">
+          <span className="material-symbols-outlined text-2xl text-brand-orange" aria-hidden="true">
+            flag
+          </span>
+          <h3 className="mt-2 font-headline text-headline-md">Our Mission</h3>
+          <p className="mt-2 font-body text-body-md text-text-muted">
+            To provide reliable, professional and memorable travel experiences while promoting
+            African tourism, creating business partnerships and supporting sustainable tourism.
+          </p>
+        </div>
+        <div id="vision" className="border-t border-light-outline-variant/30 pt-gutter-lg">
+          <span className="material-symbols-outlined text-2xl text-brand-orange" aria-hidden="true">
+            visibility
+          </span>
+          <h3 className="mt-2 font-headline text-headline-md">Our Vision</h3>
+          <p className="mt-2 font-body text-body-md text-text-muted">
+            To become a recognised international African tourism brand, connecting global
+            travellers with authentic African destinations and experiences.
+          </p>
+        </div>
+
+        <div
+          id="values"
+          className="md:col-span-2 border-t border-light-outline-variant/30 pt-gutter-lg"
+        >
+          <h3 className="font-headline text-headline-md">Our Values</h3>
+          <div className="mt-gutter-md grid grid-cols-2 gap-gutter-md sm:grid-cols-3">
+            {[
+              'Professionalism',
+              'Integrity',
+              'Customer Satisfaction',
+              'Cultural Diversity',
+              'Safety & Reliability',
+              'Sustainable Tourism',
+            ].map((value) => (
+              <div
+                key={value}
+                className="flex items-center gap-2 font-label text-label-sm text-text-heading"
+              >
+                <span className="material-symbols-outlined text-brand-orange" aria-hidden="true">
+                  check_circle
+                </span>
+                {value}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="relative isolate overflow-hidden bg-dark-surface text-surface-card">
+        <img
+          src={IMAGES.localHeroCapeTown}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-dark-surface/90"></div>
+        <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-gutter-md py-gutter-xl sm:flex-row sm:items-center sm:justify-between md:px-gutter-lg">
+          <div>
+            <p className="font-headline text-headline-sm">G2A TOURS &amp; SAFARIS</p>
+            <p className="mt-1 font-body text-body-sm text-surface-card/80">
+              Discover Africa. Experience the Extraordinary.
+            </p>
+          </div>
+          <a
+            href="/#footer-contact"
+            className="inline-flex items-center justify-center rounded-sm bg-brand-orange px-gutter-lg py-3 font-label text-label-sm text-white hover:bg-light-secondary"
+          >
+            Plan Your Trip
+          </a>
+        </div>
+      </footer>
+    </main>
+  );
+}
 
 createRoot(document.getElementById('root')!).render(<AboutPage />);

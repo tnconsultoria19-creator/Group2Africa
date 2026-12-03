@@ -172,8 +172,7 @@ export function PackageBuilder({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-lg">
           <div>
             <p
-              className="font-script text-script-md text-brand-orange mb-gutter-xs"
-              data-design-text-token="script-md"
+              className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange mb-gutter-xs"
             >
               Our Packages &amp; Quotation Builder
             </p>
