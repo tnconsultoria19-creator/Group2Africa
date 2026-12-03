@@ -138,13 +138,34 @@
   }
 }
 
-/* Use a solid fallback while the hero video loads. */
+/* Site-wide photographic background behind the page content. */
 html {
   min-height: 100%;
   background-color: #102030;
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   background: transparent;
+}
+
+/* Keep the scenic background visible behind the non-hero sections as well. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("https://images.pexels.com/photos/33886253/pexels-photo-33886253.jpeg");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+@media (max-width: 767px) {
+  body::before {
+    background-position: center 42%;
+  }
 }
