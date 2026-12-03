@@ -139,9 +139,9 @@
 }
 
 
-/* Full-strength site-wide African giraffe background (Pexels 28077803).
+/* Full-strength site-wide sunset meadow image selected by the client.
    No white tint, opacity layer, gradient, or color overlay is applied.
-   Foreground cards and components retain their own surfaces for readability. */
+   Content cards and the Why Travel with G2A section keep their own surfaces. */
 html {
   min-height: 100%;
   background-color: #102030;
@@ -150,7 +150,7 @@ html {
 body {
   min-height: 100vh;
   background-color: #102030;
-  background-image: url("https://images.pexels.com/photos/28077803/pexels-photo-28077803.jpeg?auto=compress&cs=tinysrgb&w=1600");
+  background-image: url("https://images.pexels.com/photos/18655983/pexels-photo-18655983.jpeg?cs=srgb&dl=pexels-fatih-turan-63325184-18655983.jpg&fm=jpg");
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
