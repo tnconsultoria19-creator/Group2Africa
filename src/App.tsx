@@ -619,13 +619,20 @@ export default function App() {
           id="home"
           className="relative min-h-[600px] md:min-h-[640px] flex flex-col justify-between overflow-hidden"
         >
-          {/* Full-bleed hero background: Cape Town / Camps Bay coastline and Twelve Apostles */}
-          <img
-            src={IMAGES.localHeroCapeTown}
-            alt="Cape Town coastline, Camps Bay beach and Table Mountain at sunset"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-dark-surface/75 via-dark-surface/35 to-dark-surface/65"></div>
+          {/* Full-bleed Pexels video hero. The local Cape Town image remains the poster fallback. */}
+          <video
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={IMAGES.localHeroCapeTown}
+            aria-hidden="true"
+          >
+            <source src="https://www.pexels.com/download/video/5214219/" type="video/mp4" />
+          </video>
+          <div className="absolute inset-0 bg-gradient-to-b from-dark-surface/75 via-dark-surface/45 to-dark-surface/65"></div>
 
           {/* Top Navigation Bar */}
           <header className="relative z-20 w-full max-w-6xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
@@ -973,7 +980,7 @@ export default function App() {
            ========================================================= */}
       <section
         id="popular-destinations"
-        className="py-section px-gutter-md md:px-gutter-lg max-w-7xl mx-auto"
+        className="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
       >
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
           <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange mb-gutter-xs">
@@ -994,15 +1001,15 @@ export default function App() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md justify-items-center">
           {DESTINATIONS.map((dest) => (
             <button
               key={dest.id}
               type="button"
               onClick={() => handleOpenDestination(dest)}
-              className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              className="group flex w-full max-w-[220px] flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             >
-              <div className="aspect-[3/4] w-full overflow-hidden rounded-sm bg-light-surface-container shadow-sm">
+              <div className="aspect-[4/5] w-full overflow-hidden rounded-sm bg-light-surface-container shadow-sm">
                 <img
                   src={dest.image}
                   alt={dest.alt}
@@ -1022,7 +1029,7 @@ export default function App() {
            Three clean, equally proportioned photographic package cards
            showing only Gold, Silver, or Bronze on the card face.
            ========================================================= */}
-      <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto">
+      <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-5xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
           <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
             OUR PACKAGES
@@ -1035,25 +1042,27 @@ export default function App() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-gutter-md md:grid-cols-3">
           {PACKAGE_OPTIONS.map((pkg) => (
             <button
               key={pkg.tier}
               type="button"
+              aria-label={`Open ${pkg.tier} package details`}
               onClick={() => setActivePackageTier(pkg.tier)}
-              className="group overflow-hidden rounded-sm bg-surface-card border border-light-outline-variant/30 text-left shadow-sm hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              className="group relative block w-full overflow-hidden rounded-sm border border-light-outline-variant/30 bg-dark-surface text-left shadow-sm transition-shadow hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             >
-              <div className="h-64 overflow-hidden">
+              <div className="relative aspect-[4/3] w-full overflow-hidden">
                 <img
                   src={pkg.image}
                   alt={pkg.alt}
                   className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
                 />
-              </div>
-              <div className="px-gutter-md py-gutter-md text-center">
-                <h3 className="font-headline text-headline-md text-text-heading group-hover:text-brand-orange transition-colors">
-                  {pkg.tier}
-                </h3>
+                <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/75 via-dark-surface/15 to-dark-surface/5 transition-colors group-hover:from-dark-surface/85" />
+                <div className="absolute inset-0 flex items-center justify-center px-gutter-md">
+                  <h3 className="font-headline text-2xl font-bold uppercase tracking-[0.16em] text-white drop-shadow-lg sm:text-3xl">
+                    {pkg.tier}
+                  </h3>
+                </div>
               </div>
             </button>
           ))}
@@ -1069,7 +1078,7 @@ export default function App() {
         id="popular-tours"
         className="py-section px-gutter-md md:px-gutter-lg bg-light-surface-container-low/60 border-y border-light-outline-variant/25"
       >
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <div className="mb-gutter-xl">
             <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
               EXPLORE OUR TOURS
@@ -1098,7 +1107,7 @@ export default function App() {
                 className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-sm border border-light-outline-variant/30 bg-surface-card shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="p-gutter-sm">
-                  <div className="grid h-56 grid-cols-3 gap-1.5 overflow-hidden sm:h-60">
+                  <div className="grid h-48 grid-cols-3 gap-1.5 overflow-hidden sm:h-52">
                     <div className="col-span-2 min-h-0 overflow-hidden rounded-sm">
                       <img
                         src={tour.images[0].src}
@@ -1243,7 +1252,7 @@ export default function App() {
            ========================================================= */}
       <section
         id="inspiration"
-        className="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
+        className="py-section px-gutter-md md:px-gutter-lg max-w-5xl mx-auto"
       >
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
           <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange mb-gutter-xs">
@@ -1264,7 +1273,7 @@ export default function App() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-sm items-stretch justify-items-center">
           {INSPIRATION_CATEGORIES.map((insp) => (
             <button
               key={insp.id}
@@ -1273,7 +1282,7 @@ export default function App() {
               data-component-id="card-elevated"
               data-component-type="card"
               data-component-variant="elevated"
-              className="group flex items-center gap-gutter-md text-left p-gutter-sm bg-surface-card rounded-sm shadow-sm border border-light-outline-variant/30 hover:shadow-md hover:border-brand-orange/50 transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              className="group flex w-full max-w-[360px] items-center gap-gutter-md text-left p-gutter-sm bg-surface-card rounded-sm shadow-sm border border-light-outline-variant/30 hover:shadow-md hover:border-brand-orange/50 transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             >
               <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-sm overflow-hidden bg-light-surface-container">
                 <img
