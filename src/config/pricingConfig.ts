@@ -232,27 +232,27 @@ export const PROVISIONAL_ASSUMPTIONS_SUMMARY = [
   'Rest of Africa Multi-Country Extensions: Shown as "To be confirmed" because multi-day regional flights, lodges, and cross-border transfers depend on tailored travel dates and countries.',
 ];
 
+/**
+ * Centralized temporary placeholder image for all non-hero card imagery across the website.
+ * Hero video/poster and site-wide body background remain unchanged.
+ */
+export const CARD_PLACEHOLDER_IMAGE =
+  'https://images.pexels.com/photos/40099258/pexels-photo-40099258/free-photo-of-close-up-of-lush-green-foliage-on-street.jpeg?auto=compress&dpr=1&h=750&w=1260';
+
 const ACTIVITY_IMAGES = {
-  heroCapeTown: '/images/g2a/hero-cape-town.jpg',
-  tableMountain: '/images/g2a/table-mountain.jpg',
-  boKaapHouses: '/images/g2a/bo-kaap-houses.jpg',
-  capePointCoastalRoad: '/images/g2a/cape-point-coastal-road.jpg',
-  bouldersBeach: '/images/g2a/boulders-beach-penguins.jpg',
-  campsBay: '/images/g2a/camps-bay.jpg',
-  stellenboschVineyards:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAT0X-X565vG2V11cW1fG4hT_s4G0nN3oQ2uD0iC8gE0mL6yJ9pX8tK4zW3vA7rC5bF2qN8kM1jL4pS6hV0dE9xR2yT5uW8zA1cB4nG7jK0lM3pQ6sV9yX2bE5fH8kL1nQ4tW7zC0vB3mF6jJ9pM2rT5uX8aD1gH4kL7nQ0sV3yB6eH9jM2pP5sW8zX1cA4fG7jK',
-  franschhoekValleyTram:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCPo_iE0wO4uV1qL7xR5tM8kG3pS9bN2vC6fD0hJ4lY7zW1eA5rK8mP3qT6uX9cF2gH5jL8nQ1sV4yB7eK0mN3pR6tW9zA2dF5gJ8kM1nQ4sU7xZ0cE3fH6jL9mP2rT5vY8bD1gG4jK7mN0qT3wZ6cE9fH2jL5mP8sV1yB4eG7hK0nQ3tW6zC9fF2jJ5mM8pQ1s',
-  paarlValleyEstates:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuA0jK3mN7qT1wZ4cF8gH2kL5nP9rU2vX6aD0eG3hJ7kM1nQ4sW8zB1eF5hJ8kM2pS5tW9zC2fF6jJ9mM3pQ6sU0wX3zA7cD0gH4kL7nP1rT5uW8yB2eE5hJ9kM2nQ6sT9wW3zZ6cC0fG3jK7mN0qT4wX7zA1cE4fH8jL1mP5rS8vV2yY5bB9eE2hH6kK9nN3qQ6',
-  romanticWinelands:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuC6kZ3wT8nP1vL5rF9jM2xC7gH0qS4bN6dE3yW8uA1kK5mR9pT2vX6cE0gJ3lN7qU1sW4zB8eF2hK5mP9rT3uX6aD0gG4jL7nQ1sV5yB8eH2kM5pS9tW2zC6fF0jJ3mM7pQ0sU4wX7zA1cD5gH8kL2nP5rT9uW2yB6eE9hJ3kM6nQ0sT4wW7zZ1cC4fG8jK1mN5',
-  aquilaSafari:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuD2sF6hJ9kL3nP7qT0wX4zA8cE1gH5jM8nQ2sV5yB9eF3hK6mP0rT4uX7aD1gG5jL8nQ2sU5wX9zA3cE6fH0jL4mP7rT1vY4bD8gG1jK5mN8qT2wZ5cE9fH3jL6mP0sV3yB7eG1hK4nQ8tW1zC5fF8jJ2mM5pQ9sU3wX6zA0cD4gH7kL1nP4rT8uW1yB5eE8hJ2kM',
-  wildlifeSavanna:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuC1eG5hJ8kM2nQ6sT9wX3zA7cD0fH4jL7mP1rT5vY8bE2gH5jK9mN3qT6wZ0cE4fH7jL1mP4sV8yB2eG5hK9nQ2tW6zC0fF3jJ7mM0pQ4sU7wX1zA5cD8gH2kL5nP9rT2uW6yB0eE3hJ7kM0nQ4sT8wW1zZ5cC8fG2jK5mN9qT3wX6zA0cE4fH7jL1mP4rS8vV1yY',
-  mountainAdventure:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuB8dF2gH5jL9mP3rT6vY0bD4gG7jK1mN5qT8wZ2cE5fH9jL3mP6sV0yB4eG7hK1nQ4tW8zC2fF5jJ9mM2pQ6sU0wX3zA7cD1gH4kL8nP1rT5uW9yB2eE6hJ9kM3nQ7sT0wW4zZ7cC1fG4jK8mN2qT5wX9zA2cE6fH9jL3mP7rS0vV4yY7bB1eE5hH8kK2nN5qQ9',
+  heroCapeTown: CARD_PLACEHOLDER_IMAGE,
+  tableMountain: CARD_PLACEHOLDER_IMAGE,
+  boKaapHouses: CARD_PLACEHOLDER_IMAGE,
+  capePointCoastalRoad: CARD_PLACEHOLDER_IMAGE,
+  bouldersBeach: CARD_PLACEHOLDER_IMAGE,
+  campsBay: CARD_PLACEHOLDER_IMAGE,
+  stellenboschVineyards: CARD_PLACEHOLDER_IMAGE,
+  franschhoekValleyTram: CARD_PLACEHOLDER_IMAGE,
+  paarlValleyEstates: CARD_PLACEHOLDER_IMAGE,
+  romanticWinelands: CARD_PLACEHOLDER_IMAGE,
+  aquilaSafari: CARD_PLACEHOLDER_IMAGE,
+  wildlifeSavanna: CARD_PLACEHOLDER_IMAGE,
+  mountainAdventure: CARD_PLACEHOLDER_IMAGE,
 };
 
 export const GROUP2AFRICA_CONFIG: {

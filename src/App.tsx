@@ -20,6 +20,7 @@ import {
 } from './data/g2aData';
 import {
   COMPANY_CONTACT,
+  GROUP2AFRICA_CONFIG,
   PRICING_DISCLAIMER,
   calculateIndicativeEstimate,
   formatEstimateRange,
@@ -48,9 +49,9 @@ const ENQUIRY_EXPERIENCE_OPTIONS = [
   'Wildlife & Safari',
   'Adventure',
   'Family Holiday',
+  'Business & Events',
   'Wedding & Honeymoon',
   'Cultural Experiences',
-  'Corporate or Group Travel',
   'Other',
 ];
 
@@ -831,8 +832,8 @@ export default function App() {
                     close
                   </span>
                 </button>
-                <p className="font-label text-label-sm uppercase tracking-[0.2em] text-dark-secondary mb-3">
-                  G2A TOURS &amp; SAFARIS
+                <p className="font-label text-label-sm text-dark-secondary mb-3">
+                  G2A Tours &amp; Safaris
                 </p>
                 <h1 className="font-display text-display-lg-mobile md:text-display-lg text-surface-card text-balance">
                   Discover Africa. Experience the Extraordinary.
@@ -976,15 +977,16 @@ export default function App() {
       {/* =========================================================
            SECTION 2: POPULAR DESTINATIONS (#popular-destinations)
            Five equal-width tall portrait cards in a single desktop row,
-           clean photography with destination name centered below image.
+           with destination titles embedded cleanly inside the bottom
+           of each image over a subtle dark gradient.
            ========================================================= */}
       <section
         id="popular-destinations"
         className="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
       >
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
-          <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange mb-gutter-xs">
-            DISCOVER SOUTH AFRICA
+          <p className="font-label text-label-sm text-brand-orange mb-gutter-xs">
+            Discover South Africa
           </p>
           <h2
             className="font-headline text-headline-lg text-text-heading mb-gutter-sm"
@@ -1007,18 +1009,23 @@ export default function App() {
               key={dest.id}
               type="button"
               onClick={() => handleOpenDestination(dest)}
-              className="group flex w-full max-w-[220px] flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              className="group relative block w-full max-w-[220px] overflow-hidden rounded-sm bg-light-surface-container text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             >
-              <div className="aspect-[4/5] w-full overflow-hidden rounded-sm bg-light-surface-container shadow-sm">
+              <div className="relative aspect-[4/5] w-full overflow-hidden">
                 <img
                   src={dest.image}
                   alt={dest.alt}
+                  referrerPolicy="no-referrer"
                   className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
                 />
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
+                  aria-hidden="true"
+                />
+                <span className="absolute inset-x-0 bottom-0 px-3.5 py-3.5 text-center font-headline text-[15px] font-medium leading-snug text-white drop-shadow-sm sm:px-4 sm:py-4">
+                  {dest.name}
+                </span>
               </div>
-              <span className="w-full pt-3 text-center font-headline text-headline-sm text-text-heading group-hover:text-brand-orange transition-colors">
-                {dest.name}
-              </span>
             </button>
           ))}
         </div>
@@ -1026,14 +1033,12 @@ export default function App() {
 
       {/* =========================================================
            SECTION 3: OUR PACKAGES (#promotions)
-           Three clean, equally proportioned photographic package cards
-           showing only Gold, Silver, or Bronze on the card face.
+           Minimalist three-column pricing comparison selector ordered
+           Bronze, Silver, Gold. Pulls directly from GROUP2AFRICA_CONFIG.
            ========================================================= */}
-      <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-5xl mx-auto">
+      <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
-          <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
-            OUR PACKAGES
-          </p>
+          <p className="font-label text-label-sm text-brand-orange mb-gutter-xs">Our Packages</p>
           <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-sm">
             Experiences Worth Discovering
           </h2>
@@ -1042,31 +1047,158 @@ export default function App() {
           </p>
         </div>
 
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-gutter-md md:grid-cols-3">
-          {PACKAGE_OPTIONS.map((pkg) => (
-            <button
-              key={pkg.tier}
-              type="button"
-              aria-label={`Open ${pkg.tier} package details`}
-              onClick={() => setActivePackageTier(pkg.tier)}
-              className="group relative block w-full overflow-hidden rounded-sm border border-light-outline-variant/30 bg-dark-surface text-left shadow-sm transition-shadow hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-            >
-              <div className="relative aspect-[4/3] w-full overflow-hidden">
-                <img
-                  src={pkg.image}
-                  alt={pkg.alt}
-                  className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/75 via-dark-surface/15 to-dark-surface/5 transition-colors group-hover:from-dark-surface/85" />
-                <div className="absolute inset-0 flex items-center justify-center px-gutter-md">
-                  <h3 className="font-headline text-2xl font-bold uppercase tracking-[0.16em] text-white drop-shadow-lg sm:text-3xl">
-                    {pkg.tier}
-                  </h3>
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3 items-stretch">
+          {PACKAGE_OPTIONS.map((pkg) => {
+            const tierKey = pkg.tier.toLowerCase() as PackageId;
+            const pkgConfig = GROUP2AFRICA_CONFIG.packages[tierKey];
+            const isGold = pkg.tier === 'Gold';
+            const isSilver = pkg.tier === 'Silver';
+
+            const accentBarClass = isGold
+              ? 'bg-[#B48A3E]'
+              : isSilver
+                ? 'bg-[#64748B]'
+                : 'bg-[#9C6F44]';
+
+            const tierAccentTextClass = isGold
+              ? 'text-[#8C6825]'
+              : isSilver
+                ? 'text-[#475569]'
+                : 'text-[#7C5430]';
+
+            return (
+              <div
+                key={pkg.tier}
+                role="button"
+                tabIndex={0}
+                aria-label={`Open ${pkg.tier} package details`}
+                onClick={() => setActivePackageTier(pkg.tier)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActivePackageTier(pkg.tier);
+                  }
+                }}
+                className={`group flex h-full cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+                  isGold
+                    ? 'border-[#B48A3E]/55 shadow-md hover:shadow-lg'
+                    : 'border-light-outline-variant/45 shadow-sm hover:border-light-outline-variant hover:shadow-md'
+                }`}
+              >
+                <div className={`h-1 w-full ${accentBarClass}`} aria-hidden="true" />
+                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  {/* Tier Header */}
+                  <div className="border-b border-light-outline-variant/30 pb-5">
+                    <p className={`font-label text-label-sm ${tierAccentTextClass}`}>
+                      {pkgConfig.tierLabel}
+                    </p>
+                    <h3 className="mt-1 font-headline text-2xl font-medium tracking-tight text-text-heading">
+                      {pkg.tier}
+                    </h3>
+
+                    {/* Provisional Price Indicator from existing config */}
+                    <div className="mt-4">
+                      {pkgConfig.packageFeeAdult > 0 ? (
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-headline text-2xl font-medium tabular-nums text-text-heading">
+                            + {formatZar(pkgConfig.packageFeeAdult)}
+                          </span>
+                          <span className="font-body text-body-sm text-text-muted">/ adult</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-headline text-2xl font-medium tabular-nums text-text-heading">
+                            {formatZar(GROUP2AFRICA_CONFIG.transportBaseCharge)}
+                          </span>
+                          <span className="font-body text-body-sm text-text-muted">/ tour base</span>
+                        </div>
+                      )}
+                      <p className="mt-1 font-body text-[12px] text-text-muted">
+                        {pkgConfig.packageFeeAdult > 0
+                          ? `Plus ${formatZar(GROUP2AFRICA_CONFIG.transportBaseCharge)} private transport base`
+                          : 'Private transport & guide; venue tickets paid directly'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Summary & Checklist */}
+                  <p className="mt-5 font-body text-body-sm leading-relaxed text-text-muted">
+                    {pkgConfig.shortSummary}
+                  </p>
+
+                  <div className="mt-5 flex-1 space-y-4">
+                    <div>
+                      <p className="font-label text-[12px] font-medium text-text-heading">
+                        Included
+                      </p>
+                      <ul className="mt-2.5 space-y-2">
+                        {pkg.includes.map((feature) => (
+                          <li
+                            key={feature}
+                            className="flex items-start gap-2 font-body text-body-sm text-text-heading"
+                          >
+                            <span
+                              className="material-symbols-outlined mt-0.5 text-[16px] text-brand-orange shrink-0"
+                              aria-hidden="true"
+                            >
+                              check
+                            </span>
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {pkg.excludes && pkg.excludes.length > 0 && (
+                      <div className="border-t border-light-outline-variant/25 pt-4">
+                        <p className="font-label text-[12px] font-medium text-text-muted">
+                          Excluded
+                        </p>
+                        <ul className="mt-2 space-y-1.5">
+                          {pkg.excludes.map((feature) => (
+                            <li
+                              key={feature}
+                              className="flex items-start gap-2 font-body text-body-sm text-text-muted"
+                            >
+                              <span
+                                className="material-symbols-outlined mt-0.5 text-[15px] text-text-muted/75 shrink-0"
+                                aria-hidden="true"
+                              >
+                                remove
+                              </span>
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Interactive Footer Action */}
+                  <div className="mt-6 pt-5 border-t border-light-outline-variant/30">
+                    <span
+                      className={`inline-flex w-full items-center justify-center gap-2 rounded-sm px-4 py-2.5 font-label text-label-sm transition-colors ${
+                        isGold
+                          ? 'bg-brand-orange text-white group-hover:bg-light-secondary'
+                          : 'border border-light-outline-variant/70 bg-transparent text-text-heading group-hover:border-brand-orange group-hover:text-brand-orange'
+                      }`}
+                    >
+                      <span>View {pkg.tier} Details</span>
+                      <span className="material-symbols-outlined text-base" aria-hidden="true">
+                        arrow_forward
+                      </span>
+                    </span>
+                  </div>
                 </div>
               </div>
-            </button>
-          ))}
+            );
+          })}
         </div>
+
+        <p className="mt-5 text-center font-body text-[12px] text-text-muted">
+          Provisional ZAR estimates shown for guidance. Select any package to view full inclusions
+          and plan your itinerary.
+        </p>
       </section>
 
       {/* =========================================================
@@ -1080,8 +1212,8 @@ export default function App() {
       >
         <div className="max-w-6xl mx-auto">
           <div className="mb-gutter-xl">
-            <p className="font-label text-label-sm text-brand-orange uppercase tracking-[0.18em] mb-gutter-xs">
-              EXPLORE OUR TOURS
+            <p className="font-label text-label-sm text-brand-orange mb-gutter-xs">
+              Explore Our Tours
             </p>
             <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-xs">
               Discover Our Most Popular Tours
@@ -1112,6 +1244,7 @@ export default function App() {
                       <img
                         src={tour.images[0].src}
                         alt={tour.images[0].alt}
+                        referrerPolicy="no-referrer"
                         className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
                       />
                     </div>
@@ -1121,6 +1254,7 @@ export default function App() {
                           <img
                             src={img.src}
                             alt={img.alt}
+                            referrerPolicy="no-referrer"
                             className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
                           />
                         </div>
@@ -1246,34 +1380,32 @@ export default function App() {
       </section>
 
       {/* =========================================================
-           SECTION 6: TRIP INSPIRATION — FIVE VISITOR CATEGORIES (#inspiration)
-           Compact horizontal tiles (thumbnail image on the left,
-           title and brief existing description on the right).
+           SECTION 6: TRIP INSPIRATION — THREE COMPACT CATEGORIES (#inspiration)
+           Streamlined to Family Holidays, Business & Events, and
+           Weddings & Honeymoons with refined, less dominant heading.
            ========================================================= */}
       <section
         id="inspiration"
-        className="py-section px-gutter-md md:px-gutter-lg max-w-5xl mx-auto"
+        className="py-12 md:py-14 px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
       >
-        <div className="text-center max-w-xl mx-auto mb-gutter-xl">
-          <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange mb-gutter-xs">
-            FIND YOUR EXPERIENCE
-          </p>
+        <div className="text-center max-w-lg mx-auto mb-gutter-lg">
+          <p className="font-label text-label-sm text-brand-orange mb-1">Find Your Experience</p>
           <h2
-            className="font-headline text-headline-lg text-text-heading mb-gutter-sm"
-            data-design-text-token="headline-lg"
+            className="font-headline text-headline-md text-text-heading mb-2"
+            data-design-text-token="headline-md"
           >
             What Would You Like to Experience?
           </h2>
           <p
-            className="font-body text-body-md text-text-muted text-pretty"
-            data-design-text-token="body-md"
+            className="font-body text-body-sm text-text-muted text-pretty"
+            data-design-text-token="body-sm"
           >
-            Whether you are travelling with family, celebrating a special occasion or seeking
-            adventure, we can help shape your journey.
+            Whether you are travelling with family, planning a corporate visit, or celebrating a
+            special milestone, we can help shape your journey.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-sm items-stretch justify-items-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
           {INSPIRATION_CATEGORIES.map((insp) => (
             <button
               key={insp.id}
@@ -1282,16 +1414,17 @@ export default function App() {
               data-component-id="card-elevated"
               data-component-type="card"
               data-component-variant="elevated"
-              className="group flex w-full max-w-[360px] items-center gap-gutter-md text-left p-gutter-sm bg-surface-card rounded-sm shadow-sm border border-light-outline-variant/30 hover:shadow-md hover:border-brand-orange/50 transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              className="group flex w-full items-center gap-4 text-left p-3.5 bg-surface-card rounded-sm shadow-sm border border-light-outline-variant/35 hover:shadow-md hover:border-brand-orange/45 transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             >
-              <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-sm overflow-hidden bg-light-surface-container">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-sm overflow-hidden bg-light-surface-container">
                 <img
                   src={insp.image}
                   alt={insp.alt}
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter"
                 />
               </div>
-              <div className="min-w-0 flex-1 py-1">
+              <div className="min-w-0 flex-1 py-0.5">
                 <h3
                   className="font-headline text-headline-sm text-text-heading group-hover:text-brand-orange transition-colors"
                   data-design-text-token="headline-sm"
@@ -1311,80 +1444,42 @@ export default function App() {
       </section>
 
       {/* =========================================================
-           SECTION 7: GOOGLE REVIEWS (#reviews)
-           Clean Google Business reviews panel placed immediately before footer.
-           Uses honest connection-pending state without fabricated ratings or reviews.
+           SECTION 7: CUSTOMER REVIEWS (#reviews)
+           Native, minimalist guest reviews section matching site aesthetic.
+           Uses honest publishing-pending status with zero fabricated ratings.
            ========================================================= */}
       <section
         id="reviews"
-        className="bg-light-surface-container-low/55 py-section px-gutter-md md:px-gutter-lg"
+        className="border-t border-light-outline-variant/25 bg-light-surface-container-low/55 py-12 md:py-14 px-gutter-md md:px-gutter-lg"
       >
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-gutter-lg text-center">
-            <p className="font-label text-label-sm uppercase tracking-[0.18em] text-brand-orange">
-              GUEST FEEDBACK
-            </p>
-            <h2 className="mt-1 font-headline text-headline-lg text-text-heading">Google Reviews</h2>
-          </div>
-          <div className="mx-auto max-w-4xl overflow-hidden rounded-lg border border-light-outline-variant/35 bg-surface-card shadow-sm">
-            <div className="flex flex-col gap-4 border-b border-light-outline-variant/30 px-gutter-lg py-gutter-md sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <span
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-light-outline-variant/40 bg-white font-display text-xl font-bold"
-                  aria-label="Google"
-                >
-                  <span className="text-[#4285F4]">G</span>
-                  <span className="text-[#EA4335]">o</span>
-                  <span className="text-[#FBBC05]">o</span>
-                  <span className="text-[#4285F4]">g</span>
-                  <span className="text-[#34A853]">l</span>
-                  <span className="text-[#EA4335]">e</span>
-                </span>
-                <div>
-                  <p className="font-headline text-headline-sm text-text-heading">
-                    G2A Tours &amp; Safaris
-                  </p>
-                  <p className="font-body text-body-sm text-text-muted">Google Business Profile</p>
-                </div>
-              </div>
+        <div className="mx-auto max-w-5xl">
+          <div className="flex flex-col gap-6 rounded-sm border border-light-outline-variant/35 bg-surface-card p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl">
+              <p className="font-label text-label-sm text-brand-orange">Guest Feedback</p>
+              <h2 className="mt-1 font-headline text-headline-md text-text-heading">
+                Customer Reviews
+              </h2>
+              <p className="mt-2 font-body text-body-sm leading-relaxed text-text-muted">
+                Verified traveller reviews will appear here once published. If you have recently
+                travelled with G2A Tours &amp; Safaris, we welcome your feedback to help future
+                guests plan with confidence.
+              </p>
+            </div>
+            <div className="flex flex-col items-start gap-2.5 border-t border-light-outline-variant/30 pt-4 md:items-end md:border-t-0 md:border-l md:pl-8 md:pt-0 shrink-0">
+              <p className="font-body text-body-sm text-text-muted">
+                G2A Tours &amp; Safaris · Cape Town
+              </p>
               <a
                 href={COMPANY_CONTACT.googleReviewsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center rounded-sm border border-light-outline-variant/60 px-gutter-md py-2 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
+                className="inline-flex items-center gap-2 rounded-sm border border-light-outline-variant/65 px-4 py-2 font-label text-label-sm text-text-heading transition-colors hover:border-brand-orange hover:text-brand-orange"
               >
-                Find us on Google
+                <span>Share or View Reviews</span>
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  arrow_outward
+                </span>
               </a>
-            </div>
-            <div className="grid grid-cols-1 gap-gutter-lg px-gutter-lg py-gutter-xl sm:grid-cols-[0.8fr_1.2fr] sm:items-center">
-              <div className="border-b border-light-outline-variant/30 pb-gutter-lg text-center sm:border-b-0 sm:border-r sm:pb-0 sm:pr-gutter-xl">
-                <p className="font-label text-label-sm text-text-muted">Customer feedback</p>
-                <p className="mt-2 font-headline text-headline-md text-text-heading">
-                  Reviews coming soon
-                </p>
-                <p className="mt-1 font-body text-body-sm text-text-muted">
-                  Verified Google ratings will appear here once the G2A Business Profile feed is
-                  connected.
-                </p>
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className="material-symbols-outlined text-2xl text-brand-blue"
-                    aria-hidden="true"
-                  >
-                    rate_review
-                  </span>
-                  <h3 className="font-headline text-headline-sm text-text-heading">
-                    Have you travelled with us?
-                  </h3>
-                </div>
-                <p className="mt-2 font-body text-body-sm leading-relaxed text-text-muted">
-                  Your feedback helps future travellers plan with confidence. Verified customer
-                  comments and ratings from our official Google Business Profile will appear in this
-                  section.
-                </p>
-              </div>
             </div>
           </div>
         </div>
@@ -1639,8 +1734,8 @@ export default function App() {
               </span>
             </button>
             <div className="mb-gutter-lg pr-10">
-              <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">
-                G2A TOURS &amp; SAFARIS · STEP 1 OF 2
+              <p className="font-label text-label-sm text-brand-orange">
+                G2A Tours &amp; Safaris · Step 1 of 2
               </p>
               <h2
                 id="package-choice-title"
@@ -1659,7 +1754,7 @@ export default function App() {
             <div
               className="grid grid-cols-1 gap-gutter-md md:grid-cols-3"
               role="radiogroup"
-              aria-label="Choose Gold, Silver or Bronze"
+              aria-label="Choose Bronze, Silver or Gold"
             >
               {PACKAGE_OPTIONS.map((pkg) => {
                 const selected = modalSelectedPackage === pkg.tier;
@@ -1695,7 +1790,7 @@ export default function App() {
                         {selected ? 'radio_button_checked' : 'radio_button_unchecked'}
                       </span>
                     </span>
-                    <span className="mt-1 font-label text-label-sm uppercase tracking-wide text-brand-orange">
+                    <span className="mt-1 font-label text-label-sm text-brand-orange">
                       {pkg.tier === 'Gold'
                         ? 'Premium'
                         : pkg.tier === 'Silver'
@@ -1802,8 +1897,8 @@ export default function App() {
             <div className="relative my-4 flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-sm bg-surface-card shadow-xl">
               <div className="flex items-start justify-between gap-4 border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
                 <div>
-                  <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">
-                    STEP 2 OF 2 · {activeModalItem.title} · {modalSelectedPackage} Package
+                  <p className="font-label text-label-sm text-brand-orange">
+                    Step 2 of 2 · {activeModalItem.title} · {modalSelectedPackage} Package
                   </p>
                   <h2
                     id="attraction-builder-title"
@@ -1891,6 +1986,7 @@ export default function App() {
                           <img
                             src={activity.image}
                             alt={activity.alt}
+                            referrerPolicy="no-referrer"
                             className="h-16 w-20 shrink-0 rounded-sm object-cover"
                           />
                           <span className="min-w-0 flex-1">
@@ -1946,6 +2042,7 @@ export default function App() {
                               <img
                                 src={activeActivity.image}
                                 alt={activeActivity.alt}
+                                referrerPolicy="no-referrer"
                                 className="h-full w-full object-cover"
                               />
                             </div>
@@ -2193,11 +2290,12 @@ export default function App() {
               <img
                 src={activePackage.image}
                 alt={activePackage.alt}
+                referrerPolicy="no-referrer"
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/75 to-transparent"></div>
               <div className="absolute bottom-0 left-0 p-gutter-lg text-surface-card">
-                <p className="font-label text-label-sm uppercase tracking-[0.18em] text-dark-secondary">
+                <p className="font-label text-label-sm text-dark-secondary">
                   G2A Tours &amp; Safaris
                 </p>
                 <h3 className="mt-1 font-headline text-headline-lg" id="package-modal-title">
@@ -2305,8 +2403,8 @@ export default function App() {
             </button>
 
             <div className="mb-gutter-md pr-8">
-              <p className="font-label text-label-sm uppercase tracking-[0.16em] text-brand-orange">
-                G2A TOURS &amp; SAFARIS
+              <p className="font-label text-label-sm text-brand-orange">
+                G2A Tours &amp; Safaris
               </p>
               <h3
                 id="enquiry-modal-title"

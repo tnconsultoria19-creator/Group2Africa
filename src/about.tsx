@@ -39,7 +39,7 @@ export function AboutPage() {
         />
         <div className="absolute inset-0 bg-dark-surface/65"></div>
         <div className="relative z-10 mx-auto w-full max-w-6xl">
-          <p className="font-label text-label-sm uppercase tracking-[0.18em] text-dark-secondary">
+          <p className="font-label text-label-sm text-dark-secondary">
             A Division of G2A GROUP
           </p>
           <h1 className="mt-3 max-w-2xl font-display text-display-lg-mobile text-surface-card md:text-display-lg">
@@ -53,7 +53,7 @@ export function AboutPage() {
 
       <section className="mx-auto grid max-w-6xl grid-cols-1 gap-gutter-xl px-gutter-md py-section md:grid-cols-2 md:px-gutter-lg">
         <div>
-          <p className="font-label text-label-sm uppercase tracking-[0.18em] text-brand-orange">
+          <p className="font-label text-label-sm text-brand-orange">
             Our Story
           </p>
           <h2 className="mt-2 font-headline text-headline-lg text-text-heading">
@@ -78,8 +78,9 @@ export function AboutPage() {
         </div>
         <div className="min-h-[320px] overflow-hidden rounded-sm">
           <img
-            src={IMAGES.aquilaSafari}
-            alt="Guided safari game drive in South Africa"
+            src={IMAGES.cardPlaceholder}
+            alt="G2A Tours & Safaris travel preview"
+            referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />
         </div>
