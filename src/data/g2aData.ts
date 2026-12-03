@@ -7,10 +7,12 @@ import { CARD_PLACEHOLDER_IMAGE, type CategoryId } from '../config/pricingConfig
 
 export { CARD_PLACEHOLDER_IMAGE };
 
+const SITE_BASE_URL = import.meta.env.BASE_URL;
+
 export const IMAGES = {
   // Hero poster & background accents preserved
-  localHeroCapeTown: '/images/g2a/hero-cape-town.jpg',
-  localCapePointCoastalRoad: '/images/g2a/cape-point-coastal-road.jpg',
+  localHeroCapeTown: `${SITE_BASE_URL}images/g2a/hero-cape-town.jpg`,
+  localCapePointCoastalRoad: `${SITE_BASE_URL}images/g2a/cape-point-coastal-road.jpg`,
   // Centralized temporary placeholder applied across all non-hero card imagery
   cardPlaceholder: CARD_PLACEHOLDER_IMAGE,
   localTableMountain: CARD_PLACEHOLDER_IMAGE,
