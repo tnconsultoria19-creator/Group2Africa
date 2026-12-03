@@ -3,28 +3,30 @@ import { createRoot } from 'react-dom/client';
 import { IMAGES } from './data/g2aData';
 import './index.css';
 
+const SITE_BASE_URL = import.meta.env.BASE_URL;
+
 export function AboutPage() {
   return (
     <main className="min-h-screen bg-light-background text-text-heading">
       <header className="relative z-10 border-b border-light-outline-variant/30 bg-surface-card">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-gutter-md py-gutter-md md:px-gutter-lg">
-          <a href="/" className="flex flex-col leading-tight">
+          <a href={SITE_BASE_URL} className="flex flex-col leading-tight">
             <span className="font-headline text-headline-sm tracking-tight">
               <span className="text-brand-orange">G2A</span> TOURS &amp; SAFARIS
             </span>
             <span className="font-label text-[11px] text-text-muted">A Division of G2A GROUP</span>
           </a>
           <nav className="flex items-center gap-5 font-label text-label-sm text-text-heading">
-            <a href="/" className="hover:text-brand-orange">
+            <a href={SITE_BASE_URL} className="hover:text-brand-orange">
               Home
             </a>
             <a
-              href="/#popular-destinations"
+              href={`${SITE_BASE_URL}#popular-destinations`}
               className="hidden sm:inline hover:text-brand-orange"
             >
               Destinations
             </a>
-            <a href="/#popular-tours" className="hidden sm:inline hover:text-brand-orange">
+            <a href={`${SITE_BASE_URL}#popular-tours`} className="hidden sm:inline hover:text-brand-orange">
               Popular Tours
             </a>
           </nav>
@@ -150,7 +152,7 @@ export function AboutPage() {
             </p>
           </div>
           <a
-            href="/#footer-contact"
+            href={`${SITE_BASE_URL}#footer-contact`}
             className="inline-flex items-center justify-center rounded-sm bg-brand-orange px-gutter-lg py-3 font-label text-label-sm text-white hover:bg-light-secondary"
           >
             Plan Your Trip
