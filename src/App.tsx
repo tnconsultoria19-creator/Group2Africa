@@ -142,6 +142,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroIntroVisible, setHeroIntroVisible] = useState(true);
   const [activePackageTier, setActivePackageTier] = useState<PackageTier | null>(null);
+  const [activeDestinationDetails, setActiveDestinationDetails] = useState<DestinationItem | null>(null);
   const [preferredPackageTier, setPreferredPackageTier] = useState<PackageTier | null>(null);
 
   // Popular Tours Animated Gallery Modal State
@@ -279,6 +280,8 @@ export default function App() {
           setEnquiryModalOpen(false);
         } else if (galleryTour) {
           setGalleryTour(null);
+        } else if (activeDestinationDetails) {
+          setActiveDestinationDetails(null);
         } else if (activeModalItem) {
           setActiveModalItem(null);
           setModalValidationMessage(null);
@@ -289,7 +292,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [enquiryModalOpen, galleryTour, activeModalItem, activePackageTier]);
+  }, [enquiryModalOpen, galleryTour, activeDestinationDetails, activeModalItem, activePackageTier]);
 
   // The introductory hero message dismisses as soon as the visitor scrolls.
   useEffect(() => {
@@ -1220,7 +1223,7 @@ export default function App() {
               <button
                 key={dest.id}
                 type="button"
-                onClick={() => handleOpenDestination(dest, 'package')}
+                onClick={() => setActiveDestinationDetails(dest)}
                 className="group relative block w-full max-w-[220px] overflow-hidden rounded-sm bg-light-surface-container text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
               >
                 <div className="relative aspect-[4/5] w-full overflow-hidden">
@@ -1853,6 +1856,110 @@ export default function App() {
       </footer>
 
       {/* =========================================================
+           DESTINATION OVERVIEW MODAL
+           Destination cards open this compact overview before package
+           selection, matching the package-details interaction pattern.
+           ========================================================= */}
+      {activeDestinationDetails && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="destination-overview-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveDestinationDetails(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:p-gutter-md"
+        >
+          <div className="relative my-2 grid max-h-[90dvh] w-full max-w-3xl grid-cols-1 overflow-hidden rounded-sm bg-surface-card shadow-xl md:grid-cols-2">
+            <button
+              type="button"
+              aria-label="Close destination overview"
+              onClick={() => setActiveDestinationDetails(null)}
+              className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-dark-surface/65 text-white hover:bg-dark-surface"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                close
+              </span>
+            </button>
+            <div className="relative h-36 overflow-hidden sm:h-44 md:h-full md:min-h-[420px]">
+              <img
+                src={activeDestinationDetails.image}
+                alt={activeDestinationDetails.alt}
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/75 via-dark-surface/10 to-transparent" />
+              <div className="absolute bottom-0 left-0 p-gutter-md text-white sm:p-gutter-lg">
+                <p className="font-label text-label-sm text-dark-secondary">
+                  Discover Our Destinations
+                </p>
+                <h2 className="mt-1 font-headline text-headline-lg" id="destination-overview-title">
+                  {activeDestinationDetails.name}
+                </h2>
+              </div>
+            </div>
+            <div className="flex min-h-0 max-h-[calc(90dvh-9rem)] flex-col overflow-y-auto p-gutter-md sm:p-gutter-lg md:max-h-[90dvh]">
+              <p className="font-label text-label-sm text-brand-orange">
+                Your next African journey
+              </p>
+              <p className="mt-2 font-headline text-headline-md text-text-heading">
+                {activeDestinationDetails.shortDesc}
+              </p>
+              <p className="mt-3 font-body text-body-sm leading-relaxed text-text-muted">
+                {activeDestinationDetails.modalDescription}
+              </p>
+              <div className="mt-4 border-t border-light-outline-variant/35 pt-3">
+                <h3 className="font-headline text-headline-sm text-text-heading">
+                  Popular highlights
+                </h3>
+                <ul className="mt-2 space-y-2">
+                  {activeDestinationDetails.attractions.slice(0, 5).map((attraction) => (
+                    <li
+                      key={attraction}
+                      className="flex items-start gap-2 font-body text-body-sm text-text-heading"
+                    >
+                      <span className="material-symbols-outlined mt-0.5 text-base text-brand-orange" aria-hidden="true">
+                        location_on
+                      </span>
+                      <span>{attraction}</span>
+                    </li>
+                  ))}
+                </ul>
+                {activeDestinationDetails.attractions.length > 5 && (
+                  <p className="mt-2 font-label text-label-sm text-text-muted">
+                    Plus {activeDestinationDetails.attractions.length - 5} more experiences available to explore
+                  </p>
+                )}
+              </div>
+              <div className="mt-auto flex flex-col-reverse gap-2 border-t border-light-outline-variant/35 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <button
+                  type="button"
+                  onClick={() => setActiveDestinationDetails(null)}
+                  className="rounded-sm border border-light-outline-variant px-gutter-md py-2.5 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
+                >
+                  Back to destinations
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const destination = activeDestinationDetails;
+                    setActiveDestinationDetails(null);
+                    handleOpenDestination(destination, 'package');
+                  }}
+                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-brand-orange px-gutter-md py-2.5 font-label text-label-sm text-white hover:bg-light-secondary"
+                >
+                  Choose a Package
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">
+                    arrow_forward
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
            STAGE 1 MODAL: SELECT YOUR PACKAGE (#package-choice-modal)
            Opens immediately when a visitor clicks a destination or tour,
            showing the full expanded Bronze, Silver, and Gold explainer
@@ -1867,9 +1974,9 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveModalItem(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:items-center sm:p-gutter-md"
         >
-          <div className="relative my-6 w-full max-w-4xl rounded-sm bg-surface-card p-gutter-lg shadow-xl sm:p-gutter-xl">
+          <div className="relative my-2 max-h-[94dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-sm bg-surface-card p-3 shadow-xl sm:p-gutter-xl">
             <button
               type="button"
               aria-label="Close package selection"
@@ -1886,11 +1993,11 @@ export default function App() {
               </p>
               <h2
                 id="package-choice-title"
-                className="mt-1 font-headline text-headline-lg text-text-heading"
+                className="mt-1 font-headline text-headline-md text-text-heading sm:text-headline-lg"
               >
                 Select Your Package for {getCartJourneyLabel(activeModalItem)}
               </h2>
-              <p className="mt-2 max-w-2xl font-body text-body-md text-text-muted">
+              <p className="mt-2 max-w-2xl font-body text-body-sm text-text-muted">
                 Choose Bronze, Silver, or Gold for this journey. You can also combine other
                 destinations and choose a different package tier for each one.
               </p>
@@ -1934,7 +2041,7 @@ export default function App() {
               </div>
             </div>
             <div
-              className="grid grid-cols-1 gap-gutter-md md:grid-cols-3"
+              className="grid grid-cols-3 gap-2 sm:gap-gutter-md"
               role="radiogroup"
               aria-label="Choose Bronze, Silver or Gold"
             >
@@ -1953,18 +2060,18 @@ export default function App() {
                         handleSelectModalPackage(pkg.tier);
                       }
                     }}
-                    className={`flex h-full cursor-pointer flex-col rounded-sm border p-gutter-md text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+                    className={`flex min-w-0 cursor-pointer flex-col rounded-sm border p-2 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:p-gutter-md ${
                       selected
                         ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm'
                         : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/50'
                     }`}
                   >
-                    <span className="flex w-full items-center justify-between gap-2">
-                      <span className="font-headline text-headline-md text-text-heading">
+                    <span className="flex w-full items-center justify-between gap-1">
+                      <span className="font-headline text-sm text-text-heading sm:text-headline-md">
                         {pkg.tier}
                       </span>
                       <span
-                        className={`material-symbols-outlined text-xl ${
+                        className={`material-symbols-outlined text-base sm:text-xl ${
                           selected ? 'text-brand-orange' : 'text-text-muted'
                         }`}
                         aria-hidden="true"
@@ -1972,58 +2079,53 @@ export default function App() {
                         {selected ? 'radio_button_checked' : 'radio_button_unchecked'}
                       </span>
                     </span>
-                    <span className="mt-1 font-label text-label-sm text-brand-orange">
-                      {pkg.tier === 'Gold'
-                        ? 'Premium'
-                        : pkg.tier === 'Silver'
-                          ? 'Comfort'
-                          : 'Essential'}
+                    <span className="mt-1 font-label text-[10px] leading-tight text-brand-orange sm:text-label-sm">
+                      {pkg.subtitle}
                     </span>
-                    <span className="mt-3 font-body text-body-sm leading-relaxed text-text-muted">
+                    <span className="mt-2 line-clamp-4 font-body text-[11px] leading-snug text-text-muted sm:text-body-sm">
                       {pkg.description}
                     </span>
-                    <span className="mt-4 block font-label text-label-sm text-text-heading">
-                      Included
-                    </span>
-                    <ul className="mt-2 space-y-2">
-                      {pkg.includes.map((feature) => (
-                        <li
-                          key={feature}
-                          className="flex items-start gap-2 font-body text-body-sm text-text-heading"
-                        >
-                          <span
-                            className="material-symbols-outlined mt-0.5 text-base text-brand-orange"
-                            aria-hidden="true"
+                    <details className="mt-2 border-t border-light-outline-variant/35 pt-2">
+                      <summary className="cursor-pointer font-label text-[10px] text-brand-blue sm:text-label-sm">
+                        Inclusions &amp; exclusions
+                      </summary>
+                      <span className="mt-2 block font-label text-label-sm text-text-heading">
+                        Included
+                      </span>
+                      <ul className="mt-1 space-y-1.5">
+                        {pkg.includes.map((feature) => (
+                          <li
+                            key={feature}
+                            className="flex items-start gap-1.5 font-body text-[11px] leading-snug text-text-heading sm:text-body-sm"
                           >
-                            check_circle
+                            <span className="material-symbols-outlined mt-0.5 text-sm text-brand-orange" aria-hidden="true">
+                              check_circle
+                            </span>
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {pkg.excludes && pkg.excludes.length > 0 && (
+                        <>
+                          <span className="mt-3 block border-t border-light-outline-variant/35 pt-2 font-label text-label-sm text-text-heading">
+                            Not Included
                           </span>
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {pkg.excludes && pkg.excludes.length > 0 && (
-                      <>
-                        <span className="mt-4 block border-t border-light-outline-variant/35 pt-3 font-label text-label-sm text-text-heading">
-                          Not Included
-                        </span>
-                        <ul className="mt-2 space-y-2">
-                          {pkg.excludes.map((feature) => (
-                            <li
-                              key={feature}
-                              className="flex items-start gap-2 font-body text-body-sm text-text-muted"
-                            >
-                              <span
-                                className="material-symbols-outlined mt-0.5 text-base text-text-muted"
-                                aria-hidden="true"
+                          <ul className="mt-1 space-y-1.5">
+                            {pkg.excludes.map((feature) => (
+                              <li
+                                key={feature}
+                                className="flex items-start gap-1.5 font-body text-[11px] leading-snug text-text-muted sm:text-body-sm"
                               >
-                                remove_circle_outline
-                              </span>
-                              <span>{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
+                                <span className="material-symbols-outlined mt-0.5 text-sm text-text-muted" aria-hidden="true">
+                                  remove_circle_outline
+                                </span>
+                                <span>{feature}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                    </details>
                   </div>
                 );
               })}
@@ -2584,9 +2686,9 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setActivePackageTier(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:p-gutter-md"
         >
-          <div className="relative my-6 grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-sm bg-surface-card shadow-xl md:grid-cols-2">
+          <div className="relative my-2 grid max-h-[90dvh] w-full max-w-3xl grid-cols-1 overflow-hidden rounded-sm bg-surface-card shadow-xl md:grid-cols-2">
             <button
               type="button"
               aria-label="Close package details"
@@ -2597,7 +2699,7 @@ export default function App() {
                 close
               </span>
             </button>
-            <div className="relative min-h-56 md:min-h-full">
+            <div className="relative h-36 overflow-hidden sm:h-44 md:h-full md:min-h-[400px]">
               <img
                 src={activePackage.image}
                 alt={activePackage.alt}
@@ -2614,7 +2716,7 @@ export default function App() {
                 </h3>
               </div>
             </div>
-            <div className="flex flex-col p-gutter-lg sm:p-gutter-xl">
+            <div className="flex min-h-0 max-h-[calc(90dvh-9rem)] flex-col overflow-y-auto p-gutter-md sm:p-gutter-xl md:max-h-[90dvh]">
               {/* Direct Tier Switcher inside Expanded Package Modal */}
               <div className="mb-gutter-md flex items-center justify-between gap-2 border-b border-light-outline-variant/30 pb-3">
                 <span className="font-label text-label-sm text-text-muted">Switch tier:</span>
