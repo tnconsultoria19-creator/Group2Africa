@@ -1962,9 +1962,9 @@ export default function App() {
 
       {/* =========================================================
            STAGE 1 MODAL: SELECT YOUR PACKAGE (#package-choice-modal)
-           Opens immediately when a visitor clicks a destination or tour,
-           showing the full expanded Bronze, Silver, and Gold explainer
-           cards plus a Journey Switcher and live Itinerary Cart summary.
+           Opens after a destination overview or tour selection,
+           showing compact Bronze, Silver, and Gold cards with expandable
+           inclusions and exclusions, plus the Journey Switcher and Cart.
            ========================================================= */}
       {activeModalItem && selectionStage === 'package' && (
         <div
