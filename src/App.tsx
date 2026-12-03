@@ -100,6 +100,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroIntroVisible, setHeroIntroVisible] = useState(true);
   const [activePackageTier, setActivePackageTier] = useState<PackageTier | null>(null);
+  const [preferredPackageTier, setPreferredPackageTier] = useState<PackageTier | null>(null);
 
   // Search bar state
   const [searchTravellingFrom, setSearchTravellingFrom] = useState('');
@@ -212,13 +213,14 @@ export default function App() {
   ) => {
     const existing = savedSelectionsById[item.id];
     const mappedActivities = getActivitiesByIds(item.activityIds);
+    const resolvedPackageTier = existing?.packageTier ?? preferredPackageTier ?? null;
     setSelectedActivityIds(existing?.activityIds ?? []);
-    setModalSelectedPackage(existing?.packageTier ?? null);
+    setModalSelectedPackage(resolvedPackageTier);
     setActiveActivityId(mappedActivities[0]?.id ?? null);
     setModalAdults(existing?.adults ?? 2);
     setModalChildren(existing?.children ?? 0);
     setSelectionStage(
-      initialStage === 'attractions' && existing?.packageTier ? 'attractions' : 'package'
+      initialStage === 'attractions' && resolvedPackageTier ? 'attractions' : 'package'
     );
     setModalValidationMessage(null);
     setActiveModalItem(item);
@@ -315,6 +317,7 @@ export default function App() {
 
   const handleSelectModalPackage = (tier: PackageTier) => {
     setModalSelectedPackage(tier);
+    setPreferredPackageTier(tier);
     setModalValidationMessage(null);
     if (activeModalItem) {
       setSavedSelectionsById((map) => ({
@@ -543,6 +546,42 @@ export default function App() {
       [confirmedSelection.itemId]: {
         activityIds: updatedActivityIds,
         packageTier: confirmedSelection.packageTier,
+        adults: confirmedSelection.adults,
+        children: confirmedSelection.children,
+      },
+    }));
+  };
+
+  // Switch package tier directly inside Stage 3 (Enquiry Modal) and recalculate live estimate
+  const handleChangeConfirmedPackageTier = (nextTier: PackageTier) => {
+    setPreferredPackageTier(nextTier);
+    if (!confirmedSelection) return;
+    const mappedAvailable = getActivitiesByIds(confirmedSelection.availableActivityIds);
+    const estimate = calculateIndicativeEstimate(
+      mappedAvailable,
+      confirmedSelection.activityIds,
+      nextTier.toLowerCase() as PackageId,
+      confirmedSelection.adults,
+      confirmedSelection.children
+    );
+
+    setConfirmedSelection({
+      ...confirmedSelection,
+      packageTier: nextTier,
+      estimateLow: estimate.overallRange.low,
+      estimateHigh: estimate.overallRange.high,
+      serviceLow: estimate.serviceRange.low,
+      serviceHigh: estimate.serviceRange.high,
+      venueLow: estimate.venueRange.low,
+      venueHigh: estimate.venueRange.high,
+      hasTbcActivities: estimate.hasTbcActivities,
+      activityLines: estimate.activityLines,
+    });
+    setSavedSelectionsById((map) => ({
+      ...map,
+      [confirmedSelection.itemId]: {
+        activityIds: confirmedSelection.activityIds,
+        packageTier: nextTier,
         adults: confirmedSelection.adults,
         children: confirmedSelection.children,
       },
@@ -1033,26 +1072,29 @@ export default function App() {
 
       {/* =========================================================
            SECTION 3: OUR PACKAGES (#promotions)
-           Minimalist three-column pricing comparison selector ordered
-           Bronze, Silver, Gold. Pulls directly from GROUP2AFRICA_CONFIG.
+           Compact, non-expanded three-column Bronze, Silver, and Gold
+           selector cards without prices. Clicking any card expands its
+           full inclusions and exclusions modal.
            ========================================================= */}
-      <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto">
-        <div className="text-center max-w-xl mx-auto mb-gutter-xl">
+      <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-5xl mx-auto">
+        <div className="text-center max-w-xl mx-auto mb-gutter-lg">
           <p className="font-label text-label-sm text-brand-orange mb-gutter-xs">Our Packages</p>
           <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-sm">
             Experiences Worth Discovering
           </h2>
           <p className="font-body text-body-md text-text-muted text-pretty">
-            Choose the level of comfort and inclusions that suits your journey.
+            Choose the level of comfort and inclusions that suits your journey. Click any tier to
+            expand its full package details.
           </p>
         </div>
 
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3 items-stretch">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-3 items-stretch">
           {PACKAGE_OPTIONS.map((pkg) => {
             const tierKey = pkg.tier.toLowerCase() as PackageId;
             const pkgConfig = GROUP2AFRICA_CONFIG.packages[tierKey];
             const isGold = pkg.tier === 'Gold';
             const isSilver = pkg.tier === 'Silver';
+            const isPreferred = preferredPackageTier === pkg.tier;
 
             const accentBarClass = isGold
               ? 'bg-[#B48A3E]'
@@ -1067,138 +1109,57 @@ export default function App() {
                 : 'text-[#7C5430]';
 
             return (
-              <div
+              <button
                 key={pkg.tier}
-                role="button"
-                tabIndex={0}
-                aria-label={`Open ${pkg.tier} package details`}
-                onClick={() => setActivePackageTier(pkg.tier)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActivePackageTier(pkg.tier);
-                  }
+                type="button"
+                aria-label={`Expand ${pkg.tier} package details`}
+                onClick={() => {
+                  setPreferredPackageTier(pkg.tier);
+                  setActivePackageTier(pkg.tier);
                 }}
-                className={`group flex h-full cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
-                  isGold
-                    ? 'border-[#B48A3E]/55 shadow-md hover:shadow-lg'
-                    : 'border-light-outline-variant/45 shadow-sm hover:border-light-outline-variant hover:shadow-md'
+                className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+                  isPreferred
+                    ? 'border-brand-orange shadow-md'
+                    : isGold
+                      ? 'border-[#B48A3E]/55 shadow-sm hover:shadow-md'
+                      : 'border-light-outline-variant/45 shadow-sm hover:border-light-outline-variant hover:shadow-md'
                 }`}
               >
-                <div className={`h-1 w-full ${accentBarClass}`} aria-hidden="true" />
-                <div className="flex flex-1 flex-col p-6 sm:p-7">
-                  {/* Tier Header */}
-                  <div className="border-b border-light-outline-variant/30 pb-5">
-                    <p className={`font-label text-label-sm ${tierAccentTextClass}`}>
-                      {pkgConfig.tierLabel}
-                    </p>
-                    <h3 className="mt-1 font-headline text-2xl font-medium tracking-tight text-text-heading">
+                <div className={`h-1.5 w-full ${accentBarClass}`} aria-hidden="true" />
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className={`font-label text-label-sm ${tierAccentTextClass}`}>
+                        {pkgConfig.tierLabel}
+                      </p>
+                      {isPreferred && (
+                        <span className="font-label text-[11px] text-brand-orange">Selected</span>
+                      )}
+                    </div>
+                    <h3 className="mt-1 font-headline text-2xl font-medium tracking-tight text-text-heading group-hover:text-brand-orange transition-colors">
                       {pkg.tier}
                     </h3>
-
-                    {/* Provisional Price Indicator from existing config */}
-                    <div className="mt-4">
-                      {pkgConfig.packageFeeAdult > 0 ? (
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-headline text-2xl font-medium tabular-nums text-text-heading">
-                            + {formatZar(pkgConfig.packageFeeAdult)}
-                          </span>
-                          <span className="font-body text-body-sm text-text-muted">/ adult</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-headline text-2xl font-medium tabular-nums text-text-heading">
-                            {formatZar(GROUP2AFRICA_CONFIG.transportBaseCharge)}
-                          </span>
-                          <span className="font-body text-body-sm text-text-muted">/ tour base</span>
-                        </div>
-                      )}
-                      <p className="mt-1 font-body text-[12px] text-text-muted">
-                        {pkgConfig.packageFeeAdult > 0
-                          ? `Plus ${formatZar(GROUP2AFRICA_CONFIG.transportBaseCharge)} private transport base`
-                          : 'Private transport & guide; venue tickets paid directly'}
-                      </p>
-                    </div>
+                    <p className="mt-2 font-body text-body-sm leading-relaxed text-text-muted">
+                      {pkgConfig.shortSummary}
+                    </p>
                   </div>
 
-                  {/* Summary & Checklist */}
-                  <p className="mt-5 font-body text-body-sm leading-relaxed text-text-muted">
-                    {pkgConfig.shortSummary}
-                  </p>
-
-                  <div className="mt-5 flex-1 space-y-4">
-                    <div>
-                      <p className="font-label text-[12px] font-medium text-text-heading">
-                        Included
-                      </p>
-                      <ul className="mt-2.5 space-y-2">
-                        {pkg.includes.map((feature) => (
-                          <li
-                            key={feature}
-                            className="flex items-start gap-2 font-body text-body-sm text-text-heading"
-                          >
-                            <span
-                              className="material-symbols-outlined mt-0.5 text-[16px] text-brand-orange shrink-0"
-                              aria-hidden="true"
-                            >
-                              check
-                            </span>
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    {pkg.excludes && pkg.excludes.length > 0 && (
-                      <div className="border-t border-light-outline-variant/25 pt-4">
-                        <p className="font-label text-[12px] font-medium text-text-muted">
-                          Excluded
-                        </p>
-                        <ul className="mt-2 space-y-1.5">
-                          {pkg.excludes.map((feature) => (
-                            <li
-                              key={feature}
-                              className="flex items-start gap-2 font-body text-body-sm text-text-muted"
-                            >
-                              <span
-                                className="material-symbols-outlined mt-0.5 text-[15px] text-text-muted/75 shrink-0"
-                                aria-hidden="true"
-                              >
-                                remove
-                              </span>
-                              <span>{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Interactive Footer Action */}
-                  <div className="mt-6 pt-5 border-t border-light-outline-variant/30">
+                  <div className="mt-5 flex items-center justify-between border-t border-light-outline-variant/30 pt-3.5">
+                    <span className="font-label text-label-sm text-text-heading group-hover:text-brand-orange transition-colors">
+                      Click to expand details
+                    </span>
                     <span
-                      className={`inline-flex w-full items-center justify-center gap-2 rounded-sm px-4 py-2.5 font-label text-label-sm transition-colors ${
-                        isGold
-                          ? 'bg-brand-orange text-white group-hover:bg-light-secondary'
-                          : 'border border-light-outline-variant/70 bg-transparent text-text-heading group-hover:border-brand-orange group-hover:text-brand-orange'
-                      }`}
+                      className="material-symbols-outlined text-lg text-text-muted group-hover:translate-x-0.5 group-hover:text-brand-orange transition-all"
+                      aria-hidden="true"
                     >
-                      <span>View {pkg.tier} Details</span>
-                      <span className="material-symbols-outlined text-base" aria-hidden="true">
-                        arrow_forward
-                      </span>
+                      open_in_full
                     </span>
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
-
-        <p className="mt-5 text-center font-body text-[12px] text-text-muted">
-          Provisional ZAR estimates shown for guidance. Select any package to view full inclusions
-          and plan your itinerary.
-        </p>
       </section>
 
       {/* =========================================================
@@ -1895,7 +1856,7 @@ export default function App() {
             className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md"
           >
             <div className="relative my-4 flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-sm bg-surface-card shadow-xl">
-              <div className="flex items-start justify-between gap-4 border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
                 <div>
                   <p className="font-label text-label-sm text-brand-orange">
                     Step 2 of 2 · {activeModalItem.title} · {modalSelectedPackage} Package
@@ -1911,16 +1872,42 @@ export default function App() {
                     from your itinerary estimate.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Close attraction selection"
-                  onClick={() => setActiveModalItem(null)}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-light-surface-container"
-                >
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    close
-                  </span>
-                </button>
+                <div className="flex items-center gap-3">
+                  {/* Live Package Switcher inside Stage 2 */}
+                  <div
+                    className="inline-flex items-center rounded-sm border border-light-outline-variant/60 bg-light-surface-container-low p-0.5"
+                    role="group"
+                    aria-label="Switch package tier"
+                  >
+                    {PACKAGE_OPTIONS.map((pkg) => {
+                      const activeTier = modalSelectedPackage === pkg.tier;
+                      return (
+                        <button
+                          key={pkg.tier}
+                          type="button"
+                          onClick={() => handleSelectModalPackage(pkg.tier)}
+                          className={`rounded-sm px-2.5 py-1 font-label text-label-sm transition-colors ${
+                            activeTier
+                              ? 'bg-brand-orange text-white shadow-xs'
+                              : 'text-text-muted hover:text-text-heading'
+                          }`}
+                        >
+                          {pkg.tier}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close attraction selection"
+                    onClick={() => setActiveModalItem(null)}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-light-surface-container"
+                  >
+                    <span className="material-symbols-outlined" aria-hidden="true">
+                      close
+                    </span>
+                  </button>
+                </div>
               </div>
 
               <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[0.95fr_1.05fr]">
@@ -2304,6 +2291,36 @@ export default function App() {
               </div>
             </div>
             <div className="flex flex-col p-gutter-lg sm:p-gutter-xl">
+              {/* Direct Tier Switcher inside Expanded Package Modal */}
+              <div className="mb-gutter-md flex items-center justify-between gap-2 border-b border-light-outline-variant/30 pb-3">
+                <span className="font-label text-label-sm text-text-muted">Switch tier:</span>
+                <div
+                  className="inline-flex items-center rounded-sm border border-light-outline-variant/60 bg-light-surface-container-low p-0.5"
+                  role="group"
+                  aria-label="Compare Bronze, Silver and Gold packages"
+                >
+                  {PACKAGE_OPTIONS.map((pkg) => {
+                    const isCurrent = activePackage.tier === pkg.tier;
+                    return (
+                      <button
+                        key={pkg.tier}
+                        type="button"
+                        onClick={() => {
+                          setPreferredPackageTier(pkg.tier);
+                          setActivePackageTier(pkg.tier);
+                        }}
+                        className={`rounded-sm px-3 py-1 font-label text-label-sm transition-colors ${
+                          isCurrent
+                            ? 'bg-brand-orange text-white'
+                            : 'text-text-muted hover:text-text-heading'
+                        }`}
+                      >
+                        {pkg.tier}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <p className="font-body text-body-md text-text-muted">{activePackage.description}</p>
               <div className="mt-gutter-lg">
                 <h4 className="font-headline text-headline-sm text-text-heading mb-gutter-sm">
@@ -2359,10 +2376,13 @@ export default function App() {
                 </button>
                 <a
                   href="#popular-destinations"
-                  onClick={() => setActivePackageTier(null)}
+                  onClick={() => {
+                    setPreferredPackageTier(activePackage.tier);
+                    setActivePackageTier(null);
+                  }}
                   className="inline-flex items-center gap-2 rounded-sm bg-brand-orange px-gutter-md py-2.5 font-label text-label-sm text-white hover:bg-light-secondary transition-colors"
                 >
-                  <span>Select a Destination</span>
+                  <span>Continue with {activePackage.tier}</span>
                   <span className="material-symbols-outlined text-base" aria-hidden="true">
                     arrow_forward
                   </span>
@@ -2451,16 +2471,41 @@ export default function App() {
                       </p>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleEditPackageSelection}
-                    className="inline-flex items-center gap-1 font-label text-label-sm text-brand-blue hover:text-light-primary transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-base" aria-hidden="true">
-                      edit
-                    </span>
-                    <span>Change Attractions or Package</span>
-                  </button>
+                  <div className="flex flex-col items-end gap-2">
+                    <div
+                      className="inline-flex items-center rounded-sm border border-light-outline-variant/60 bg-surface-card p-0.5"
+                      role="group"
+                      aria-label="Switch selected package tier"
+                    >
+                      {PACKAGE_OPTIONS.map((pkg) => {
+                        const isActiveTier = confirmedSelection.packageTier === pkg.tier;
+                        return (
+                          <button
+                            key={pkg.tier}
+                            type="button"
+                            onClick={() => handleChangeConfirmedPackageTier(pkg.tier)}
+                            className={`rounded-sm px-2.5 py-1 font-label text-label-sm transition-colors ${
+                              isActiveTier
+                                ? 'bg-brand-orange text-white'
+                                : 'text-text-muted hover:text-text-heading'
+                            }`}
+                          >
+                            {pkg.tier}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleEditPackageSelection}
+                      className="inline-flex items-center gap-1 font-label text-label-sm text-brand-blue hover:text-light-primary transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-base" aria-hidden="true">
+                        edit
+                      </span>
+                      <span>Change Attractions or Package</span>
+                    </button>
+                  </div>
                 </div>
 
                 {confirmedSelection.activityLines.length > 0 ? (
