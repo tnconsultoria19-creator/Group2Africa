@@ -1943,6 +1943,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     const destination = activeDestinationDetails;
+                    if (!destination) return;
                     setActiveDestinationDetails(null);
                     handleOpenDestination(destination, 'package');
                   }}
