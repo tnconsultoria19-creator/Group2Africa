@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages project sites are published under /<repository-name>/.
+    // Keep local development at the domain root.
+    base: process.env.GITHUB_ACTIONS === 'true' ? '/Group2Africa/' : '/',
     plugins: [
       react(),
       tailwindcss(),
