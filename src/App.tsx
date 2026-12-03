@@ -1195,7 +1195,7 @@ export default function App() {
         className="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
       >
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
-          <p className="font-label text-label-sm text-dark-secondary drop-shadow-sm mb-gutter-xs">
+          <p className="font-label text-label-sm text-white/90 drop-shadow-sm mb-gutter-xs">
             Discover South Africa
           </p>
           <h2
@@ -1258,7 +1258,7 @@ export default function App() {
            ========================================================= */}
       <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-5xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-gutter-lg">
-          <p className="font-label text-label-sm text-dark-secondary drop-shadow-sm mb-gutter-xs">
+          <p className="font-label text-label-sm text-white/90 drop-shadow-sm mb-gutter-xs">
             Our Packages
           </p>
           <h2 className="font-headline text-headline-lg text-white drop-shadow-sm mb-gutter-sm">
@@ -1356,7 +1356,7 @@ export default function App() {
       >
         <div className="max-w-6xl mx-auto">
           <div className="mb-gutter-xl">
-            <p className="font-label text-label-sm text-dark-secondary drop-shadow-sm mb-gutter-xs">
+            <p className="font-label text-label-sm text-white/90 drop-shadow-sm mb-gutter-xs">
               Explore Our Tours
             </p>
             <h2 className="font-headline text-headline-lg text-white drop-shadow-sm mb-gutter-xs">
@@ -1534,7 +1534,7 @@ export default function App() {
         className="py-12 md:py-14 px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
       >
         <div className="text-center max-w-lg mx-auto mb-gutter-lg">
-          <p className="font-label text-label-sm text-dark-secondary drop-shadow-sm mb-1">
+          <p className="font-label text-label-sm text-white/90 drop-shadow-sm mb-1">
             Find Your Experience
           </p>
           <h2
