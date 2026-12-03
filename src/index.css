@@ -139,18 +139,18 @@
 }
 
 
-/* Full-strength site-wide foliage background.
+/* Full-strength site-wide African giraffe background (Pexels 28077803).
    No white tint, opacity layer, gradient, or color overlay is applied.
    Foreground cards and components retain their own surfaces for readability. */
 html {
   min-height: 100%;
-  background-color: #F5F6F8;
+  background-color: #102030;
 }
 
 body {
   min-height: 100vh;
-  background-color: #F5F6F8;
-  background-image: url("https://images.pexels.com/photos/40099258/pexels-photo-40099258/free-photo-of-close-up-of-lush-green-foliage-on-street.jpeg?auto=compress&dpr=1&h=750&w=1260");
+  background-color: #102030;
+  background-image: url("https://images.pexels.com/photos/28077803/pexels-photo-28077803.jpeg?auto=compress&cs=tinysrgb&w=1600");
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;

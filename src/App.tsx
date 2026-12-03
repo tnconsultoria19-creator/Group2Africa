@@ -73,6 +73,36 @@ const SEARCH_INTEREST_TO_ENQUIRY_MAP: Record<string, string> = {
   'Other': 'Other',
 };
 
+// Canonical cart label so "Cape Town" appears as "City Tour", alongside "Cape Winelands", "Cape Peninsula", etc.
+const getCartJourneyLabel = (item: {
+  id: string;
+  categoryId?: string;
+  title?: string;
+  name?: string;
+}): string => {
+  const displayTitle = item.title || item.name || '';
+  if (
+    item.id === 'dest-cape-town' ||
+    item.id === 'tour-cape-town-city' ||
+    displayTitle === 'Cape Town'
+  ) {
+    return 'City Tour';
+  }
+  if (item.id === 'dest-cape-winelands' || item.id === 'tour-cape-winelands') {
+    return 'Cape Winelands';
+  }
+  if (item.id === 'dest-cape-peninsula' || item.id === 'tour-cape-peninsula') {
+    return 'Cape Peninsula';
+  }
+  if (item.id === 'dest-wildlife-safari' || item.id === 'tour-wildlife-safari') {
+    return 'Wildlife & Safari';
+  }
+  if (item.id === 'dest-rest-of-africa' || item.id === 'tour-rest-of-africa') {
+    return 'Rest of Africa';
+  }
+  return displayTitle;
+};
+
 interface ConfirmedPackageSelection {
   itemId: string;
   title: string;
@@ -95,12 +125,28 @@ interface ConfirmedPackageSelection {
   packageTier: PackageTier;
 }
 
+interface CartJourneyEntry {
+  itemId: string;
+  cartLabel: string;
+  title: string;
+  categoryLabel: string;
+  destination: string;
+  experienceCategory: string;
+  availableActivityIds: string[];
+  activityIds: string[];
+  packageTier: PackageTier;
+}
+
 export default function App() {
   // Navigation & mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroIntroVisible, setHeroIntroVisible] = useState(true);
   const [activePackageTier, setActivePackageTier] = useState<PackageTier | null>(null);
   const [preferredPackageTier, setPreferredPackageTier] = useState<PackageTier | null>(null);
+
+  // Popular Tours Animated Gallery Modal State
+  const [galleryTour, setGalleryTour] = useState<TourCategoryCard | null>(null);
+  const [gallerySlideIndex, setGallerySlideIndex] = useState(0);
 
   // Search bar state
   const [searchTravellingFrom, setSearchTravellingFrom] = useState('');
@@ -118,7 +164,10 @@ export default function App() {
   const [modalAdults, setModalAdults] = useState(2);
   const [modalChildren, setModalChildren] = useState(0);
 
-  // Per-item memory so returning via "Change Attractions or Package" preserves state
+  // Multi-Destination / Multi-Tour Itinerary Cart (persists each journey with its own Bronze/Silver/Gold tier & attractions)
+  const [cartEntriesById, setCartEntriesById] = useState<Record<string, CartJourneyEntry>>({});
+
+  // Per-item memory so returning via "Change Attractions or Package" or switching tabs preserves state
   const [savedSelectionsById, setSavedSelectionsById] = useState<
     Record<
       string,
@@ -178,12 +227,58 @@ export default function App() {
         )
       : null;
 
+  // Computed Multi-Destination Cart Items with live per-section & combined estimates
+  const cartEntriesList: CartJourneyEntry[] = Object.values(cartEntriesById);
+  const computedCartSummaries = cartEntriesList.map((entry) => {
+    const entryAvailable = getActivitiesByIds(entry.availableActivityIds);
+    const estimate = calculateIndicativeEstimate(
+      entryAvailable,
+      entry.activityIds,
+      entry.packageTier.toLowerCase() as PackageId,
+      modalAdults,
+      modalChildren
+    );
+    const chosenNames = entryAvailable
+      .filter((act) => entry.activityIds.includes(act.id))
+      .map((act) => act.name);
+    return {
+      entry,
+      estimate,
+      chosenNames,
+    };
+  });
+
+  const combinedCartTotals = computedCartSummaries.reduce(
+    (acc, item) => ({
+      overallLow: acc.overallLow + item.estimate.overallRange.low,
+      overallHigh: acc.overallHigh + item.estimate.overallRange.high,
+      serviceLow: acc.serviceLow + item.estimate.serviceRange.low,
+      serviceHigh: acc.serviceHigh + item.estimate.serviceRange.high,
+      venueLow: acc.venueLow + item.estimate.venueRange.low,
+      venueHigh: acc.venueHigh + item.estimate.venueRange.high,
+      totalAttractions: acc.totalAttractions + item.entry.activityIds.length,
+      hasTbc: acc.hasTbc || item.estimate.hasTbcActivities,
+    }),
+    {
+      overallLow: 0,
+      overallHigh: 0,
+      serviceLow: 0,
+      serviceHigh: 0,
+      venueLow: 0,
+      venueHigh: 0,
+      totalAttractions: 0,
+      hasTbc: false,
+    }
+  );
+
   // Close any open modal on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (enquiryModalOpen) {
           setEnquiryModalOpen(false);
+        } else if (galleryTour) {
+          setGalleryTour(null);
         } else if (activeModalItem) {
           setActiveModalItem(null);
           setModalValidationMessage(null);
@@ -194,7 +289,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [enquiryModalOpen, activeModalItem, activePackageTier]);
+  }, [enquiryModalOpen, galleryTour, activeModalItem, activePackageTier]);
 
   // The introductory hero message dismisses as soon as the visitor scrolls.
   useEffect(() => {
@@ -206,19 +301,43 @@ export default function App() {
     return () => window.removeEventListener('scroll', dismissHeroIntro);
   }, []);
 
-  // Open Stage 1 (Select Your Package) or resume at requested stage when editing from Stage 3
+  // Upsert a journey entry into the persistent Multi-Destination Itinerary Cart
+  const upsertCartEntry = (
+    item: UnifiedModalItem,
+    packageTier: PackageTier,
+    activityIds: string[]
+  ) => {
+    const cartLabel = getCartJourneyLabel(item);
+    setCartEntriesById((prev) => ({
+      ...prev,
+      [item.id]: {
+        itemId: item.id,
+        cartLabel,
+        title: item.title,
+        categoryLabel: item.categoryLabel,
+        destination: item.enquiryDestinationValue,
+        experienceCategory: item.enquiryExperienceValue,
+        availableActivityIds: item.activityIds,
+        activityIds,
+        packageTier,
+      },
+    }));
+  };
+
+  // Open Stage 1 (Select Your Package — expanded Bronze, Silver, Gold explainer) first by default
   const openUnifiedDetailsModal = (
     item: UnifiedModalItem,
     initialStage: 'package' | 'attractions' = 'package'
   ) => {
-    const existing = savedSelectionsById[item.id];
+    const existingCart = cartEntriesById[item.id];
+    const existingSaved = savedSelectionsById[item.id];
     const mappedActivities = getActivitiesByIds(item.activityIds);
-    const resolvedPackageTier = existing?.packageTier ?? preferredPackageTier ?? null;
-    setSelectedActivityIds(existing?.activityIds ?? []);
+    const resolvedPackageTier =
+      existingCart?.packageTier ?? existingSaved?.packageTier ?? preferredPackageTier ?? null;
+    const resolvedActivityIds = existingCart?.activityIds ?? existingSaved?.activityIds ?? [];
+    setSelectedActivityIds(resolvedActivityIds);
     setModalSelectedPackage(resolvedPackageTier);
     setActiveActivityId(mappedActivities[0]?.id ?? null);
-    setModalAdults(existing?.adults ?? 2);
-    setModalChildren(existing?.children ?? 0);
     setSelectionStage(
       initialStage === 'attractions' && resolvedPackageTier ? 'attractions' : 'package'
     );
@@ -329,6 +448,7 @@ export default function App() {
           children: modalChildren,
         },
       }));
+      upsertCartEntry(activeModalItem, tier, selectedActivityIds);
     }
   };
 
@@ -337,6 +457,7 @@ export default function App() {
       setModalValidationMessage('Please select a package before continuing.');
       return;
     }
+    upsertCartEntry(activeModalItem, modalSelectedPackage, selectedActivityIds);
     setSelectionStage('attractions');
     setActiveActivityId((current) =>
       current && availableActivities.some((activity) => activity.id === current)
@@ -346,9 +467,18 @@ export default function App() {
     setModalValidationMessage(null);
   };
 
+  // Switch seamlessly to another destination (City Tour, Cape Winelands, Cape Peninsula, Wildlife & Safari, Rest of Africa) inside the modal
+  const handleSwitchActiveDestinationInModal = (dest: DestinationItem) => {
+    if (activeModalItem && modalSelectedPackage) {
+      upsertCartEntry(activeModalItem, modalSelectedPackage, selectedActivityIds);
+    }
+    handleOpenDestination(dest, 'package');
+  };
+
   const handleAdultsChange = (nextAdults: number) => {
     const clamped = Math.max(1, Math.min(50, Math.floor(nextAdults || 1)));
     setModalAdults(clamped);
+    setAdultsCount(String(clamped));
     if (activeModalItem) {
       setSavedSelectionsById((map) => ({
         ...map,
@@ -365,6 +495,7 @@ export default function App() {
   const handleChildrenChange = (nextChildren: number) => {
     const clamped = Math.max(0, Math.min(30, Math.floor(nextChildren || 0)));
     setModalChildren(clamped);
+    setChildrenCount(String(clamped));
     if (activeModalItem) {
       setSavedSelectionsById((map) => ({
         ...map,
@@ -393,9 +524,58 @@ export default function App() {
             children: modalChildren,
           },
         }));
+        if (modalSelectedPackage) {
+          upsertCartEntry(activeModalItem, modalSelectedPackage, updated);
+        }
       }
       return updated;
     });
+  };
+
+  // Remove an entire journey entry from the Multi-Destination Cart
+  const handleRemoveCartJourney = (itemId: string) => {
+    setCartEntriesById((prev) => {
+      const next = { ...prev };
+      delete next[itemId];
+      return next;
+    });
+  };
+
+  // Update package tier for any specific journey inside the Multi-Destination Cart
+  const handleChangeCartJourneyPackage = (itemId: string, nextTier: PackageTier) => {
+    setCartEntriesById((prev) => {
+      const existing = prev[itemId];
+      if (!existing) return prev;
+      return {
+        ...prev,
+        [itemId]: {
+          ...existing,
+          packageTier: nextTier,
+        },
+      };
+    });
+    if (activeModalItem?.id === itemId) {
+      setModalSelectedPackage(nextTier);
+    }
+  };
+
+  // Remove a single attraction from a specific journey in the Multi-Destination Cart
+  const handleRemoveCartAttraction = (itemId: string, activityIdToRemove: string) => {
+    setCartEntriesById((prev) => {
+      const existing = prev[itemId];
+      if (!existing) return prev;
+      const nextIds = existing.activityIds.filter((id) => id !== activityIdToRemove);
+      return {
+        ...prev,
+        [itemId]: {
+          ...existing,
+          activityIds: nextIds,
+        },
+      };
+    });
+    if (activeModalItem?.id === itemId) {
+      setSelectedActivityIds((curr) => curr.filter((id) => id !== activityIdToRemove));
+    }
   };
 
   // Open the Main Trip Enquiry Modal (Stage 3)
@@ -443,11 +623,23 @@ export default function App() {
         setSelectedDestination('Other South African Destination');
         setCustomDestinationText(sel.destination);
       }
+    }
 
-      // Synchronize experience category cleanly
-      if (ENQUIRY_EXPERIENCE_OPTIONS.includes(sel.experienceCategory)) {
-        setSelectedExperiences([sel.experienceCategory]);
-      }
+    // Merge all experience categories from the Multi-Destination Cart
+    const cartExperiences = Array.from(
+      new Set(
+        Object.values(cartEntriesById)
+          .map((e) => e.experienceCategory)
+          .filter((exp) => ENQUIRY_EXPERIENCE_OPTIONS.includes(exp))
+      )
+    );
+    if (cartExperiences.length > 0) {
+      setSelectedExperiences((prev) => Array.from(new Set([...prev, ...cartExperiences])));
+    } else if (
+      options?.fromPackageModal &&
+      ENQUIRY_EXPERIENCE_OPTIONS.includes(options.fromPackageModal.experienceCategory)
+    ) {
+      setSelectedExperiences([options.fromPackageModal.experienceCategory]);
     }
 
     setActiveModalItem(null);
@@ -457,12 +649,13 @@ export default function App() {
 
   const handleContinueWithPackage = () => {
     if (!activeModalItem || !modalSelectedPackage || !liveEstimate) return;
+    upsertCartEntry(activeModalItem, modalSelectedPackage, selectedActivityIds);
     const chosenActivities = availableActivities.filter((activity) =>
       selectedActivityIds.includes(activity.id)
     );
     const selection: ConfirmedPackageSelection = {
       itemId: activeModalItem.id,
-      title: activeModalItem.title,
+      title: getCartJourneyLabel(activeModalItem),
       categoryLabel: activeModalItem.categoryLabel,
       destination: activeModalItem.enquiryDestinationValue,
       experienceCategory: activeModalItem.enquiryExperienceValue,
@@ -484,108 +677,95 @@ export default function App() {
     openTripEnquiry({ fromPackageModal: selection });
   };
 
-  // Return from Stage 3 (Enquiry Modal) back to Stage 2 (Attractions & Package Modal) without losing state
-  const handleEditPackageSelection = () => {
-    if (!confirmedSelection) return;
+  // Return from Stage 3 (Enquiry Modal) back to Stage 2 (Attractions & Package Modal) for any journey in the cart
+  const handleEditPackageSelection = (targetItemId?: string) => {
+    const idToOpen =
+      targetItemId ?? confirmedSelection?.itemId ?? cartEntriesList[0]?.itemId;
+    if (!idToOpen) return;
     setEnquiryModalOpen(false);
 
-    const tourMatch = POPULAR_TOUR_CARDS.find((t) => t.id === confirmedSelection.itemId);
-    if (tourMatch) {
-      handleOpenTour(tourMatch, 'attractions');
-      return;
-    }
-    const destMatch = DESTINATIONS.find((d) => d.id === confirmedSelection.itemId);
+    const destMatch = DESTINATIONS.find((d) => d.id === idToOpen);
     if (destMatch) {
       handleOpenDestination(destMatch, 'attractions');
       return;
     }
-    const expMatch = FEATURED_EXPERIENCES.find((e) => e.id === confirmedSelection.itemId);
+    const tourMatch = POPULAR_TOUR_CARDS.find((t) => t.id === idToOpen);
+    if (tourMatch) {
+      handleOpenTour(tourMatch, 'attractions');
+      return;
+    }
+    const expMatch = FEATURED_EXPERIENCES.find((e) => e.id === idToOpen);
     if (expMatch) {
       handleOpenExperience(expMatch, 'attractions');
       return;
     }
-    const inspMatch = INSPIRATION_CATEGORIES.find((i) => i.id === confirmedSelection.itemId);
+    const inspMatch = INSPIRATION_CATEGORIES.find((i) => i.id === idToOpen);
     if (inspMatch) {
       handleOpenInspiration(inspMatch, 'attractions');
     }
   };
 
-  const handleRemoveConfirmedAttraction = (activityIdToRemove: string) => {
-    if (!confirmedSelection) return;
-    const mappedAvailable = getActivitiesByIds(confirmedSelection.availableActivityIds);
-    const updatedActivityIds = confirmedSelection.activityIds.filter(
-      (id) => id !== activityIdToRemove
-    );
-    const updatedAttractions = mappedAvailable
-      .filter((act) => updatedActivityIds.includes(act.id))
-      .map((act) => act.name);
-
-    const estimate = calculateIndicativeEstimate(
-      mappedAvailable,
-      updatedActivityIds,
-      confirmedSelection.packageTier.toLowerCase() as PackageId,
-      confirmedSelection.adults,
-      confirmedSelection.children
-    );
-
-    setConfirmedSelection({
-      ...confirmedSelection,
-      attractions: updatedAttractions,
-      activityIds: updatedActivityIds,
-      estimateLow: estimate.overallRange.low,
-      estimateHigh: estimate.overallRange.high,
-      serviceLow: estimate.serviceRange.low,
-      serviceHigh: estimate.serviceRange.high,
-      venueLow: estimate.venueRange.low,
-      venueHigh: estimate.venueRange.high,
-      hasTbcActivities: estimate.hasTbcActivities,
-      activityLines: estimate.activityLines,
-    });
-    setSavedSelectionsById((map) => ({
-      ...map,
-      [confirmedSelection.itemId]: {
-        activityIds: updatedActivityIds,
-        packageTier: confirmedSelection.packageTier,
-        adults: confirmedSelection.adults,
-        children: confirmedSelection.children,
-      },
-    }));
+  // Synchronize Stage 3 (Enquiry Modal) Adults & Children inputs live with the Itinerary Cart & Confirmed Selection
+  const handleEnquiryAdultsInput = (rawVal: string) => {
+    setAdultsCount(rawVal);
+    const parsed = parseInt(rawVal, 10);
+    if (!isNaN(parsed) && parsed >= 1) {
+      const clamped = Math.min(50, parsed);
+      setModalAdults(clamped);
+      if (confirmedSelection) {
+        const mappedAvailable = getActivitiesByIds(confirmedSelection.availableActivityIds);
+        const estimate = calculateIndicativeEstimate(
+          mappedAvailable,
+          confirmedSelection.activityIds,
+          confirmedSelection.packageTier.toLowerCase() as PackageId,
+          clamped,
+          modalChildren
+        );
+        setConfirmedSelection({
+          ...confirmedSelection,
+          adults: clamped,
+          estimateLow: estimate.overallRange.low,
+          estimateHigh: estimate.overallRange.high,
+          serviceLow: estimate.serviceRange.low,
+          serviceHigh: estimate.serviceRange.high,
+          venueLow: estimate.venueRange.low,
+          venueHigh: estimate.venueRange.high,
+          hasTbcActivities: estimate.hasTbcActivities,
+          activityLines: estimate.activityLines,
+        });
+      }
+    }
   };
 
-  // Switch package tier directly inside Stage 3 (Enquiry Modal) and recalculate live estimate
-  const handleChangeConfirmedPackageTier = (nextTier: PackageTier) => {
-    setPreferredPackageTier(nextTier);
-    if (!confirmedSelection) return;
-    const mappedAvailable = getActivitiesByIds(confirmedSelection.availableActivityIds);
-    const estimate = calculateIndicativeEstimate(
-      mappedAvailable,
-      confirmedSelection.activityIds,
-      nextTier.toLowerCase() as PackageId,
-      confirmedSelection.adults,
-      confirmedSelection.children
-    );
-
-    setConfirmedSelection({
-      ...confirmedSelection,
-      packageTier: nextTier,
-      estimateLow: estimate.overallRange.low,
-      estimateHigh: estimate.overallRange.high,
-      serviceLow: estimate.serviceRange.low,
-      serviceHigh: estimate.serviceRange.high,
-      venueLow: estimate.venueRange.low,
-      venueHigh: estimate.venueRange.high,
-      hasTbcActivities: estimate.hasTbcActivities,
-      activityLines: estimate.activityLines,
-    });
-    setSavedSelectionsById((map) => ({
-      ...map,
-      [confirmedSelection.itemId]: {
-        activityIds: confirmedSelection.activityIds,
-        packageTier: nextTier,
-        adults: confirmedSelection.adults,
-        children: confirmedSelection.children,
-      },
-    }));
+  const handleEnquiryChildrenInput = (rawVal: string) => {
+    setChildrenCount(rawVal);
+    const parsed = parseInt(rawVal, 10);
+    if (!isNaN(parsed) && parsed >= 0) {
+      const clamped = Math.min(30, parsed);
+      setModalChildren(clamped);
+      if (confirmedSelection) {
+        const mappedAvailable = getActivitiesByIds(confirmedSelection.availableActivityIds);
+        const estimate = calculateIndicativeEstimate(
+          mappedAvailable,
+          confirmedSelection.activityIds,
+          confirmedSelection.packageTier.toLowerCase() as PackageId,
+          modalAdults,
+          clamped
+        );
+        setConfirmedSelection({
+          ...confirmedSelection,
+          children: clamped,
+          estimateLow: estimate.overallRange.low,
+          estimateHigh: estimate.overallRange.high,
+          serviceLow: estimate.serviceRange.low,
+          serviceHigh: estimate.serviceRange.high,
+          venueLow: estimate.venueRange.low,
+          venueHigh: estimate.venueRange.high,
+          hasTbcActivities: estimate.hasTbcActivities,
+          activityLines: estimate.activityLines,
+        });
+      }
+    }
   };
 
   // Search form submit handler
@@ -1015,26 +1195,26 @@ export default function App() {
 
       {/* =========================================================
            SECTION 2: POPULAR DESTINATIONS (#popular-destinations)
-           Five equal-width tall portrait cards in a single desktop row,
-           with destination titles embedded cleanly inside the bottom
-           of each image over a subtle dark gradient.
+           Five equal-width tall portrait cards in a single desktop row.
+           No gradients over the image—just a clean button outline around
+           the destination name and arrow inside the bottom of each card.
            ========================================================= */}
       <section
         id="popular-destinations"
         className="py-section px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
       >
         <div className="text-center max-w-xl mx-auto mb-gutter-xl">
-          <p className="font-label text-label-sm text-brand-orange mb-gutter-xs">
+          <p className="font-label text-label-sm text-dark-secondary drop-shadow-sm mb-gutter-xs">
             Discover South Africa
           </p>
           <h2
-            className="font-headline text-headline-lg text-text-heading mb-gutter-sm"
+            className="font-headline text-headline-lg text-white drop-shadow-sm mb-gutter-sm"
             data-design-text-token="headline-lg"
           >
             Explore Our Destinations
           </h2>
           <p
-            className="font-body text-body-md text-text-muted text-pretty"
+            className="font-body text-body-md text-white/95 drop-shadow-sm text-pretty"
             data-design-text-token="body-md"
           >
             From Cape Town&apos;s iconic landscapes to unforgettable safari experiences, discover
@@ -1043,30 +1223,39 @@ export default function App() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md justify-items-center">
-          {DESTINATIONS.map((dest) => (
-            <button
-              key={dest.id}
-              type="button"
-              onClick={() => handleOpenDestination(dest)}
-              className="group relative block w-full max-w-[220px] overflow-hidden rounded-sm bg-light-surface-container text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-            >
-              <div className="relative aspect-[4/5] w-full overflow-hidden">
-                <img
-                  src={dest.image}
-                  alt={dest.alt}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
-                />
-                <div
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
-                  aria-hidden="true"
-                />
-                <span className="absolute inset-x-0 bottom-0 px-3.5 py-3.5 text-center font-headline text-[15px] font-medium leading-snug text-white drop-shadow-sm sm:px-4 sm:py-4">
-                  {dest.name}
-                </span>
-              </div>
-            </button>
-          ))}
+          {DESTINATIONS.map((dest) => {
+            const inCart = Boolean(cartEntriesById[dest.id]);
+            return (
+              <button
+                key={dest.id}
+                type="button"
+                onClick={() => handleOpenDestination(dest, 'package')}
+                className="group relative block w-full max-w-[220px] overflow-hidden rounded-sm bg-light-surface-container text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+              >
+                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                  <img
+                    src={dest.image}
+                    alt={dest.alt}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
+                  />
+                  {inCart && (
+                    <span className="absolute top-2.5 right-2.5 rounded-sm bg-brand-orange px-2 py-0.5 font-label text-[11px] text-white shadow-xs">
+                      {cartEntriesById[dest.id].packageTier}
+                    </span>
+                  )}
+                  <div className="absolute inset-x-0 bottom-3.5 flex justify-center px-3">
+                    <span className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-white px-3 py-1.5 font-headline text-[14px] font-medium leading-snug text-white transition-colors group-hover:border-brand-orange group-hover:bg-brand-orange">
+                      <span>{dest.name}</span>
+                      <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                        arrow_forward
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -1078,11 +1267,13 @@ export default function App() {
            ========================================================= */}
       <section id="promotions" className="pb-section px-gutter-md md:px-gutter-lg max-w-5xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-gutter-lg">
-          <p className="font-label text-label-sm text-brand-orange mb-gutter-xs">Our Packages</p>
-          <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-sm">
+          <p className="font-label text-label-sm text-dark-secondary drop-shadow-sm mb-gutter-xs">
+            Our Packages
+          </p>
+          <h2 className="font-headline text-headline-lg text-white drop-shadow-sm mb-gutter-sm">
             Experiences Worth Discovering
           </h2>
-          <p className="font-body text-body-md text-text-muted text-pretty">
+          <p className="font-body text-body-md text-white/95 drop-shadow-sm text-pretty">
             Choose the level of comfort and inclusions that suits your journey. Click any tier to
             expand its full package details.
           </p>
@@ -1164,37 +1355,42 @@ export default function App() {
 
       {/* =========================================================
            SECTION 4: MOST POPULAR TOURS (#popular-tours)
-           Three equal-width signature Cape tours with 4-photo collage
-           (1 dominant image left + 3 smaller stacked images right).
+           Three equal-width signature Cape tours with 4-photo collage.
+           Clicking opens an interactive photo gallery modal with smooth
+           slide transitions before continuing to package selection.
            ========================================================= */}
       <section
         id="popular-tours"
-        className="py-section px-gutter-md md:px-gutter-lg bg-light-surface-container-low/60 border-y border-light-outline-variant/25"
+        className="py-section px-gutter-md md:px-gutter-lg"
       >
         <div className="max-w-6xl mx-auto">
           <div className="mb-gutter-xl">
-            <p className="font-label text-label-sm text-brand-orange mb-gutter-xs">
+            <p className="font-label text-label-sm text-dark-secondary drop-shadow-sm mb-gutter-xs">
               Explore Our Tours
             </p>
-            <h2 className="font-headline text-headline-lg text-text-heading mb-gutter-xs">
+            <h2 className="font-headline text-headline-lg text-white drop-shadow-sm mb-gutter-xs">
               Discover Our Most Popular Tours
             </h2>
-            <p className="font-body text-body-md text-text-muted max-w-lg text-pretty">
+            <p className="font-body text-body-md text-white/95 drop-shadow-sm max-w-lg text-pretty">
               Explore Cape Town, the Cape Peninsula and the Cape Winelands through three signature
-              journeys.
+              journeys. Click any tour to view its gallery.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
             {homepagePopularTours.map((tour) => (
               <article
                 key={tour.id}
-                onClick={() => handleOpenTour(tour)}
+                onClick={() => {
+                  setGalleryTour(tour);
+                  setGallerySlideIndex(0);
+                }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    handleOpenTour(tour);
+                    setGalleryTour(tour);
+                    setGallerySlideIndex(0);
                   }
                 }}
                 className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-sm border border-light-outline-variant/30 bg-surface-card shadow-sm transition-shadow hover:shadow-md"
@@ -1238,9 +1434,9 @@ export default function App() {
                   </p>
                   <div className="mt-gutter-md flex items-center justify-end border-t border-light-outline-variant/30 pt-gutter-sm">
                     <span className="inline-flex items-center gap-2 rounded-sm bg-brand-orange px-gutter-md py-2 font-label text-label-sm text-white">
-                      Explore
+                      Explore Gallery
                       <span className="material-symbols-outlined text-base" aria-hidden="true">
-                        arrow_forward
+                        photo_library
                       </span>
                     </span>
                   </div>
@@ -1253,18 +1449,15 @@ export default function App() {
 
       {/* =========================================================
            SECTION 5: WHY TRAVEL WITH G2A? (#stats)
+           Plain white surface without background photography.
            ========================================================= */}
-      <section id="stats" className="relative py-section px-gutter-md md:px-gutter-lg overflow-hidden">
-        <img
-          src={IMAGES.localCapePointCoastalRoad}
-          alt="Spectacular Cape Peninsula coastline in South Africa"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-brand-navy/85"></div>
-
-        <div className="relative z-10 max-w-5xl mx-auto">
+      <section
+        id="stats"
+        className="bg-white py-section px-gutter-md md:px-gutter-lg border-y border-light-outline-variant/30"
+      >
+        <div className="max-w-5xl mx-auto">
           <h2
-            className="font-headline text-headline-lg text-surface-card text-center mb-gutter-xl"
+            className="font-headline text-headline-lg text-text-heading text-center mb-gutter-xl"
             data-design-text-token="headline-lg"
           >
             Why Travel With G2A?
@@ -1274,19 +1467,19 @@ export default function App() {
             {/* Block 1: Tailor-Made Experiences */}
             <div className="flex flex-col items-center gap-gutter-sm">
               <span
-                className="material-symbols-outlined text-4xl text-dark-secondary"
+                className="material-symbols-outlined text-4xl text-brand-orange"
                 aria-hidden="true"
               >
                 route
               </span>
               <h3
-                className="font-headline text-headline-md text-surface-card"
+                className="font-headline text-headline-md text-text-heading"
                 data-design-text-token="headline-md"
               >
                 Tailor-Made Experiences
               </h3>
               <p
-                className="font-body text-body-md text-surface-card/90 max-w-xs"
+                className="font-body text-body-md text-text-muted max-w-xs"
                 data-design-text-token="body-md"
               >
                 Journeys shaped around your interests, schedule and travel preferences.
@@ -1296,19 +1489,19 @@ export default function App() {
             {/* Block 2: Private Travel Arrangements */}
             <div className="flex flex-col items-center gap-gutter-sm">
               <span
-                className="material-symbols-outlined text-4xl text-dark-secondary"
+                className="material-symbols-outlined text-4xl text-brand-orange"
                 aria-hidden="true"
               >
                 directions_car
               </span>
               <h3
-                className="font-headline text-headline-md text-surface-card"
+                className="font-headline text-headline-md text-text-heading"
                 data-design-text-token="headline-md"
               >
                 Private Travel Arrangements
               </h3>
               <p
-                className="font-body text-body-md text-surface-card/90 max-w-xs"
+                className="font-body text-body-md text-text-muted max-w-xs"
                 data-design-text-token="body-md"
               >
                 Transport and touring options for individuals, families and groups.
@@ -1318,19 +1511,19 @@ export default function App() {
             {/* Block 3: Destination Management */}
             <div className="flex flex-col items-center gap-gutter-sm">
               <span
-                className="material-symbols-outlined text-4xl text-dark-secondary"
+                className="material-symbols-outlined text-4xl text-brand-orange"
                 aria-hidden="true"
               >
                 explore
               </span>
               <h3
-                className="font-headline text-headline-md text-surface-card"
+                className="font-headline text-headline-md text-text-heading"
                 data-design-text-token="headline-md"
               >
                 Destination Management
               </h3>
               <p
-                className="font-body text-body-md text-surface-card/90 max-w-xs"
+                className="font-body text-body-md text-text-muted max-w-xs"
                 data-design-text-token="body-md"
               >
                 Travel planning and destination support for international visitors and agencies.
@@ -1343,22 +1536,24 @@ export default function App() {
       {/* =========================================================
            SECTION 6: TRIP INSPIRATION — THREE COMPACT CATEGORIES (#inspiration)
            Streamlined to Family Holidays, Business & Events, and
-           Weddings & Honeymoons with refined, less dominant heading.
+           Weddings & Honeymoons with white section text over background.
            ========================================================= */}
       <section
         id="inspiration"
         className="py-12 md:py-14 px-gutter-md md:px-gutter-lg max-w-6xl mx-auto"
       >
         <div className="text-center max-w-lg mx-auto mb-gutter-lg">
-          <p className="font-label text-label-sm text-brand-orange mb-1">Find Your Experience</p>
+          <p className="font-label text-label-sm text-dark-secondary drop-shadow-sm mb-1">
+            Find Your Experience
+          </p>
           <h2
-            className="font-headline text-headline-md text-text-heading mb-2"
+            className="font-headline text-headline-md text-white drop-shadow-sm mb-2"
             data-design-text-token="headline-md"
           >
             What Would You Like to Experience?
           </h2>
           <p
-            className="font-body text-body-sm text-text-muted text-pretty"
+            className="font-body text-body-sm text-white/95 drop-shadow-sm text-pretty"
             data-design-text-token="body-sm"
           >
             Whether you are travelling with family, planning a corporate visit, or celebrating a
@@ -1407,14 +1602,13 @@ export default function App() {
       {/* =========================================================
            SECTION 7: CUSTOMER REVIEWS (#reviews)
            Native, minimalist guest reviews section matching site aesthetic.
-           Uses honest publishing-pending status with zero fabricated ratings.
            ========================================================= */}
       <section
         id="reviews"
-        className="border-t border-light-outline-variant/25 bg-light-surface-container-low/55 py-12 md:py-14 px-gutter-md md:px-gutter-lg"
+        className="py-12 md:py-14 px-gutter-md md:px-gutter-lg"
       >
         <div className="mx-auto max-w-5xl">
-          <div className="flex flex-col gap-6 rounded-sm border border-light-outline-variant/35 bg-surface-card p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-6 rounded-sm border border-light-outline-variant/35 bg-surface-card p-6 sm:p-8 md:flex-row md:items-center md:justify-between shadow-sm">
             <div className="max-w-xl">
               <p className="font-label text-label-sm text-brand-orange">Guest Feedback</p>
               <h2 className="mt-1 font-headline text-headline-md text-text-heading">
@@ -1669,8 +1863,9 @@ export default function App() {
 
       {/* =========================================================
            STAGE 1 MODAL: SELECT YOUR PACKAGE (#package-choice-modal)
-           Strictly presents Gold, Silver, and Bronze package choices
-           with zero attraction controls or tallies inside this modal.
+           Opens immediately when a visitor clicks a destination or tour,
+           showing the full expanded Bronze, Silver, and Gold explainer
+           cards plus a Journey Switcher and live Itinerary Cart summary.
            ========================================================= */}
       {activeModalItem && selectionStage === 'package' && (
         <div
@@ -1694,7 +1889,7 @@ export default function App() {
                 close
               </span>
             </button>
-            <div className="mb-gutter-lg pr-10">
+            <div className="mb-gutter-md pr-10">
               <p className="font-label text-label-sm text-brand-orange">
                 G2A Tours &amp; Safaris · Step 1 of 2
               </p>
@@ -1702,15 +1897,50 @@ export default function App() {
                 id="package-choice-title"
                 className="mt-1 font-headline text-headline-lg text-text-heading"
               >
-                Select Your Package
+                Select Your Package for {getCartJourneyLabel(activeModalItem)}
               </h2>
               <p className="mt-2 max-w-2xl font-body text-body-md text-text-muted">
-                Choose how you would like transport, refreshments, attraction tickets and meals
-                arranged for your journey.
+                Choose Bronze, Silver, or Gold for this journey. You can also combine other
+                destinations and choose a different package tier for each one.
               </p>
-              <p className="mt-2 font-label text-label-sm text-brand-navy">
-                Selected journey: {activeModalItem.title}
-              </p>
+
+              {/* Multi-Destination Switcher Bar */}
+              <div className="mt-4 flex flex-wrap items-center gap-1.5 border-y border-light-outline-variant/30 py-2.5">
+                <span className="mr-1 font-label text-label-sm text-text-muted">
+                  Switch or add journey:
+                </span>
+                {DESTINATIONS.map((dest) => {
+                  const label = getCartJourneyLabel(dest);
+                  const isCurrent =
+                    activeModalItem.id === dest.id || activeModalItem.categoryId === dest.categoryId;
+                  const savedTier = cartEntriesById[dest.id]?.packageTier;
+                  return (
+                    <button
+                      key={dest.id}
+                      type="button"
+                      onClick={() => handleSwitchActiveDestinationInModal(dest)}
+                      className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 font-label text-label-sm transition-colors ${
+                        isCurrent
+                          ? 'border-brand-orange bg-brand-orange text-white'
+                          : savedTier
+                            ? 'border-brand-blue/50 bg-brand-blue/5 text-text-heading hover:border-brand-orange'
+                            : 'border-light-outline-variant/60 bg-surface-card text-text-muted hover:border-brand-orange hover:text-text-heading'
+                      }`}
+                    >
+                      <span>{label}</span>
+                      {savedTier && (
+                        <span
+                          className={`rounded-xs px-1 text-[10px] ${
+                            isCurrent ? 'bg-white/20 text-white' : 'bg-brand-orange/15 text-brand-orange'
+                          }`}
+                        >
+                          {savedTier}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div
               className="grid grid-cols-1 gap-gutter-md md:grid-cols-3"
@@ -1807,6 +2037,32 @@ export default function App() {
                 );
               })}
             </div>
+
+            {/* Persistent Itinerary Cart Pricing Bar inside Stage 1 */}
+            {computedCartSummaries.length > 0 && (
+              <div className="mt-gutter-md flex flex-wrap items-center justify-between gap-3 rounded-sm border border-brand-orange/35 bg-light-surface-container-low px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-label text-label-sm text-text-heading">
+                    Itinerary Cart ({computedCartSummaries.length}):
+                  </span>
+                  {computedCartSummaries.map(({ entry }) => (
+                    <span
+                      key={entry.itemId}
+                      className="inline-flex items-center gap-1 rounded-sm border border-light-outline-variant/60 bg-surface-card px-2 py-0.5 font-label text-[12px] text-text-heading"
+                    >
+                      <span>{entry.cartLabel}</span>
+                      <span className="text-brand-orange">· {entry.packageTier}</span>
+                      <span className="text-text-muted">({entry.activityIds.length})</span>
+                    </span>
+                  ))}
+                </div>
+                <span className="font-label text-label-sm text-brand-orange tabular-nums">
+                  Cart Estimate: {formatZar(combinedCartTotals.overallLow)} –{' '}
+                  {formatZar(combinedCartTotals.overallHigh)}
+                </span>
+              </div>
+            )}
+
             {modalValidationMessage && (
               <p className="mt-gutter-sm font-body text-body-sm text-light-error">
                 {modalValidationMessage}
@@ -1830,7 +2086,7 @@ export default function App() {
                     : 'cursor-not-allowed bg-light-surface-container-high text-text-muted'
                 }`}
               >
-                Continue to Attractions
+                Continue to {getCartJourneyLabel(activeModalItem)} Attractions
               </button>
             </div>
           </div>
@@ -1838,8 +2094,11 @@ export default function App() {
       )}
 
       {/* =========================================================
-           STAGE 2 MODAL: CHOOSE YOUR ATTRACTIONS & LIVE ESTIMATE
-           Opens only after selecting a package in Stage 1.
+           STAGE 2 MODAL: CHOOSE YOUR ATTRACTIONS & LIVE CART ESTIMATE
+           Opens after selecting a package in Stage 1. Includes a
+           destination switcher bar so visitors can jump from City Tour
+           to Wildlife & Safari, Cape Winelands, or Cape Peninsula and
+           pick Bronze, Silver, or Gold for each one.
            ========================================================= */}
       {activeModalItem &&
         selectionStage === 'attractions' &&
@@ -1856,57 +2115,101 @@ export default function App() {
             className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md"
           >
             <div className="relative my-4 flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-sm bg-surface-card shadow-xl">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
-                <div>
-                  <p className="font-label text-label-sm text-brand-orange">
-                    Step 2 of 2 · {activeModalItem.title} · {modalSelectedPackage} Package
-                  </p>
-                  <h2
-                    id="attraction-builder-title"
-                    className="mt-1 font-headline text-headline-lg text-text-heading"
-                  >
-                    Choose Your Attractions
-                  </h2>
-                  <p className="mt-1 font-body text-body-sm text-text-muted">
-                    Click an attraction to view its photograph and description and add or remove it
-                    from your itinerary estimate.
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  {/* Live Package Switcher inside Stage 2 */}
-                  <div
-                    className="inline-flex items-center rounded-sm border border-light-outline-variant/60 bg-light-surface-container-low p-0.5"
-                    role="group"
-                    aria-label="Switch package tier"
-                  >
-                    {PACKAGE_OPTIONS.map((pkg) => {
-                      const activeTier = modalSelectedPackage === pkg.tier;
-                      return (
-                        <button
-                          key={pkg.tier}
-                          type="button"
-                          onClick={() => handleSelectModalPackage(pkg.tier)}
-                          className={`rounded-sm px-2.5 py-1 font-label text-label-sm transition-colors ${
-                            activeTier
-                              ? 'bg-brand-orange text-white shadow-xs'
-                              : 'text-text-muted hover:text-text-heading'
-                          }`}
-                        >
-                          {pkg.tier}
-                        </button>
-                      );
-                    })}
+              <div className="border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="font-label text-label-sm text-brand-orange">
+                      Step 2 of 2 · {getCartJourneyLabel(activeModalItem)} · {modalSelectedPackage}{' '}
+                      Package
+                    </p>
+                    <h2
+                      id="attraction-builder-title"
+                      className="mt-1 font-headline text-headline-lg text-text-heading"
+                    >
+                      Choose Your Attractions — {getCartJourneyLabel(activeModalItem)}
+                    </h2>
+                    <p className="mt-1 font-body text-body-sm text-text-muted">
+                      Click an attraction to add it to your cart, or switch to another destination
+                      below to add more tours with their own Bronze, Silver, or Gold package.
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="Close attraction selection"
-                    onClick={() => setActiveModalItem(null)}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-light-surface-container"
-                  >
-                    <span className="material-symbols-outlined" aria-hidden="true">
-                      close
-                    </span>
-                  </button>
+                  <div className="flex items-center gap-3">
+                    {/* Live Package Switcher for current journey inside Stage 2 */}
+                    <div
+                      className="inline-flex items-center rounded-sm border border-light-outline-variant/60 bg-light-surface-container-low p-0.5"
+                      role="group"
+                      aria-label="Switch package tier for this journey"
+                    >
+                      {PACKAGE_OPTIONS.map((pkg) => {
+                        const activeTier = modalSelectedPackage === pkg.tier;
+                        return (
+                          <button
+                            key={pkg.tier}
+                            type="button"
+                            onClick={() => handleSelectModalPackage(pkg.tier)}
+                            className={`rounded-sm px-2.5 py-1 font-label text-label-sm transition-colors ${
+                              activeTier
+                                ? 'bg-brand-orange text-white shadow-xs'
+                                : 'text-text-muted hover:text-text-heading'
+                            }`}
+                          >
+                            {pkg.tier}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Close attraction selection"
+                      onClick={() => setActiveModalItem(null)}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-light-surface-container"
+                    >
+                      <span className="material-symbols-outlined" aria-hidden="true">
+                        close
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Quick Destination Switcher Bar inside Stage 2 (City Tour, Cape Winelands, Cape Peninsula, Wildlife & Safari, Rest of Africa) */}
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-light-outline-variant/25">
+                  <span className="mr-1 font-label text-label-sm text-text-muted">
+                    Add or switch destination:
+                  </span>
+                  {DESTINATIONS.map((dest) => {
+                    const label = getCartJourneyLabel(dest);
+                    const isCurrent =
+                      activeModalItem.id === dest.id ||
+                      activeModalItem.categoryId === dest.categoryId;
+                    const entryInCart = cartEntriesById[dest.id];
+                    return (
+                      <button
+                        key={dest.id}
+                        type="button"
+                        onClick={() => handleSwitchActiveDestinationInModal(dest)}
+                        className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 font-label text-label-sm transition-colors ${
+                          isCurrent
+                            ? 'border-brand-orange bg-brand-orange text-white'
+                            : entryInCart
+                              ? 'border-brand-blue/50 bg-brand-blue/5 text-text-heading hover:border-brand-orange'
+                              : 'border-light-outline-variant/60 bg-surface-card text-text-muted hover:border-brand-orange hover:text-text-heading'
+                        }`}
+                      >
+                        <span>{label}</span>
+                        {entryInCart && (
+                          <span
+                            className={`rounded-xs px-1 text-[10px] ${
+                              isCurrent
+                                ? 'bg-white/20 text-white'
+                                : 'bg-brand-orange/15 text-brand-orange'
+                            }`}
+                          >
+                            {entryInCart.packageTier} · {entryInCart.activityIds.length}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1939,7 +2242,7 @@ export default function App() {
                   </div>
                   <div className="mb-gutter-sm flex items-center justify-between gap-2">
                     <h3 className="font-headline text-headline-sm text-text-heading">
-                      Available Places &amp; Activities
+                      {getCartJourneyLabel(activeModalItem)} Places &amp; Activities
                     </h3>
                     <span className="font-label text-label-sm text-brand-orange">
                       {selectedActivityIds.length} selected
@@ -2013,7 +2316,7 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Right Column: Prominent Active Attraction Preview + Live Itemised Estimate */}
+                {/* Right Column: Prominent Active Attraction Preview + Live Persistent Itinerary Cart */}
                 <div className="flex min-h-0 flex-col p-gutter-md sm:p-gutter-lg lg:overflow-y-auto">
                   {activeActivity ? (
                     <>
@@ -2025,7 +2328,7 @@ export default function App() {
                         );
                         return (
                           <div>
-                            <div className="relative h-52 shrink-0 overflow-hidden rounded-sm sm:h-64">
+                            <div className="relative h-48 shrink-0 overflow-hidden rounded-sm sm:h-56">
                               <img
                                 src={activeActivity.image}
                                 alt={activeActivity.alt}
@@ -2064,7 +2367,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => toggleSelectedActivity(activeActivity)}
-                              className={`mt-gutter-md inline-flex w-full items-center justify-center gap-2 rounded-sm px-gutter-lg py-3 font-label text-label-sm transition-colors ${
+                              className={`mt-gutter-md inline-flex w-full items-center justify-center gap-2 rounded-sm px-gutter-lg py-2.5 font-label text-label-sm transition-colors ${
                                 selected
                                   ? 'border border-light-outline-variant text-text-heading hover:bg-light-surface-container'
                                   : 'bg-brand-blue text-white hover:bg-light-primary'
@@ -2076,7 +2379,7 @@ export default function App() {
                               >
                                 {selected ? 'remove_circle_outline' : 'add_circle_outline'}
                               </span>
-                              {selected ? 'Remove from Itinerary' : 'Add to Itinerary'}
+                              {selected ? 'Remove from Itinerary Cart' : 'Add to Itinerary Cart'}
                             </button>
                           </div>
                         );
@@ -2088,121 +2391,151 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Live Indicative Estimate & Itemised Tally */}
-                  <div className="mt-gutter-lg rounded-sm border border-light-outline-variant/45 bg-light-surface-container-low/60 p-gutter-md">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-headline text-headline-sm text-text-heading">
-                        Indicative Itinerary Estimate
-                      </h3>
+                  {/* Persistent Multi-Destination Itinerary Cart & Live Pricing Box */}
+                  <div className="mt-gutter-lg rounded-sm border border-brand-orange/45 bg-light-surface-container-low/75 p-gutter-md">
+                    <div className="flex items-center justify-between gap-2 border-b border-light-outline-variant/35 pb-2.5">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="material-symbols-outlined text-lg text-brand-orange"
+                          aria-hidden="true"
+                        >
+                          shopping_bag
+                        </span>
+                        <h3 className="font-headline text-headline-sm text-text-heading">
+                          Your Itinerary Cart ({computedCartSummaries.length}{' '}
+                          {computedCartSummaries.length === 1 ? 'journey' : 'journeys'})
+                        </h3>
+                      </div>
                       <span className="font-label text-label-sm text-brand-orange">
-                        {liveEstimate.selectedCount} attraction
-                        {liveEstimate.selectedCount === 1 ? '' : 's'} selected
+                        {modalAdults} Adult{modalAdults === 1 ? '' : 's'}
+                        {modalChildren > 0
+                          ? `, ${modalChildren} Child${modalChildren === 1 ? '' : 'ren'}`
+                          : ''}
                       </span>
                     </div>
 
-                    <div className="mt-3 space-y-2 font-body text-body-sm">
-                      {/* Base Transport & Package Tier Breakdown */}
-                      <div className="space-y-1.5 border-b border-light-outline-variant/35 pb-3">
+                    {/* All Journeys in Cart (e.g., City Tour, Cape Winelands, Cape Peninsula, Wildlife & Safari) */}
+                    <div className="mt-3 space-y-3 font-body text-body-sm">
+                      {computedCartSummaries.map(({ entry, estimate }) => (
+                        <div
+                          key={entry.itemId}
+                          className="rounded-sm border border-light-outline-variant/50 bg-surface-card p-3"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span className="font-headline text-headline-sm text-text-heading">
+                                {entry.cartLabel}
+                              </span>
+                              <span className="ml-2 font-label text-label-sm text-brand-orange">
+                                {entry.packageTier} Package
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {/* Per-journey Bronze/Silver/Gold switcher directly in the cart */}
+                              <div
+                                className="inline-flex rounded-xs border border-light-outline-variant/50 p-0.5"
+                                role="group"
+                                aria-label={`Switch package for ${entry.cartLabel}`}
+                              >
+                                {PACKAGE_OPTIONS.map((p) => (
+                                  <button
+                                    key={p.tier}
+                                    type="button"
+                                    onClick={() =>
+                                      handleChangeCartJourneyPackage(entry.itemId, p.tier)
+                                    }
+                                    className={`rounded-xs px-1.5 py-0.5 font-label text-[11px] ${
+                                      entry.packageTier === p.tier
+                                        ? 'bg-brand-orange text-white'
+                                        : 'text-text-muted hover:text-text-heading'
+                                    }`}
+                                  >
+                                    {p.tier}
+                                  </button>
+                                ))}
+                              </div>
+                              {computedCartSummaries.length > 1 && (
+                                <button
+                                  type="button"
+                                  aria-label={`Remove ${entry.cartLabel} from cart`}
+                                  onClick={() => handleRemoveCartJourney(entry.itemId)}
+                                  className="text-text-muted hover:text-light-error"
+                                >
+                                  <span
+                                    className="material-symbols-outlined text-base"
+                                    aria-hidden="true"
+                                  >
+                                    delete
+                                  </span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {estimate.activityLines.length > 0 ? (
+                            <ul className="mt-2 space-y-1 border-t border-light-outline-variant/25 pt-2">
+                              {estimate.activityLines.map((line) => (
+                                <li
+                                  key={line.activity.id}
+                                  className="flex items-center justify-between gap-2 text-[12px]"
+                                >
+                                  <span className="truncate text-text-heading">
+                                    • {line.activity.name}
+                                  </span>
+                                  <span className="shrink-0 tabular-nums text-text-muted">
+                                    {line.displayAmount}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="mt-1.5 text-[12px] text-text-muted">
+                              Base {entry.packageTier} transport &amp; hospitality selected (click
+                              attractions on the left to add stops).
+                            </p>
+                          )}
+
+                          <div className="mt-2 flex items-center justify-between border-t border-light-outline-variant/25 pt-2 font-label text-[12px]">
+                            <span className="text-text-muted">{entry.cartLabel} subtotal</span>
+                            <span className="tabular-nums text-text-heading">
+                              {formatEstimateRange(estimate.overallRange)}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+
+                      {/* Combined Cart Totals */}
+                      <div className="space-y-1.5 border-t border-light-outline-variant/40 pt-3">
                         <div className="flex items-center justify-between gap-3">
                           <span className="text-text-muted">
-                            Private transport &amp; guiding base
+                            Combined G2A package &amp; transport estimate
                           </span>
                           <span className="font-label text-text-heading tabular-nums">
-                            {formatEstimateRange(liveEstimate.transportBaseRange)}
+                            {formatZar(combinedCartTotals.serviceLow)} –{' '}
+                            {formatZar(combinedCartTotals.serviceHigh)}
                           </span>
                         </div>
-                        {liveEstimate.additionalStopsCount > 0 && (
+                        {combinedCartTotals.venueHigh > 0 && (
                           <div className="flex items-center justify-between gap-3">
                             <span className="text-text-muted">
-                              Additional route stop allowance ({liveEstimate.additionalStopsCount}{' '}
-                              extra stop{liveEstimate.additionalStopsCount === 1 ? '' : 's'})
+                              Venue-payable attraction tickets
                             </span>
                             <span className="font-label text-text-heading tabular-nums">
-                              {formatEstimateRange(liveEstimate.additionalStopsRange)}
+                              {formatZar(combinedCartTotals.venueLow)} –{' '}
+                              {formatZar(combinedCartTotals.venueHigh)}
                             </span>
                           </div>
                         )}
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-text-muted">
-                            {modalSelectedPackage} package hospitality ({liveEstimate.adults}{' '}
-                            Adult{liveEstimate.adults === 1 ? '' : 's'}
-                            {liveEstimate.children > 0
-                              ? `, ${liveEstimate.children} Child${
-                                  liveEstimate.children === 1 ? '' : 'ren'
-                                }`
-                              : ''}
-                            )
+                        <div className="flex items-start justify-between gap-3 border-t border-light-outline-variant/35 pt-2.5">
+                          <span className="font-headline text-headline-sm text-text-heading">
+                            Total Cart Indicative Estimate
                           </span>
-                          <span className="font-label text-text-heading tabular-nums">
-                            {liveEstimate.packageFee > 0
-                              ? formatEstimateRange(liveEstimate.packageFeeRange)
-                              : 'Transport-only tier (R 0.00)'}
+                          <span className="text-right font-headline text-headline-sm text-brand-orange tabular-nums">
+                            {formatZar(combinedCartTotals.overallLow)} –{' '}
+                            {formatZar(combinedCartTotals.overallHigh)}
+                            {combinedCartTotals.hasTbc ? ' + Regional extensions TBC' : ''}
                           </span>
                         </div>
-                      </div>
-
-                      {/* Itemised Selected Attractions Tally */}
-                      {liveEstimate.activityLines.length > 0 ? (
-                        <div className="border-b border-light-outline-variant/35 pb-3">
-                          <p className="mb-2 font-label text-label-sm text-text-heading">
-                            Selected attractions &amp; activities tally
-                          </p>
-                          <div className="space-y-2">
-                            {liveEstimate.activityLines.map((line) => (
-                              <div
-                                key={line.activity.id}
-                                className="flex items-start justify-between gap-3"
-                              >
-                                <div className="min-w-0">
-                                  <p className="font-label text-label-sm text-text-heading">
-                                    {line.activity.name}
-                                  </p>
-                                  <p className="text-[11px] text-text-muted">
-                                    {line.statusLabel}
-                                    {line.extraStopCharge > 0
-                                      ? ' · counted in route stop allowance above'
-                                      : ''}
-                                  </p>
-                                </div>
-                                <span className="shrink-0 font-label text-label-sm text-text-heading tabular-nums">
-                                  {line.displayAmount}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="border-b border-light-outline-variant/35 pb-3 text-text-muted">
-                          Click any attraction on the left to add it to your itinerary and see its
-                          itemised effect on your estimate.
-                        </p>
-                      )}
-
-                      {/* Subtotals & Overall Estimate Range */}
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-text-muted">G2A package &amp; service estimate</span>
-                        <span className="font-label text-text-heading tabular-nums">
-                          {formatEstimateRange(liveEstimate.serviceRange)}
-                        </span>
-                      </div>
-                      {liveEstimate.customerPayableCosts > 0 && (
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-text-muted">
-                            Attraction fees payable directly at venues
-                          </span>
-                          <span className="font-label text-text-heading tabular-nums">
-                            {formatEstimateRange(liveEstimate.venueRange)}
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex items-start justify-between gap-3 border-t border-light-outline-variant/35 pt-3">
-                        <span className="font-headline text-headline-sm text-text-heading">
-                          Overall indicative trip estimate
-                        </span>
-                        <span className="text-right font-headline text-headline-sm text-brand-orange tabular-nums">
-                          {formatEstimateRange(liveEstimate.overallRange)}
-                          {liveEstimate.hasTbcActivities ? ' + Regional extensions TBC' : ''}
-                        </span>
                       </div>
                     </div>
                     <p className="mt-3 font-body text-[11px] leading-relaxed text-text-muted">
@@ -2232,14 +2565,14 @@ export default function App() {
                     onClick={() => setActiveModalItem(null)}
                     className="rounded-sm border border-light-outline-variant px-gutter-lg py-3 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
                   >
-                    Close
+                    Save Cart &amp; Add Another Destination
                   </button>
                   <button
                     type="button"
                     onClick={handleContinueWithPackage}
                     className="rounded-sm bg-brand-orange px-gutter-lg py-3 font-label text-label-sm text-white hover:bg-light-secondary"
                   >
-                    Continue With This Selection
+                    Proceed to Enquiry Cart ({computedCartSummaries.length})
                   </button>
                 </div>
               </div>
@@ -2438,109 +2771,145 @@ export default function App() {
               </p>
             </div>
 
-            {/* Selected Tour / Destination, Package & Attractions Summary Box */}
-            {confirmedSelection && !enquirySubmitted && (
-              <div className="mb-gutter-md p-gutter-md rounded-sm bg-light-surface-container-low border border-brand-orange/40 space-y-gutter-xs">
+            {/* Multi-Destination Itinerary Cart & Live Estimate Summary Box in Stage 3 */}
+            {computedCartSummaries.length > 0 && !enquirySubmitted && (
+              <div className="mb-gutter-md p-gutter-md rounded-sm bg-light-surface-container-low border border-brand-orange/45 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <span className="font-label text-label-sm text-brand-orange">
-                      Selected Journey &amp; Package
+                      Your Multi-Destination Itinerary Cart ({computedCartSummaries.length}{' '}
+                      {computedCartSummaries.length === 1 ? 'Journey' : 'Journeys'})
                     </span>
                     <h4 className="font-headline text-headline-sm text-text-heading">
-                      {confirmedSelection.title} — {confirmedSelection.packageTier} Package (
-                      {confirmedSelection.adults} Adult
-                      {confirmedSelection.adults === 1 ? '' : 's'}
-                      {confirmedSelection.children > 0
-                        ? `, ${confirmedSelection.children} Child${
-                            confirmedSelection.children === 1 ? '' : 'ren'
-                          }`
+                      {computedCartSummaries
+                        .map(({ entry }) => `${entry.cartLabel} (${entry.packageTier})`)
+                        .join(' + ')}{' '}
+                      — {modalAdults} Adult{modalAdults === 1 ? '' : 's'}
+                      {modalChildren > 0
+                        ? `, ${modalChildren} Child${modalChildren === 1 ? '' : 'ren'}`
                         : ''}
-                      )
                     </h4>
-                    <p className="mt-1 font-label text-label-sm text-brand-orange">
-                      Indicative trip estimate: {formatZar(confirmedSelection.estimateLow)} –{' '}
-                      {formatZar(confirmedSelection.estimateHigh)}
-                      {confirmedSelection.hasTbcActivities ? ' + Regional extensions TBC' : ''}
+                    <p className="mt-1 font-label text-label-sm text-brand-orange tabular-nums">
+                      Combined indicative trip estimate: {formatZar(combinedCartTotals.overallLow)}{' '}
+                      – {formatZar(combinedCartTotals.overallHigh)}
+                      {combinedCartTotals.hasTbc ? ' + Regional extensions TBC' : ''}
                     </p>
-                    {confirmedSelection.venueHigh > 0 && (
-                      <p className="font-body text-body-sm text-text-muted">
-                        Includes G2A transport estimate ({formatZar(confirmedSelection.serviceLow)}{' '}
-                        – {formatZar(confirmedSelection.serviceHigh)}) and venue-payable attraction
-                        fees ({formatZar(confirmedSelection.venueLow)} –{' '}
-                        {formatZar(confirmedSelection.venueHigh)}).
+                    {combinedCartTotals.venueHigh > 0 && (
+                      <p className="font-body text-body-sm text-text-muted tabular-nums">
+                        Includes G2A package &amp; transport estimate (
+                        {formatZar(combinedCartTotals.serviceLow)} –{' '}
+                        {formatZar(combinedCartTotals.serviceHigh)}) and venue-payable attraction
+                        fees ({formatZar(combinedCartTotals.venueLow)} –{' '}
+                        {formatZar(combinedCartTotals.venueHigh)}).
                       </p>
                     )}
                   </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <div
-                      className="inline-flex items-center rounded-sm border border-light-outline-variant/60 bg-surface-card p-0.5"
-                      role="group"
-                      aria-label="Switch selected package tier"
-                    >
-                      {PACKAGE_OPTIONS.map((pkg) => {
-                        const isActiveTier = confirmedSelection.packageTier === pkg.tier;
-                        return (
-                          <button
-                            key={pkg.tier}
-                            type="button"
-                            onClick={() => handleChangeConfirmedPackageTier(pkg.tier)}
-                            className={`rounded-sm px-2.5 py-1 font-label text-label-sm transition-colors ${
-                              isActiveTier
-                                ? 'bg-brand-orange text-white'
-                                : 'text-text-muted hover:text-text-heading'
-                            }`}
-                          >
-                            {pkg.tier}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleEditPackageSelection}
-                      className="inline-flex items-center gap-1 font-label text-label-sm text-brand-blue hover:text-light-primary transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-base" aria-hidden="true">
-                        edit
-                      </span>
-                      <span>Change Attractions or Package</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleEditPackageSelection()}
+                    className="inline-flex items-center gap-1 font-label text-label-sm text-brand-blue hover:text-light-primary transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">
+                      edit
+                    </span>
+                    <span>Edit or Add More Journeys</span>
+                  </button>
                 </div>
 
-                {confirmedSelection.activityLines.length > 0 ? (
-                  <div className="pt-gutter-xs border-t border-light-outline-variant/40">
-                    <span className="block font-label text-label-sm text-text-heading mb-1.5">
-                      Selected Attractions ({confirmedSelection.activityLines.length}):
-                    </span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {confirmedSelection.activityLines.map((line) => (
-                        <span
-                          key={line.activity.id}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface-card border border-light-outline-variant/60 font-body text-body-sm text-text-heading"
-                        >
-                          <span>{line.activity.name}</span>
-                          <span className="text-[11px] text-text-muted">
-                            ({line.displayAmount})
+                {/* Per-Journey Breakdown inside Stage 3 Cart */}
+                <div className="space-y-2.5 border-t border-light-outline-variant/40 pt-3">
+                  {computedCartSummaries.map(({ entry, estimate }) => (
+                    <div
+                      key={entry.itemId}
+                      className="rounded-sm border border-light-outline-variant/50 bg-surface-card p-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="font-headline text-headline-sm text-text-heading">
+                            {entry.cartLabel}
                           </span>
+                          <span className="ml-2 font-label text-label-sm text-brand-orange tabular-nums">
+                            {formatEstimateRange(estimate.overallRange)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div
+                            className="inline-flex items-center rounded-sm border border-light-outline-variant/60 bg-light-surface-container-low p-0.5"
+                            role="group"
+                            aria-label={`Switch package tier for ${entry.cartLabel}`}
+                          >
+                            {PACKAGE_OPTIONS.map((pkg) => {
+                              const isActiveTier = entry.packageTier === pkg.tier;
+                              return (
+                                <button
+                                  key={pkg.tier}
+                                  type="button"
+                                  onClick={() =>
+                                    handleChangeCartJourneyPackage(entry.itemId, pkg.tier)
+                                  }
+                                  className={`rounded-sm px-2 py-0.5 font-label text-[12px] transition-colors ${
+                                    isActiveTier
+                                      ? 'bg-brand-orange text-white'
+                                      : 'text-text-muted hover:text-text-heading'
+                                  }`}
+                                >
+                                  {pkg.tier}
+                                </button>
+                              );
+                            })}
+                          </div>
                           <button
                             type="button"
-                            aria-label={`Remove ${line.activity.name}`}
-                            onClick={() => handleRemoveConfirmedAttraction(line.activity.id)}
-                            className="text-text-muted hover:text-light-error"
+                            onClick={() => handleEditPackageSelection(entry.itemId)}
+                            className="font-label text-[12px] text-brand-blue hover:underline"
                           >
-                            ×
+                            Edit stops
                           </button>
-                        </span>
-                      ))}
+                          {computedCartSummaries.length > 1 && (
+                            <button
+                              type="button"
+                              aria-label={`Remove ${entry.cartLabel}`}
+                              onClick={() => handleRemoveCartJourney(entry.itemId)}
+                              className="text-text-muted hover:text-light-error"
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {estimate.activityLines.length > 0 ? (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {estimate.activityLines.map((line) => (
+                            <span
+                              key={line.activity.id}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-sm text-text-heading"
+                            >
+                              <span>{line.activity.name}</span>
+                              <span className="text-[11px] text-text-muted tabular-nums">
+                                ({line.displayAmount})
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Remove ${line.activity.name}`}
+                                onClick={() =>
+                                  handleRemoveCartAttraction(entry.itemId, line.activity.id)
+                                }
+                                className="text-text-muted hover:text-light-error"
+                              >
+                                ×
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-1 font-body text-[12px] text-text-muted">
+                          {entry.packageTier} base transport &amp; hospitality selected.
+                        </p>
+                      )}
                     </div>
-                  </div>
-                ) : (
-                  <p className="font-body text-body-sm text-text-muted">
-                    No specific attractions selected yet. You can click &ldquo;Change Attractions or
-                    Package&rdquo; above or note your preferences below.
-                  </p>
-                )}
+                  ))}
+                </div>
               </div>
             )}
 
@@ -2574,28 +2943,27 @@ export default function App() {
                     <strong>Travelling From:</strong> {travellingFrom}
                   </p>
                   <p>
-                    <strong>Destination:</strong> {selectedDestination}
+                    <strong>Primary Destination:</strong> {selectedDestination}
                     {customDestinationText ? ` (${customDestinationText})` : ''}
                   </p>
-                  {confirmedSelection && (
+                  {computedCartSummaries.length > 0 && (
                     <>
                       <p>
-                        <strong>Selected Tour / Category:</strong> {confirmedSelection.title}
+                        <strong>Selected Itinerary Cart:</strong>{' '}
+                        {computedCartSummaries
+                          .map(
+                            ({ entry, chosenNames }) =>
+                              `${entry.cartLabel} [${entry.packageTier} Package${
+                                chosenNames.length > 0 ? `: ${chosenNames.join(', ')}` : ''
+                              }]`
+                          )
+                          .join(' | ')}
                       </p>
                       <p>
-                        <strong>Selected Package:</strong> {confirmedSelection.packageTier} Package
-                      </p>
-                      <p>
-                        <strong>Indicative Estimate:</strong>{' '}
-                        {formatZar(confirmedSelection.estimateLow)} –{' '}
-                        {formatZar(confirmedSelection.estimateHigh)}
-                        {confirmedSelection.hasTbcActivities ? ' + Regional extensions TBC' : ''}
-                      </p>
-                      <p>
-                        <strong>Selected Attractions:</strong>{' '}
-                        {confirmedSelection.attractions.length > 0
-                          ? confirmedSelection.attractions.join(', ')
-                          : 'None specified'}
+                        <strong>Combined Indicative Estimate:</strong>{' '}
+                        {formatZar(combinedCartTotals.overallLow)} –{' '}
+                        {formatZar(combinedCartTotals.overallHigh)}
+                        {combinedCartTotals.hasTbc ? ' + Regional extensions TBC' : ''}
                       </p>
                     </>
                   )}
@@ -2836,7 +3204,7 @@ export default function App() {
                       max="50"
                       required
                       value={adultsCount}
-                      onChange={(e) => setAdultsCount(e.target.value)}
+                      onChange={(e) => handleEnquiryAdultsInput(e.target.value)}
                       className="w-full rounded-sm border border-light-outline-variant px-gutter-sm py-2 font-body text-body-sm text-text-heading"
                     />
                     {formErrors.adultsCount && (
@@ -2859,7 +3227,7 @@ export default function App() {
                       min="0"
                       max="30"
                       value={childrenCount}
-                      onChange={(e) => setChildrenCount(e.target.value)}
+                      onChange={(e) => handleEnquiryChildrenInput(e.target.value)}
                       className="w-full rounded-sm border border-light-outline-variant px-gutter-sm py-2 font-body text-body-sm text-text-heading"
                     />
                   </div>
@@ -2966,6 +3334,228 @@ export default function App() {
                 </div>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+           POPULAR TOURS PHOTO GALLERY MODAL (#tour-gallery-modal)
+           Opens when a visitor clicks any Popular Tour card, featuring
+           smooth image transitions, attraction highlights, and a button
+           to select Bronze, Silver, or Gold for that tour.
+           ========================================================= */}
+      {galleryTour && (
+        <div
+          id="tour-gallery-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tour-gallery-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setGalleryTour(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/80 p-gutter-md backdrop-blur-xs"
+        >
+          <div className="relative my-6 w-full max-w-4xl overflow-hidden rounded-sm bg-surface-card shadow-2xl">
+            <button
+              type="button"
+              aria-label="Close tour gallery"
+              onClick={() => setGalleryTour(null)}
+              className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-dark-surface/70 text-white hover:bg-brand-orange transition-colors"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                close
+              </span>
+            </button>
+
+            {(() => {
+              const tourActivities = getActivitiesByIds(galleryTour.activityIds);
+              const slides =
+                tourActivities.length > 0
+                  ? tourActivities.map((act) => ({
+                      src: act.image,
+                      title: act.name,
+                      caption: act.description,
+                      duration: act.duration,
+                    }))
+                  : galleryTour.images.map((img, idx) => ({
+                      src: img.src,
+                      title: `${galleryTour.title} — Highlight ${idx + 1}`,
+                      caption: galleryTour.modalDescription,
+                      duration: undefined,
+                    }));
+              const safeIndex = gallerySlideIndex % slides.length;
+              const currentSlide = slides[safeIndex];
+
+              return (
+                <div>
+                  {/* Animated Main Gallery Stage */}
+                  <div className="relative h-72 sm:h-96 w-full overflow-hidden bg-dark-surface">
+                    {slides.map((slide, idx) => (
+                      <div
+                        key={slide.title}
+                        className={`absolute inset-0 transition-all duration-500 ease-out ${
+                          idx === safeIndex
+                            ? 'opacity-100 scale-100 z-10'
+                            : 'opacity-0 scale-105 pointer-events-none z-0'
+                        }`}
+                      >
+                        <img
+                          src={slide.src}
+                          alt={slide.title}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6 text-white">
+                          <p className="font-label text-label-sm text-dark-secondary">
+                            {galleryTour.title} · Photo {safeIndex + 1} of {slides.length}
+                          </p>
+                          <h3
+                            id="tour-gallery-title"
+                            className="mt-1 font-headline text-headline-md text-white"
+                          >
+                            {currentSlide.title}
+                          </h3>
+                          <p className="mt-1 max-w-2xl font-body text-body-sm text-white/90 line-clamp-2">
+                            {currentSlide.caption}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+
+                    {/* Previous / Next Controls */}
+                    <button
+                      type="button"
+                      aria-label="Previous photo"
+                      onClick={() =>
+                        setGallerySlideIndex((prev) => (prev - 1 + slides.length) % slides.length)
+                      }
+                      className="absolute left-3 top-1/2 z-20 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-dark-surface/65 text-white hover:bg-brand-orange transition-colors"
+                    >
+                      <span className="material-symbols-outlined" aria-hidden="true">
+                        chevron_left
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next photo"
+                      onClick={() => setGallerySlideIndex((prev) => (prev + 1) % slides.length)}
+                      className="absolute right-3 top-1/2 z-20 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-dark-surface/65 text-white hover:bg-brand-orange transition-colors"
+                    >
+                      <span className="material-symbols-outlined" aria-hidden="true">
+                        chevron_right
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Thumbnail Strip & Actions */}
+                  <div className="p-gutter-md sm:p-gutter-lg">
+                    <div className="flex gap-2 overflow-x-auto pb-2">
+                      {slides.map((slide, idx) => (
+                        <button
+                          key={slide.title}
+                          type="button"
+                          onClick={() => setGallerySlideIndex(idx)}
+                          className={`group relative h-16 w-24 shrink-0 overflow-hidden rounded-sm border-2 transition-all ${
+                            idx === safeIndex
+                              ? 'border-brand-orange scale-105 shadow-xs'
+                              : 'border-transparent opacity-65 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={slide.src}
+                            alt={slide.title}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-light-outline-variant/30 pt-4">
+                      <div>
+                        <p className="font-headline text-headline-sm text-text-heading">
+                          {getCartJourneyLabel(galleryTour)}
+                        </p>
+                        <p className="font-body text-body-sm text-text-muted">
+                          Select Bronze, Silver, or Gold and customize your stops for this tour.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setGalleryTour(null)}
+                          className="rounded-sm border border-light-outline-variant px-4 py-2.5 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
+                        >
+                          Close Gallery
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const tourToOpen = galleryTour;
+                            setGalleryTour(null);
+                            handleOpenTour(tourToOpen, 'package');
+                          }}
+                          className="inline-flex items-center gap-2 rounded-sm bg-brand-orange px-5 py-2.5 font-label text-label-sm text-white hover:bg-light-secondary transition-colors"
+                        >
+                          <span>Select Package &amp; Plan Tour</span>
+                          <span className="material-symbols-outlined text-base" aria-hidden="true">
+                            arrow_forward
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+           PERSISTENT FLOATING ITINERARY CART BAR
+           Always visible when one or more journeys (City Tour, Cape Winelands,
+           Cape Peninsula, Wildlife & Safari, Rest of Africa) are in the cart.
+           ========================================================= */}
+      {computedCartSummaries.length > 0 && !activeModalItem && !enquiryModalOpen && !galleryTour && (
+        <div className="fixed bottom-4 inset-x-4 z-40 mx-auto max-w-4xl rounded-sm border border-brand-orange/60 bg-dark-surface/95 px-4 py-3 text-white shadow-2xl backdrop-blur-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="material-symbols-outlined text-xl text-dark-secondary"
+                aria-hidden="true"
+              >
+                shopping_bag
+              </span>
+              <span className="font-label text-label-sm text-white">
+                Itinerary Cart ({computedCartSummaries.length}):
+              </span>
+              {computedCartSummaries.map(({ entry }) => (
+                <button
+                  key={entry.itemId}
+                  type="button"
+                  onClick={() => handleEditPackageSelection(entry.itemId)}
+                  className="inline-flex items-center gap-1 rounded-xs border border-white/25 bg-white/10 px-2 py-0.5 font-label text-[12px] text-white hover:border-brand-orange"
+                >
+                  <span>{entry.cartLabel}</span>
+                  <span className="text-dark-secondary">· {entry.packageTier}</span>
+                  <span className="text-white/75">({entry.activityIds.length})</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="font-headline text-headline-sm text-dark-secondary tabular-nums">
+                {formatZar(combinedCartTotals.overallLow)} –{' '}
+                {formatZar(combinedCartTotals.overallHigh)}
+              </span>
+              <button
+                type="button"
+                onClick={() => openTripEnquiry()}
+                className="rounded-sm bg-brand-orange px-4 py-2 font-label text-label-sm text-white hover:bg-light-secondary transition-colors"
+              >
+                Review Cart &amp; Enquire
+              </button>
+            </div>
           </div>
         </div>
       )}
