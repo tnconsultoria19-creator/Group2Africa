@@ -139,33 +139,36 @@
 }
 
 
-/* Full-strength site-wide sunset meadow image selected by the client.
-   No white tint, opacity layer, gradient, or color overlay is applied.
-   Content cards and the Why Travel with G2A section keep their own surfaces. */
+/* Full-resolution Pexels source. Use one unresized original image on
+   every device so mobile does not receive a smaller CDN derivative. */
 html {
   min-height: 100%;
   background-color: #102030;
-  background-image: url("https://images.pexels.com/photos/33886253/pexels-photo-33886253.jpeg?cs=srgb&dl=pexels-magnific-sunset-657673438-33886253.jpg&fm=jpg");
-  background-position: center center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: fixed;
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
-  background-color: transparent;
-  background-image: none;
+  background: transparent;
 }
 
-/* The source photo is 4000 × 6000. Request its full-width variant on
-   mobile and keep the background attached to the viewport instead of
-   scaling it across the full height of the long page body. */
+/* A viewport-sized fixed layer avoids scaling the photo against the
+   full height of the scrolling page on mobile browsers. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("https://images.pexels.com/photos/33886253/pexels-photo-33886253.jpeg");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
 @media (max-width: 767px) {
-  html {
-    background-image: url("https://images.pexels.com/photos/33886253/pexels-photo-33886253.jpeg?auto=compress&cs=tinysrgb&w=4000");
+  body::before {
     background-position: center 42%;
-    background-size: cover;
-    background-attachment: fixed;
   }
 }
