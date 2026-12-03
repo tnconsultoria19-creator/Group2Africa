@@ -150,7 +150,7 @@ body {
   background-color: #F5F6F8;
   background-image:
     linear-gradient(rgba(245, 246, 248, 0.94), rgba(245, 246, 248, 0.94)),
-    url("https://images.pexels.com/photos/4590789/pexels-photo-4590789.jpeg?auto=compress&cs=tinysrgb&w=2400");
+    url("https://images.pexels.com/photos/4590789/pexels-photo-4590789.jpeg");
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
