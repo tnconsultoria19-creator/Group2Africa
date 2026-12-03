@@ -139,9 +139,9 @@
 }
 
 
-/* Site-wide background requested on the Group2Africa Miro board.
-   Low-opacity treatment keeps foreground copy and cards readable.
-   Photo: Kaboompics / Pexels, image 4590789. */
+/* Full-strength site-wide foliage background.
+   No white tint, opacity layer, gradient, or color overlay is applied.
+   Foreground cards and components retain their own surfaces for readability. */
 html {
   min-height: 100%;
   background-color: #F5F6F8;
@@ -150,9 +150,7 @@ html {
 body {
   min-height: 100vh;
   background-color: #F5F6F8;
-  background-image:
-    linear-gradient(rgba(245, 246, 248, 0.94), rgba(245, 246, 248, 0.94)),
-    url("https://images.pexels.com/photos/4590789/pexels-photo-4590789.jpeg");
+  background-image: url("https://images.pexels.com/photos/40099258/pexels-photo-40099258/free-photo-of-close-up-of-lush-green-foliage-on-street.jpeg?auto=compress&dpr=1&h=750&w=1260");
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
