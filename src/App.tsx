@@ -607,6 +607,8 @@ export default function App() {
       setConfirmedSelection(sel);
       setAdultsCount(String(sel.adults));
       setChildrenCount(String(sel.children));
+      setModalAdults(sel.adults);
+      setModalChildren(sel.children);
 
       // Update destination without stale defaults
       if (ENQUIRY_DESTINATION_OPTIONS.includes(sel.destination)) {
@@ -625,12 +627,14 @@ export default function App() {
       }
     }
 
-    // Merge all experience categories from the Multi-Destination Cart
+    // Merge all experience categories from the cart, including the journey
+    // that may have just been added in the same click that opens Stage 3.
     const cartExperiences = Array.from(
       new Set(
-        Object.values(cartEntriesById)
-          .map((e) => e.experienceCategory)
-          .filter((exp) => ENQUIRY_EXPERIENCE_OPTIONS.includes(exp))
+        [
+          ...Object.values(cartEntriesById).map((entry) => entry.experienceCategory),
+          ...(options?.fromPackageModal ? [options.fromPackageModal.experienceCategory] : []),
+        ].filter((exp) => ENQUIRY_EXPERIENCE_OPTIONS.includes(exp))
       )
     );
     if (cartExperiences.length > 0) {
@@ -705,66 +709,53 @@ export default function App() {
     }
   };
 
-  // Synchronize Stage 3 (Enquiry Modal) Adults & Children inputs live with the Itinerary Cart & Confirmed Selection
+  // Recalculate the selected journey estimate without stale React state closures.
+  // The combined cart totals are derived from modalAdults and modalChildren on every render.
+  const refreshConfirmedSelectionEstimate = (adults: number, children: number) => {
+    setConfirmedSelection((current) => {
+      if (!current) return current;
+      const mappedAvailable = getActivitiesByIds(current.availableActivityIds);
+      const estimate = calculateIndicativeEstimate(
+        mappedAvailable,
+        current.activityIds,
+        current.packageTier.toLowerCase() as PackageId,
+        adults,
+        children
+      );
+      return {
+        ...current,
+        adults,
+        children,
+        estimateLow: estimate.overallRange.low,
+        estimateHigh: estimate.overallRange.high,
+        serviceLow: estimate.serviceRange.low,
+        serviceHigh: estimate.serviceRange.high,
+        venueLow: estimate.venueRange.low,
+        venueHigh: estimate.venueRange.high,
+        hasTbcActivities: estimate.hasTbcActivities,
+        activityLines: estimate.activityLines,
+      };
+    });
+  };
+
+  // Synchronize Stage 3 (Enquiry Modal) Adults & Children inputs with all itinerary estimates.
   const handleEnquiryAdultsInput = (rawVal: string) => {
     setAdultsCount(rawVal);
-    const parsed = parseInt(rawVal, 10);
-    if (!isNaN(parsed) && parsed >= 1) {
+    const parsed = Number.parseInt(rawVal, 10);
+    if (!Number.isNaN(parsed) && parsed >= 1) {
       const clamped = Math.min(50, parsed);
       setModalAdults(clamped);
-      if (confirmedSelection) {
-        const mappedAvailable = getActivitiesByIds(confirmedSelection.availableActivityIds);
-        const estimate = calculateIndicativeEstimate(
-          mappedAvailable,
-          confirmedSelection.activityIds,
-          confirmedSelection.packageTier.toLowerCase() as PackageId,
-          clamped,
-          modalChildren
-        );
-        setConfirmedSelection({
-          ...confirmedSelection,
-          adults: clamped,
-          estimateLow: estimate.overallRange.low,
-          estimateHigh: estimate.overallRange.high,
-          serviceLow: estimate.serviceRange.low,
-          serviceHigh: estimate.serviceRange.high,
-          venueLow: estimate.venueRange.low,
-          venueHigh: estimate.venueRange.high,
-          hasTbcActivities: estimate.hasTbcActivities,
-          activityLines: estimate.activityLines,
-        });
-      }
+      refreshConfirmedSelectionEstimate(clamped, modalChildren);
     }
   };
 
   const handleEnquiryChildrenInput = (rawVal: string) => {
     setChildrenCount(rawVal);
-    const parsed = parseInt(rawVal, 10);
-    if (!isNaN(parsed) && parsed >= 0) {
+    const parsed = Number.parseInt(rawVal, 10);
+    if (!Number.isNaN(parsed) && parsed >= 0) {
       const clamped = Math.min(30, parsed);
       setModalChildren(clamped);
-      if (confirmedSelection) {
-        const mappedAvailable = getActivitiesByIds(confirmedSelection.availableActivityIds);
-        const estimate = calculateIndicativeEstimate(
-          mappedAvailable,
-          confirmedSelection.activityIds,
-          confirmedSelection.packageTier.toLowerCase() as PackageId,
-          modalAdults,
-          clamped
-        );
-        setConfirmedSelection({
-          ...confirmedSelection,
-          children: clamped,
-          estimateLow: estimate.overallRange.low,
-          estimateHigh: estimate.overallRange.high,
-          serviceLow: estimate.serviceRange.low,
-          serviceHigh: estimate.serviceRange.high,
-          venueLow: estimate.venueRange.low,
-          venueHigh: estimate.venueRange.high,
-          hasTbcActivities: estimate.hasTbcActivities,
-          activityLines: estimate.activityLines,
-        });
-      }
+      refreshConfirmedSelectionEstimate(modalAdults, clamped);
     }
   };
 
