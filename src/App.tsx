@@ -55,6 +55,8 @@ const ENQUIRY_EXPERIENCE_OPTIONS = [
   'Other',
 ];
 
+const SITE_BASE_URL = import.meta.env.BASE_URL;
+
 const FLIGHT_ASSISTANCE_OPTIONS = [
   'Yes, I would like assistance.',
   'No, I will arrange my own flights.',
@@ -882,7 +884,7 @@ export default function App() {
                 <span data-design-text-token="label-lg">Home</span>
               </a>
               <a
-                href="/about.html"
+                href={`${SITE_BASE_URL}about.html`}
                 className="font-label text-label-lg text-surface-card/95 hover:text-brand-orange transition-colors duration-state-change whitespace-nowrap"
               >
                 <span data-design-text-token="label-lg">About Us</span>
@@ -971,7 +973,7 @@ export default function App() {
                 <span data-design-text-token="label-lg">Home</span>
               </a>
               <a
-                href="/about.html"
+                href={`${SITE_BASE_URL}about.html`}
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-1.5 font-label text-label-lg text-text-heading hover:text-brand-orange"
               >
@@ -1789,13 +1791,13 @@ export default function App() {
                 </h4>
                 <ul className="space-y-2 font-body text-body-sm text-surface-card/85">
                   <li>
-                    <a href="/about.html" className="hover:text-dark-secondary transition-colors">
+                    <a href={`${SITE_BASE_URL}about.html`} className="hover:text-dark-secondary transition-colors">
                       About Us
                     </a>
                   </li>
                   <li>
                     <a
-                      href="/about.html#mission"
+                      href={`${SITE_BASE_URL}about.html#mission`}
                       className="hover:text-dark-secondary transition-colors"
                     >
                       Our Mission
@@ -1803,7 +1805,7 @@ export default function App() {
                   </li>
                   <li>
                     <a
-                      href="/about.html#vision"
+                      href={`${SITE_BASE_URL}about.html#vision`}
                       className="hover:text-dark-secondary transition-colors"
                     >
                       Our Vision
@@ -1811,7 +1813,7 @@ export default function App() {
                   </li>
                   <li>
                     <a
-                      href="/about.html#values"
+                      href={`${SITE_BASE_URL}about.html#values`}
                       className="hover:text-dark-secondary transition-colors"
                     >
                       Our Values
