@@ -233,8 +233,9 @@ export const PROVISIONAL_ASSUMPTIONS_SUMMARY = [
 ];
 
 /**
- * Centralized temporary placeholder image for all non-hero card imagery across the website.
- * Hero video/poster and site-wide body background remain unchanged.
+ * Centralized foliage image used for non-hero card imagery across the website.
+ * The same Pexels image is also applied as the full-strength site-wide body background.
+ * The hero video and its local poster fallback remain separate.
  */
 export const CARD_PLACEHOLDER_IMAGE =
   'https://images.pexels.com/photos/40099258/pexels-photo-40099258/free-photo-of-close-up-of-lush-green-foliage-on-street.jpeg?auto=compress&dpr=1&h=750&w=1260';
