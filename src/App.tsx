@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { jsPDF } from 'jspdf';
 import {
   IMAGES,
   PACKAGE_OPTIONS,
@@ -1034,7 +1035,79 @@ export default function App() {
     }
   };
 
-  const homepagePopularTours = POPULAR_TOUR_CARDS.filter((tour) => tour.showOnHomepage);
+  // Export the current trip request as a customer-friendly PDF, without submitting it.
+  const downloadTripRequestPdf = () => {
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const margin = 16;
+    const contentWidth = 178;
+    let y = 18;
+
+    const addLine = (value: string, size = 10, bold = false, gap = 5) => {
+      pdf.setFont('helvetica', bold ? 'bold' : 'normal');
+      pdf.setFontSize(size);
+      const wrapped = pdf.splitTextToSize(value || ' ', contentWidth);
+      const lineHeight = size * 0.48;
+      if (y + wrapped.length * lineHeight > 280) {
+        pdf.addPage();
+        y = 18;
+      }
+      pdf.text(wrapped, margin, y);
+      y += wrapped.length * lineHeight + gap;
+    };
+
+    pdf.setTextColor(24, 59, 115);
+    addLine('G2A TOURS & SAFARIS', 18, true, 2);
+    pdf.setTextColor(80, 88, 99);
+    addLine('A Division of G2A GROUP | Cape Town, South Africa', 9, false, 5);
+    pdf.setDrawColor(203, 68, 9);
+    pdf.line(margin, y, 194, y);
+    y += 8;
+
+    pdf.setTextColor(30, 36, 51);
+    addLine('TRIP REQUEST SUMMARY', 14, true, 6);
+    addLine(`Prepared: ${new Date().toLocaleDateString('en-ZA')}`, 9, false, 3);
+
+    addLine('TRAVELLER DETAILS', 11, true, 3);
+    addLine(`Name: ${fullName || 'Not provided'}`);
+    addLine(`Email: ${emailAddress || 'Not provided'}`);
+    addLine(`Contact: ${contactNumber || 'Not provided'}`);
+    addLine(`Travelling from: ${travellingFrom || 'Not provided'}`);
+    addLine(`Preferred destination: ${selectedDestination || 'Not provided'}`);
+    addLine(`Arrival: ${arrivalDate || 'Not provided'} | Departure: ${departureDate || 'Not provided'}`);
+    addLine(`Travellers: ${adultsCount || '2'} adult(s), ${childrenCount || '0'} child(ren)`);
+    addLine(`Flight assistance: ${flightAssistance}`);
+
+    addLine('SELECTED ITINERARY', 11, true, 3);
+    if (computedCartSummaries.length === 0) {
+      addLine('No package or destination has been added to the itinerary yet.', 9, false, 4);
+    } else {
+      computedCartSummaries.forEach(({ entry, estimate }) => {
+        addLine(`${entry.cartLabel} — ${entry.packageTier} Package`, 10, true, 2);
+        const chosen = getActivitiesByIds(entry.availableActivityIds)
+          .filter((activity) => entry.activityIds.includes(activity.id))
+          .map((activity) => activity.name);
+        addLine(`Selected activities: ${chosen.length ? chosen.join('; ') : 'No activities selected yet'}`, 9, false, 2);
+        addLine(`Indicative estimate: ${formatEstimateRange(estimate.overallRange)}`, 9, false, 4);
+      });
+      addLine(`Combined indicative estimate: ${formatZar(combinedCartTotals.overallLow)} – ${formatZar(combinedCartTotals.overallHigh)}`, 10, true, 3);
+    }
+
+    addLine('EXPERIENCE PREFERENCES', 11, true, 3);
+    addLine(selectedExperiences.length ? selectedExperiences.join(', ') : 'Not provided');
+    addLine('Additional notes', 10, true, 2);
+    addLine(additionalInfo || 'No additional notes provided');
+    addLine('Pricing note', 10, true, 2);
+    addLine(PRICING_DISCLAIMER, 8, false, 2);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(8);
+    pdf.setTextColor(110, 116, 126);
+    pdf.text('This document is a copy of the information entered on the website. It is not a confirmed booking or final quotation.', margin, 286);
+
+    const safeName = (fullName || 'Guest').trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+    pdf.save(`G2A-Trip-Request-${safeName || 'Guest'}.pdf`);
+  };
+
+    const homepagePopularTours = POPULAR_TOUR_CARDS.filter((tour) => tour.showOnHomepage);
 
   return (
     <>
@@ -3387,6 +3460,14 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-end gap-gutter-sm">
                   <button
                     type="button"
+                    onClick={downloadTripRequestPdf}
+                    className="inline-flex items-center gap-2 rounded-sm border border-light-outline-variant px-gutter-md py-2 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
+                  >
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">download</span>
+                    Download PDF
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setEnquirySubmitted(false)}
                     className="px-gutter-md py-2 rounded-sm border border-light-outline-variant text-text-heading font-label text-label-sm hover:bg-light-surface-container"
                   >
@@ -3727,7 +3808,15 @@ export default function App() {
                 </div>
 
                 {/* Submit Button */}
-                <div className="pt-gutter-xs flex items-center justify-end gap-gutter-sm">
+                <div className="pt-gutter-xs flex flex-wrap items-center justify-end gap-gutter-sm">
+                  <button
+                    type="button"
+                    onClick={downloadTripRequestPdf}
+                    className="inline-flex items-center gap-2 rounded-sm border border-light-outline-variant px-gutter-md py-2.5 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
+                  >
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">download</span>
+                    Download PDF
+                  </button>
                   <button
                     type="button"
                     onClick={() => setEnquiryModalOpen(false)}
