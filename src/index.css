@@ -299,3 +299,15 @@ body::before {
     opacity: 0.82;
   }
 }
+
+
+@keyframes itinerary-cart-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 181, 153, 0.28), 0 14px 30px rgba(0, 0, 0, 0.22); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 181, 153, 0.02), 0 14px 30px rgba(0, 0, 0, 0.22); }
+}
+.itinerary-cart-pulse {
+  animation: itinerary-cart-glow 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .itinerary-cart-pulse { animation: none; }
+}
