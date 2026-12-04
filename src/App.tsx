@@ -2161,31 +2161,6 @@ export default function App() {
             <p>© G2A Tours &amp; Safaris. A Division of G2A GROUP. All rights reserved.</p>
             <p>Cape Town, South Africa</p>
           </div>
-          <p className="mt-4 text-center font-body text-[11px] leading-relaxed text-surface-card/70">
-            Curated photography provided via{' '}
-            <a
-              href="https://www.pexels.com"
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-2 text-surface-card/90 hover:text-white"
-            >
-              Pexels
-            </a>
-            . Photographer credits:{' '}
-            {PEXELS_PHOTOGRAPHER_CREDITS.map((credit, idx) => (
-              <React.Fragment key={credit.url}>
-                <a
-                  href={credit.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline underline-offset-2 hover:text-white"
-                >
-                  {credit.name}
-                </a>
-                {idx < PEXELS_PHOTOGRAPHER_CREDITS.length - 1 ? ', ' : '.'}
-              </React.Fragment>
-            ))}
-          </p>
         </div>
       </footer>
 
@@ -2202,9 +2177,10 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveDestinationDetails(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:p-gutter-md"
+          id="destination-overview-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-3 sm:p-gutter-md"
         >
-          <div className="relative my-2 grid max-h-[90dvh] w-full max-w-3xl grid-cols-1 overflow-hidden rounded-sm bg-surface-card shadow-xl md:grid-cols-2">
+          <div className="relative my-2 grid max-h-[90dvh] w-full max-w-3xl grid-cols-1 overflow-hidden rounded-md bg-surface-card shadow-xl md:grid-cols-2">
             <button
               type="button"
               aria-label="Close destination overview"
@@ -2312,7 +2288,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:items-center sm:p-gutter-md"
         >
-          <div className="relative my-2 max-h-[94dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-sm bg-surface-card p-3 shadow-xl sm:p-gutter-xl">
+          <div className="relative my-2 max-h-[94dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-sm bg-surface-card p-4 shadow-xl sm:p-7">
             <button
               type="button"
               aria-label="Close package selection"
@@ -2396,7 +2372,7 @@ export default function App() {
                         handleSelectModalPackage(pkg.tier);
                       }
                     }}
-                    className={`flex w-[246px] shrink-0 snap-center min-w-0 cursor-pointer flex-col rounded-sm border p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:w-full sm:p-gutter-md ${
+                    className={`flex w-[218px] max-w-[78vw] shrink-0 snap-center min-w-0 cursor-pointer flex-col rounded-md border p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:w-full sm:max-w-none sm:p-gutter-md ${
                       selected
                         ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm'
                         : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/50'
@@ -2552,9 +2528,9 @@ export default function App() {
             onClick={(e) => {
               if (e.target === e.currentTarget) setActiveModalItem(null);
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:p-gutter-md"
           >
-            <div className="relative my-4 flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-sm bg-surface-card shadow-xl">
+            <div className="attraction-builder-panel relative my-2 flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-md bg-surface-card shadow-xl sm:my-4">
               <div className="border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -3863,7 +3839,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/85 p-3 sm:p-gutter-md backdrop-blur-xs"
         >
-          <div className="relative my-3 max-h-[94dvh] w-full max-w-[780px] overflow-y-auto overscroll-contain rounded-sm bg-surface-card shadow-2xl">
+          <div className="relative my-2 max-h-[94dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-md bg-surface-card shadow-2xl">
             {(() => {
               const tourActivities = getActivitiesByIds(galleryTour.activityIds);
               const slides =
