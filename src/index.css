@@ -412,7 +412,7 @@ body::before {
     line-height: 1.35;
   }
 
-  #tour-gallery-modal .aspect-\\[4\\/3\\] {
+  #tour-gallery-modal .gallery-photo-stage {
     aspect-ratio: 5 / 4;
   }
 
