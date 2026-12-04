@@ -852,26 +852,13 @@ export default function App() {
           {/* Top Navigation Bar */}
           <header className="relative z-20 w-full max-w-6xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
             {/* Brand Logo */}
-            <a href="#home" className="flex items-center gap-gutter-sm shrink-0">
-              <span
-                className="material-symbols-outlined text-2xl text-dark-secondary"
-                aria-hidden="true"
-              >
-                explore
-              </span>
-              <div className="flex flex-col">
-                <span className="font-headline text-headline-sm md:text-headline-md tracking-tight leading-none">
-                  <span className="text-dark-secondary" data-design-text-token="headline-md">
-                    G2A
-                  </span>{' '}
-                  <span className="text-surface-card" data-design-text-token="headline-md">
-                    TOURS &amp; SAFARIS
-                  </span>
-                </span>
-                <span className="font-label text-[11px] tracking-wide text-surface-card/85 mt-0.5">
-                  A Division of G2A GROUP
-                </span>
-              </div>
+            <a href="#home" className="flex items-center shrink-0" aria-label="G2A Tours & Safaris home">
+              <img
+                src={IMAGES.brandLogo}
+                alt="G2A Tours & Safaris"
+                referrerPolicy="no-referrer"
+                className="h-11 w-auto max-w-[190px] object-contain md:h-14 md:max-w-[220px]"
+              />
             </a>
 
             {/* Desktop Navigation Links */}
@@ -918,28 +905,7 @@ export default function App() {
               </a>
             </nav>
 
-            {/* Header Action Buttons */}
-            <div className="hidden md:flex items-center gap-gutter-sm shrink-0">
-              <a
-                href="#popular-tours"
-                data-component-id="button-secondary-navy"
-                data-component-type="button"
-                data-component-variant="secondary"
-                className="px-gutter-md py-2 rounded-sm bg-brand-navy text-light-on-primary font-label text-label-sm hover:bg-light-primary transition-colors duration-state-change ease-state-change whitespace-nowrap"
-              >
-                <span data-design-text-token="label-sm">Explore Tours</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => openTripEnquiry()}
-                data-component-id="button-nav-cta"
-                data-component-type="button"
-                data-component-variant="primary"
-                className="px-gutter-md py-2 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change ease-state-change whitespace-nowrap"
-              >
-                <span data-design-text-token="label-sm">Plan Your Trip</span>
-              </button>
-            </div>
+            {/* The two primary actions are positioned together in the centre of the hero. */}
 
             {/* Mobile Menu Toggle */}
             <button
@@ -1052,6 +1018,21 @@ export default function App() {
                 <h1 className="font-display text-display-lg-mobile md:text-display-lg text-surface-card text-balance">
                   Discover Africa. Experience the Extraordinary.
                 </h1>
+                <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                  <a
+                    href="#popular-tours"
+                    className="inline-flex min-w-[150px] items-center justify-center rounded-sm bg-brand-navy px-6 py-3 font-label text-label-sm text-white shadow-sm transition-colors hover:bg-light-primary"
+                  >
+                    Explore Tours
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openTripEnquiry()}
+                    className="inline-flex min-w-[150px] items-center justify-center rounded-sm bg-brand-orange px-6 py-3 font-label text-label-sm text-white shadow-sm transition-colors hover:bg-light-secondary"
+                  >
+                    Plan Your Trip
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -1654,23 +1635,17 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter-xl">
             {/* Brand Column */}
             <div className="lg:col-span-4 flex flex-col gap-gutter-sm">
-              <div className="flex items-center gap-gutter-sm">
-                <span
-                  className="material-symbols-outlined text-2xl text-dark-secondary"
-                  aria-hidden="true"
-                >
-                  explore
-                </span>
-                <div>
-                  <div className="font-headline text-headline-md tracking-tight leading-none">
-                    <span className="text-dark-secondary">G2A</span>{' '}
-                    <span className="text-surface-card">TOURS &amp; SAFARIS</span>
-                  </div>
-                  <div className="font-label text-label-sm text-surface-card/80 mt-0.5">
-                    A Division of G2A GROUP
-                  </div>
-                </div>
-              </div>
+              <a href="#home" className="inline-flex w-fit items-center" aria-label="G2A Tours & Safaris home">
+                <img
+                  src={IMAGES.brandLogo}
+                  alt="G2A Tours & Safaris"
+                  referrerPolicy="no-referrer"
+                  className="h-14 w-auto max-w-[250px] object-contain object-left"
+                />
+              </a>
+              <p className="font-label text-label-sm text-surface-card/80">
+                A Division of G2A GROUP
+              </p>
 
               <p className="font-headline text-headline-sm text-dark-secondary mt-gutter-xs">
                 Discover Africa. Experience the Extraordinary.
@@ -1853,6 +1828,11 @@ export default function App() {
             <p>© G2A Tours &amp; Safaris. A Division of G2A GROUP. All rights reserved.</p>
             <p>Cape Town, South Africa</p>
           </div>
+          <p className="mt-4 text-center font-body text-[11px] leading-relaxed text-surface-card/65">
+            Photography via <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">Pexels</a>.
+            Photo credits: Patrick Rashidi, Magda Ehlers, Elize Fourie, Benjamin Olivier Schaeuffele, Daniel Frese,
+            Laura Alessia, Zak H, Sutha Hasan, Cameron Basson, Marian Havenga, Frans van Heerden and Arthur Brognoli.
+          </p>
         </div>
       </footer>
 
