@@ -2262,7 +2262,7 @@ export default function App() {
               })}
             </div>
 
-
+            {modalValidationMessage && (
               <p className="mt-gutter-sm font-body text-body-sm text-light-error">
                 {modalValidationMessage}
               </p>
