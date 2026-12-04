@@ -176,7 +176,7 @@ export const DESTINATIONS: DestinationItem[] = [
   },
   {
     id: 'dest-cape-winelands',
-    name: 'Cape Winelands',
+    name: 'Winelands',
     shortDesc: 'Historic estates, vineyards, wine tastings and fine country dining.',
     image: getImageAsset('dest-cape-winelands').imageUrl,
     alt: getImageAsset('dest-cape-winelands').description,
@@ -217,7 +217,7 @@ export const DESTINATIONS: DestinationItem[] = [
   },
   {
     id: 'dest-cape-peninsula',
-    name: 'Cape Peninsula',
+    name: 'Peninsula',
     shortDesc: 'Dramatic coastal drives, rugged cliffs, ocean scenery and penguin colonies.',
     image: getImageAsset('dest-cape-peninsula').imageUrl,
     alt: getImageAsset('dest-cape-peninsula').description,
@@ -254,7 +254,7 @@ export const DESTINATIONS: DestinationItem[] = [
   },
   {
     id: 'dest-wildlife-safari',
-    name: 'Wildlife & Safari',
+    name: 'Safari',
     shortDesc: 'Guided game drives and authentic African wildlife encounters.',
     image: getImageAsset('dest-wildlife-safari').imageUrl,
     alt: getImageAsset('dest-wildlife-safari').description,
