@@ -2288,7 +2288,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:items-center sm:p-gutter-md"
         >
-          <div className="relative my-2 max-h-[94dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-sm bg-surface-card p-4 shadow-xl sm:p-7">
+          <div className="relative my-2 max-h-[88dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-md bg-surface-card p-3 sm:p-7 shadow-xl sm:p-7">
             <button
               type="button"
               aria-label="Close package selection"
@@ -2372,13 +2372,13 @@ export default function App() {
                         handleSelectModalPackage(pkg.tier);
                       }
                     }}
-                    className={`flex w-[218px] max-w-[78vw] shrink-0 snap-center min-w-0 cursor-pointer flex-col rounded-md border p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:w-full sm:max-w-none sm:p-gutter-md ${
+                    className={`flex w-[174px] max-w-[48vw] shrink-0 snap-center min-w-0 cursor-pointer flex-col rounded-md border p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:w-full sm:max-w-none sm:p-gutter-md ${
                       selected
                         ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm'
                         : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/50'
                     }`}
                   >
-                    <div className="relative mb-2 h-20 w-full overflow-hidden rounded-sm bg-light-surface-container sm:h-24">
+                    <div className="relative mb-1.5 h-16 w-full overflow-hidden rounded-sm bg-light-surface-container sm:h-24">
                       <img
                         src={pkg.image}
                         alt={pkg.alt}
@@ -2405,7 +2405,7 @@ export default function App() {
                     <span className="mt-1 font-label text-[10px] leading-tight text-brand-orange sm:text-label-sm">
                       {pkg.subtitle}
                     </span>
-                    <span className="mt-2 line-clamp-4 font-body text-[11px] leading-snug text-text-muted sm:text-body-sm">
+                    <span className="mt-1.5 line-clamp-3 font-body text-[10px] leading-snug text-text-muted sm:text-body-sm">
                       {pkg.description}
                     </span>
                     <details className="mt-2 border-t border-light-outline-variant/35 pt-2">
@@ -3839,7 +3839,7 @@ export default function App() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/85 p-3 sm:p-gutter-md backdrop-blur-xs"
         >
-          <div className="relative my-2 max-h-[94dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-md bg-surface-card shadow-2xl">
+          <div className="relative my-2 max-h-[86dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-md bg-surface-card shadow-2xl">
             {(() => {
               const tourActivities = getActivitiesByIds(galleryTour.activityIds);
               const slides =
@@ -3872,7 +3872,7 @@ export default function App() {
               return (
                 <div>
                   {/* Editorial Gallery Header */}
-                  <div className="flex items-center justify-between gap-4 border-b border-light-outline-variant/30 px-4 py-3.5 sm:px-6">
+                  <div className="flex items-center justify-between gap-4 border-b border-light-outline-variant/30 px-3 py-2.5 sm:px-6 sm:py-3.5">
                     <div className="min-w-0">
                       <p className="font-label text-label-sm text-brand-orange truncate">
                         {galleryTour.locationLabel} · Photo {safeIndex + 1} of {slides.length}
@@ -3925,7 +3925,7 @@ export default function App() {
                         onClick={() =>
                           setGallerySlideIndex((prev) => (prev - 1 + slides.length) % slides.length)
                         }
-                        className="absolute left-3 top-1/2 z-20 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-dark-surface/70 text-white shadow-sm hover:bg-brand-orange transition-colors"
+                        className="absolute left-3 top-1/2 z-20 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-dark-surface/70 text-white shadow-sm hover:bg-brand-orange transition-colors"
                       >
                         <span className="material-symbols-outlined" aria-hidden="true">
                           chevron_left
@@ -3944,7 +3944,7 @@ export default function App() {
                     </div>
 
                     {/* Clean Editorial Caption Below Photo */}
-                    <div className="px-4 py-4 sm:px-0 text-white">
+                    <div className="px-3 py-2.5 sm:px-0 sm:py-4 text-white">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="font-headline text-headline-sm text-white">
                           {currentSlide.title}
@@ -3998,7 +3998,7 @@ export default function App() {
                           aria-selected={idx === safeIndex}
                           aria-label={`View photo ${idx + 1}: ${slide.title}`}
                           onClick={() => setGallerySlideIndex(idx)}
-                          className={`group relative h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 overflow-hidden rounded-xs border-2 transition-all ${
+                          className={`group relative h-12 w-12 sm:h-[72px] sm:w-[72px] shrink-0 overflow-hidden rounded-xs border-2 transition-all ${
                             idx === safeIndex
                               ? 'border-brand-orange ring-1 ring-brand-orange/40 opacity-100'
                               : 'border-transparent opacity-60 hover:opacity-100'
@@ -4016,7 +4016,7 @@ export default function App() {
                       ))}
                     </div>
 
-                    <div className="mt-4 flex flex-col gap-3 border-t border-light-outline-variant/30 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mt-2.5 flex flex-col gap-2 border-t border-light-outline-variant/30 pt-3 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="font-headline text-headline-sm text-text-heading">
                           {getCartJourneyLabel(galleryTour)}
