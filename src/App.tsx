@@ -3898,7 +3898,7 @@ export default function App() {
 
                   {/* Balanced 4:3 Editorial Photograph Stage */}
                   <div className="bg-[#0E1621] px-0 sm:px-6 sm:pt-5">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-dark-surface sm:rounded-xs">
+                    <div className="gallery-photo-stage relative aspect-[4/3] w-full overflow-hidden bg-dark-surface sm:rounded-xs">
                       {slides.map((slide, idx) => (
                         <div
                           key={slide.title}
