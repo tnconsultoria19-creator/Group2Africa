@@ -1412,6 +1412,7 @@ export default function App() {
           </p>
         </div>
 
+        <div className="card-cluster-halo">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md justify-items-center">
           {DESTINATIONS.map((dest) => {
             const inCart = Boolean(cartEntriesById[dest.id]);
@@ -1449,6 +1450,7 @@ export default function App() {
             );
           })}
         </div>
+      </div>
       </section>
 
       {/* =========================================================
@@ -1471,7 +1473,8 @@ export default function App() {
           </p>
         </div>
 
-        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-3 items-stretch">
+        <div className="card-cluster-halo mx-auto max-w-4xl">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3 items-stretch">
           {PACKAGE_OPTIONS.map((pkg) => {
             const tierKey = pkg.tier.toLowerCase() as PackageId;
             const pkgConfig = GROUP2AFRICA_CONFIG.packages[tierKey];
@@ -1543,6 +1546,7 @@ export default function App() {
             );
           })}
         </div>
+      </div>
       </section>
 
       {/* =========================================================
@@ -1568,6 +1572,7 @@ export default function App() {
               journeys. Click any tour to view its gallery.
             </p>
           </div>
+          <div className="card-cluster-halo">
           <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
             {homepagePopularTours.map((tour) => (
               <article
@@ -1639,6 +1644,7 @@ export default function App() {
                 </div>
               </article>
             ))}
+          </div>
           </div>
         </div>
       </section>
@@ -2660,7 +2666,7 @@ export default function App() {
                         );
                         return (
                           <div>
-                            <div className="relative aspect-[4/3] w-full max-h-[320px] shrink-0 overflow-hidden rounded-sm bg-light-surface-container">
+                            <div className="relative mx-auto aspect-[16/9] w-full max-w-[340px] max-h-[210px] shrink-0 overflow-hidden rounded-md bg-light-surface-container shadow-md sm:max-w-[360px] sm:max-h-[220px]">
                               <img
                                 src={activeActivity.image}
                                 alt={activeActivity.alt}
