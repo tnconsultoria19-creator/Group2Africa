@@ -238,22 +238,22 @@ export const PROVISIONAL_ASSUMPTIONS_SUMMARY = [
  * The hero video and its local poster fallback remain separate.
  */
 export const CARD_PLACEHOLDER_IMAGE =
-  'https://images.pexels.com/photos/40099258/pexels-photo-40099258/free-photo-of-close-up-of-lush-green-foliage-on-street.jpeg?auto=compress&dpr=1&h=750&w=1260';
+  'https://images.pexels.com/photos/39417501/pexels-photo-39417501.jpeg?auto=compress&cs=tinysrgb&w=1400';
 
 const ACTIVITY_IMAGES = {
-  heroCapeTown: CARD_PLACEHOLDER_IMAGE,
-  tableMountain: CARD_PLACEHOLDER_IMAGE,
-  boKaapHouses: CARD_PLACEHOLDER_IMAGE,
-  capePointCoastalRoad: CARD_PLACEHOLDER_IMAGE,
-  bouldersBeach: CARD_PLACEHOLDER_IMAGE,
-  campsBay: CARD_PLACEHOLDER_IMAGE,
-  stellenboschVineyards: CARD_PLACEHOLDER_IMAGE,
-  franschhoekValleyTram: CARD_PLACEHOLDER_IMAGE,
-  paarlValleyEstates: CARD_PLACEHOLDER_IMAGE,
-  romanticWinelands: CARD_PLACEHOLDER_IMAGE,
-  aquilaSafari: CARD_PLACEHOLDER_IMAGE,
-  wildlifeSavanna: CARD_PLACEHOLDER_IMAGE,
-  mountainAdventure: CARD_PLACEHOLDER_IMAGE,
+  heroCapeTown: 'https://images.pexels.com/photos/9981909/pexels-photo-9981909.jpeg?auto=compress&cs=tinysrgb&w=1600',
+  tableMountain: 'https://images.pexels.com/photos/39417501/pexels-photo-39417501.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  boKaapHouses: 'https://images.pexels.com/photos/34288245/pexels-photo-34288245.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  capePointCoastalRoad: 'https://images.pexels.com/photos/15310329/pexels-photo-15310329.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  bouldersBeach: 'https://images.pexels.com/photos/41008777/pexels-photo-41008777.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  campsBay: 'https://images.pexels.com/photos/19894338/pexels-photo-19894338.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  stellenboschVineyards: 'https://images.pexels.com/photos/9890874/pexels-photo-9890874.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  franschhoekValleyTram: 'https://images.pexels.com/photos/27824819/pexels-photo-27824819.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  paarlValleyEstates: 'https://images.pexels.com/photos/15578781/pexels-photo-15578781.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  romanticWinelands: 'https://images.pexels.com/photos/7509232/pexels-photo-7509232.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  aquilaSafari: 'https://images.pexels.com/photos/35311367/pexels-photo-35311367.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  wildlifeSavanna: 'https://images.pexels.com/photos/631317/pexels-photo-631317.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  mountainAdventure: 'https://images.pexels.com/photos/2342550/pexels-photo-2342550.jpeg?auto=compress&cs=tinysrgb&w=1400',
 };
 
 export const GROUP2AFRICA_CONFIG: {
