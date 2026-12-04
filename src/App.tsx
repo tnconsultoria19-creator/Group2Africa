@@ -1585,7 +1585,7 @@ export default function App() {
                   setPreferredPackageTier(pkg.tier);
                   setActivePackageTier(pkg.tier);
                 }}
-                className={`group flex h-full w-[272px] max-w-[84vw] shrink-0 snap-center cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange md:w-full md:max-w-none ${
+                className={`group flex h-full w-[236px] max-w-[76vw] shrink-0 snap-center cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange md:w-full md:max-w-none ${
                   isPreferred
                     ? 'border-brand-orange shadow-md'
                     : isGold
