@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { jsPDF } from 'jspdf';
 import {
   IMAGES,
   PACKAGE_OPTIONS,
@@ -170,6 +171,7 @@ export default function App() {
 
   // Multi-Destination / Multi-Tour Itinerary Cart (persists each journey with its own Bronze/Silver/Gold tier & attractions)
   const [cartEntriesById, setCartEntriesById] = useState<Record<string, CartJourneyEntry>>({});
+  const [itineraryDrawerOpen, setItineraryDrawerOpen] = useState(false);
 
   // Per-item memory so returning via "Change Attractions or Package" or switching tabs preserves state
   const [savedSelectionsById, setSavedSelectionsById] = useState<
@@ -833,6 +835,79 @@ export default function App() {
     setEnquirySubmitted(true);
   };
 
+
+  // Export the current trip request as a customer-friendly PDF, without submitting it.
+  const downloadTripRequestPdf = () => {
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const margin = 16;
+    const contentWidth = 178;
+    let y = 18;
+
+    const addLine = (value: string, size = 10, bold = false, gap = 5) => {
+      pdf.setFont('helvetica', bold ? 'bold' : 'normal');
+      pdf.setFontSize(size);
+      const wrapped = pdf.splitTextToSize(value || ' ', contentWidth);
+      const lineHeight = size * 0.48;
+      if (y + wrapped.length * lineHeight > 280) {
+        pdf.addPage();
+        y = 18;
+      }
+      pdf.text(wrapped, margin, y);
+      y += wrapped.length * lineHeight + gap;
+    };
+
+    pdf.setTextColor(24, 59, 115);
+    addLine('G2A TOURS & SAFARIS', 18, true, 2);
+    pdf.setTextColor(80, 88, 99);
+    addLine('A Division of G2A GROUP | Cape Town, South Africa', 9, false, 5);
+    pdf.setDrawColor(203, 68, 9);
+    pdf.line(margin, y, 194, y);
+    y += 8;
+
+    pdf.setTextColor(30, 36, 51);
+    addLine('TRIP REQUEST SUMMARY', 14, true, 6);
+    addLine(`Prepared: ${new Date().toLocaleDateString('en-ZA')}`, 9, false, 3);
+
+    addLine('TRAVELLER DETAILS', 11, true, 3);
+    addLine(`Name: ${fullName || 'Not provided'}`);
+    addLine(`Email: ${emailAddress || 'Not provided'}`);
+    addLine(`Contact: ${contactNumber || 'Not provided'}`);
+    addLine(`Travelling from: ${travellingFrom || 'Not provided'}`);
+    addLine(`Preferred destination: ${selectedDestination || 'Not provided'}`);
+    addLine(`Arrival: ${arrivalDate || 'Not provided'} | Departure: ${departureDate || 'Not provided'}`);
+    addLine(`Travellers: ${adultsCount || '2'} adult(s), ${childrenCount || '0'} child(ren)`);
+    addLine(`Flight assistance: ${flightAssistance}`);
+
+    addLine('SELECTED ITINERARY', 11, true, 3);
+    if (computedCartSummaries.length === 0) {
+      addLine('No package or destination has been added to the itinerary yet.', 9, false, 4);
+    } else {
+      computedCartSummaries.forEach(({ entry, estimate }) => {
+        addLine(`${entry.cartLabel} — ${entry.packageTier} Package`, 10, true, 2);
+        const chosen = getActivitiesByIds(entry.availableActivityIds)
+          .filter((activity) => entry.activityIds.includes(activity.id))
+          .map((activity) => activity.name);
+        addLine(`Selected activities: ${chosen.length ? chosen.join('; ') : 'No activities selected yet'}`, 9, false, 2);
+        addLine(`Indicative estimate: ${formatEstimateRange(estimate.overallRange)}`, 9, false, 4);
+      });
+      addLine(`Combined indicative estimate: ${formatZar(combinedCartTotals.overallLow)} – ${formatZar(combinedCartTotals.overallHigh)}`, 10, true, 3);
+    }
+
+    addLine('EXPERIENCE PREFERENCES', 11, true, 3);
+    addLine(selectedExperiences.length ? selectedExperiences.join(', ') : 'Not provided');
+    addLine('Additional notes', 10, true, 2);
+    addLine(additionalInfo || 'No additional notes provided');
+    addLine('Pricing note', 10, true, 2);
+    addLine(PRICING_DISCLAIMER, 8, false, 2);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(8);
+    pdf.setTextColor(110, 116, 126);
+    pdf.text('This document is a copy of the information entered on the website. It is not a confirmed booking or final quotation.', margin, 286);
+
+    const safeName = (fullName || 'Guest').trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+    pdf.save(`G2A-Trip-Request-${safeName || 'Guest'}.pdf`);
+  };
+
   const homepagePopularTours = POPULAR_TOUR_CARDS.filter((tour) => tour.showOnHomepage);
 
   return (
@@ -864,13 +939,13 @@ export default function App() {
             {/* Brand Logo */}
             <a
               href="#home"
-              className="inline-flex items-center shrink-0 rounded-sm bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur-xs transition-opacity hover:opacity-95"
+              className="inline-flex h-[66px] w-[196px] items-center justify-start overflow-hidden shrink-0 transition-opacity hover:opacity-95 sm:w-[210px] md:h-[72px] md:w-[224px]"
               aria-label="G2A Tours & Safaris home"
             >
               <img
                 src={IMAGES.brandLogo}
-                alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
-                className="h-auto w-[190px] sm:w-[220px] md:w-[265px] lg:w-[285px] object-contain"
+                alt="Group2Africa Tours & Safaris"
+                className="h-full w-full object-contain object-left"
               />
             </a>
 
@@ -1031,23 +1106,28 @@ export default function App() {
                 <h1 className="font-display text-display-lg-mobile md:text-display-lg text-surface-card text-balance">
                   Discover Africa. Experience the Extraordinary.
                 </h1>
-                <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                  <a
-                    href="#popular-tours"
-                    className="inline-flex min-w-[150px] items-center justify-center rounded-sm bg-brand-navy px-6 py-3 font-label text-label-sm text-white shadow-sm transition-colors hover:bg-light-primary"
-                  >
-                    Explore Tours
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => openTripEnquiry()}
-                    className="inline-flex min-w-[150px] items-center justify-center rounded-sm bg-brand-orange px-6 py-3 font-label text-label-sm text-white shadow-sm transition-colors hover:bg-light-secondary"
-                  >
-                    Plan Your Trip
-                  </button>
-                </div>
+
               </div>
             )}
+          </div>
+
+          {/* Hero actions stay independent of the dismissible intro card and scroll with the hero. */}
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center px-4 pb-20 lg:items-center lg:justify-end lg:px-[7%] lg:pb-0">
+            <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 lg:translate-y-4">
+              <a
+                href="#popular-tours"
+                className="inline-flex min-w-[136px] items-center justify-center rounded-sm bg-brand-navy px-4 py-3 font-label text-label-sm text-white shadow-lg ring-1 ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-light-primary sm:min-w-[150px]"
+              >
+                Explore Tours
+              </a>
+              <button
+                type="button"
+                onClick={() => openTripEnquiry()}
+                className="inline-flex min-w-[136px] items-center justify-center rounded-sm bg-brand-orange px-4 py-3 font-label text-label-sm text-white shadow-lg ring-1 ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-light-secondary sm:min-w-[150px]"
+              >
+                Plan Your Trip
+              </button>
+            </div>
           </div>
         </section>
 
@@ -1211,6 +1291,7 @@ export default function App() {
           </p>
         </div>
 
+        <div className="rounded-xl border border-white/65 bg-white/15 p-3 shadow-[0_0_0_5px_rgba(255,255,255,0.10),0_16px_36px_rgba(7,24,42,0.16)] backdrop-blur-[2px] sm:p-4">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md justify-items-center">
           {DESTINATIONS.map((dest) => {
             const inCart = Boolean(cartEntriesById[dest.id]);
@@ -1219,9 +1300,9 @@ export default function App() {
                 key={dest.id}
                 type="button"
                 onClick={() => setActiveDestinationDetails(dest)}
-                className="group relative block w-full max-w-[220px] overflow-hidden rounded-sm bg-light-surface-container text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+                className="group relative block w-full max-w-[148px] overflow-hidden rounded-sm bg-light-surface-container text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:max-w-[220px]"
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                <div className="relative aspect-[3/5] w-full overflow-hidden sm:aspect-[4/5]">
                   <img
                     src={dest.image}
                     alt={dest.alt}
@@ -1248,6 +1329,7 @@ export default function App() {
             );
           })}
         </div>
+        </div>
       </section>
 
       {/* =========================================================
@@ -1270,7 +1352,8 @@ export default function App() {
           </p>
         </div>
 
-        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-3 items-stretch">
+        <div className="rounded-xl border border-white/65 bg-white/15 p-3 shadow-[0_0_0_5px_rgba(255,255,255,0.10),0_16px_36px_rgba(7,24,42,0.16)] backdrop-blur-[2px] sm:p-4">
+        <div className="mx-auto flex max-w-4xl snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible">
           {PACKAGE_OPTIONS.map((pkg) => {
             const tierKey = pkg.tier.toLowerCase() as PackageId;
             const pkgConfig = GROUP2AFRICA_CONFIG.packages[tierKey];
@@ -1299,7 +1382,7 @@ export default function App() {
                   setPreferredPackageTier(pkg.tier);
                   setActivePackageTier(pkg.tier);
                 }}
-                className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+                className={`group flex h-full w-[272px] max-w-[84vw] shrink-0 snap-center cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange md:w-full md:max-w-none ${
                   isPreferred
                     ? 'border-brand-orange shadow-md'
                     : isGold
@@ -1307,8 +1390,19 @@ export default function App() {
                       : 'border-light-outline-variant/45 shadow-sm hover:border-light-outline-variant hover:shadow-md'
                 }`}
               >
-                <div className={`h-1.5 w-full ${accentBarClass}`} aria-hidden="true" />
-                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                <div className="relative h-24 w-full overflow-hidden sm:h-28">
+                  <img
+                    src={pkg.image}
+                    alt={pkg.alt}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    style={{ objectPosition: pkg.imagePosition }}
+                    className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/65 via-dark-surface/10 to-transparent" />
+                  <div className={`absolute inset-x-0 bottom-0 h-1.5 ${accentBarClass}`} />
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <p className={`font-label text-label-sm ${tierAccentTextClass}`}>
@@ -1342,6 +1436,7 @@ export default function App() {
             );
           })}
         </div>
+        </div>
       </section>
 
       {/* =========================================================
@@ -1367,6 +1462,7 @@ export default function App() {
               journeys. Click any tour to view its gallery.
             </p>
           </div>
+          <div className="rounded-xl border border-white/65 bg-white/15 p-3 shadow-[0_0_0_5px_rgba(255,255,255,0.10),0_16px_36px_rgba(7,24,42,0.16)] backdrop-blur-[2px] sm:p-4">
           <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
             {homepagePopularTours.map((tour) => (
               <article
@@ -1439,6 +1535,7 @@ export default function App() {
               </article>
             ))}
           </div>
+          </div>
         </div>
       </section>
 
@@ -1452,7 +1549,7 @@ export default function App() {
       >
         <div className="max-w-5xl mx-auto">
           <h2
-            className="font-headline text-headline-lg text-text-heading text-center mb-gutter-xl"
+            className="font-headline text-headline-md text-text-heading text-center mb-gutter-xl sm:text-headline-lg"
             data-design-text-token="headline-lg"
           >
             Why Travel With G2A?
@@ -2068,7 +2165,7 @@ export default function App() {
               </div>
             </div>
             <div
-              className="grid grid-cols-3 gap-2 sm:gap-gutter-md"
+              className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible"
               role="radiogroup"
               aria-label="Choose Bronze, Silver or Gold"
             >
@@ -2087,12 +2184,23 @@ export default function App() {
                         handleSelectModalPackage(pkg.tier);
                       }
                     }}
-                    className={`flex min-w-0 cursor-pointer flex-col rounded-sm border p-2 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:p-gutter-md ${
+                    className={`flex w-[246px] shrink-0 snap-center min-w-0 cursor-pointer flex-col rounded-sm border p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:w-full sm:p-gutter-md ${
                       selected
                         ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm'
                         : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/50'
                     }`}
                   >
+                    <div className="relative mb-2 h-20 w-full overflow-hidden rounded-sm bg-light-surface-container sm:h-24">
+                      <img
+                        src={pkg.image}
+                        alt={pkg.alt}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        style={{ objectPosition: pkg.imagePosition }}
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/55 to-transparent" />
+                    </div>
                     <span className="flex w-full items-center justify-between gap-1">
                       <span className="font-headline text-sm text-text-heading sm:text-headline-md">
                         {pkg.tier}
@@ -2125,9 +2233,7 @@ export default function App() {
                             key={feature}
                             className="flex items-start gap-1.5 font-body text-[11px] leading-snug text-text-heading sm:text-body-sm"
                           >
-                            <span className="material-symbols-outlined mt-0.5 text-sm text-brand-orange" aria-hidden="true">
-                              check_circle
-                            </span>
+                            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-orange" aria-hidden="true" />
                             <span>{feature}</span>
                           </li>
                         ))}
@@ -2143,9 +2249,7 @@ export default function App() {
                                 key={feature}
                                 className="flex items-start gap-1.5 font-body text-[11px] leading-snug text-text-muted sm:text-body-sm"
                               >
-                                <span className="material-symbols-outlined mt-0.5 text-sm text-text-muted" aria-hidden="true">
-                                  remove_circle_outline
-                                </span>
+                                <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300" aria-hidden="true" />
                                 <span>{feature}</span>
                               </li>
                             ))}
@@ -2158,32 +2262,7 @@ export default function App() {
               })}
             </div>
 
-            {/* Persistent Itinerary Cart Pricing Bar inside Stage 1 */}
-            {computedCartSummaries.length > 0 && (
-              <div className="mt-gutter-md flex flex-wrap items-center justify-between gap-3 rounded-sm border border-brand-orange/35 bg-light-surface-container-low px-4 py-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-label text-label-sm text-text-heading">
-                    Itinerary Cart ({computedCartSummaries.length}):
-                  </span>
-                  {computedCartSummaries.map(({ entry }) => (
-                    <span
-                      key={entry.itemId}
-                      className="inline-flex items-center gap-1 rounded-sm border border-light-outline-variant/60 bg-surface-card px-2 py-0.5 font-label text-[12px] text-text-heading"
-                    >
-                      <span>{entry.cartLabel}</span>
-                      <span className="text-brand-orange">· {entry.packageTier}</span>
-                      <span className="text-text-muted">({entry.activityIds.length})</span>
-                    </span>
-                  ))}
-                </div>
-                <span className="font-label text-label-sm text-brand-orange tabular-nums">
-                  Cart Estimate: {formatZar(combinedCartTotals.overallLow)} –{' '}
-                  {formatZar(combinedCartTotals.overallHigh)}
-                </span>
-              </div>
-            )}
 
-            {modalValidationMessage && (
               <p className="mt-gutter-sm font-body text-body-sm text-light-error">
                 {modalValidationMessage}
               </p>
@@ -2234,7 +2313,7 @@ export default function App() {
             }}
             className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-gutter-md"
           >
-            <div className="relative my-4 flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-sm bg-surface-card shadow-xl">
+            <div className="relative my-3 flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-sm bg-surface-card shadow-xl">
               <div className="border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -2254,8 +2333,10 @@ export default function App() {
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    {/* Live Package Switcher for current journey inside Stage 2 */}
-                    <div
+                    {/* Change the package at any time without losing selected attractions. */}
+                    <div className="flex flex-col items-start gap-1">
+                      <span className="font-label text-[10px] uppercase tracking-wide text-text-muted">Change package</span>
+                      <div
                       className="inline-flex items-center rounded-sm border border-light-outline-variant/60 bg-light-surface-container-low p-0.5"
                       role="group"
                       aria-label="Switch package tier for this journey"
@@ -2277,6 +2358,7 @@ export default function App() {
                           </button>
                         );
                       })}
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -2399,7 +2481,7 @@ export default function App() {
                             loading="lazy"
                             referrerPolicy="no-referrer"
                             style={{ objectPosition: activity.imagePosition ?? '50% 50%' }}
-                            className="h-16 w-20 shrink-0 rounded-sm object-cover"
+                            className="h-14 w-16 shrink-0 rounded-sm object-cover sm:h-16 sm:w-20"
                           />
                           <span className="min-w-0 flex-1">
                             <span className="block font-label text-label-lg text-text-heading">
@@ -2417,13 +2499,7 @@ export default function App() {
                                 : 'border border-light-outline-variant/60 text-text-muted'
                             }`}
                           >
-                            <span
-                              className="material-symbols-outlined text-base"
-                              aria-hidden="true"
-                            >
-                              {selected ? 'check_circle' : 'add_circle_outline'}
-                            </span>
-                            <span>{selected ? 'Selected' : 'Add'}</span>
+                            <span>{selected ? 'Added' : '+ Add'}</span>
                           </span>
                         </button>
                       );
@@ -3135,6 +3211,14 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-end gap-gutter-sm">
                   <button
                     type="button"
+                    onClick={downloadTripRequestPdf}
+                    className="inline-flex items-center gap-2 rounded-sm border border-light-outline-variant px-gutter-md py-2 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
+                  >
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">download</span>
+                    Download PDF
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setEnquirySubmitted(false)}
                     className="px-gutter-md py-2 rounded-sm border border-light-outline-variant text-text-heading font-label text-label-sm hover:bg-light-surface-container"
                   >
@@ -3462,8 +3546,16 @@ export default function App() {
                   />
                 </div>
 
-                {/* Submit Button */}
-                <div className="pt-gutter-xs flex items-center justify-end gap-gutter-sm">
+                {/* Save a copy of the request or submit it to G2A. */}
+                <div className="pt-gutter-xs flex flex-wrap items-center justify-end gap-gutter-sm">
+                  <button
+                    type="button"
+                    onClick={downloadTripRequestPdf}
+                    className="inline-flex items-center gap-2 rounded-sm border border-light-outline-variant px-gutter-md py-2.5 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
+                  >
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">download</span>
+                    Download PDF
+                  </button>
                   <button
                     type="button"
                     onClick={() => setEnquiryModalOpen(false)}
@@ -3719,53 +3811,109 @@ export default function App() {
         </div>
       )}
 
-      {/* =========================================================
-           PERSISTENT FLOATING ITINERARY CART BAR
-           Always visible when one or more journeys (City Tour, Cape Winelands,
-           Cape Peninsula, Wildlife & Safari, Rest of Africa) are in the cart.
-           ========================================================= */}
-      {computedCartSummaries.length > 0 && !activeModalItem && !enquiryModalOpen && !galleryTour && (
-        <div className="fixed bottom-4 inset-x-4 z-40 mx-auto max-w-4xl rounded-sm border border-brand-orange/60 bg-dark-surface/95 px-4 py-3 text-white shadow-2xl backdrop-blur-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="material-symbols-outlined text-xl text-dark-secondary"
-                aria-hidden="true"
+      {/* Right-edge floating itinerary control. The estimate is hidden until the visitor opens it. */}
+      {computedCartSummaries.length > 0 &&
+        !activeModalItem &&
+        !enquiryModalOpen &&
+        !galleryTour &&
+        !activeDestinationDetails &&
+        !activePackageTier && (
+          <div className="fixed right-3 top-1/2 z-40 -translate-y-1/2 sm:right-5">
+            {itineraryDrawerOpen && (
+              <aside
+                id="itinerary-drawer"
+                className="absolute right-[4.25rem] top-1/2 max-h-[72vh] w-[min(82vw,360px)] -translate-y-1/2 overflow-y-auto rounded-lg border border-white/25 bg-[#111C2A]/95 p-4 text-white shadow-2xl backdrop-blur-md"
+                aria-label="Your itinerary"
               >
-                shopping_bag
+                <div className="flex items-start justify-between gap-3 border-b border-white/15 pb-3">
+                  <div>
+                    <p className="font-label text-label-sm uppercase tracking-wide text-[#FFB599]">Your saved plans</p>
+                    <h3 className="mt-1 font-headline text-headline-sm text-white">
+                      Itinerary ({computedCartSummaries.length})
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close itinerary"
+                    onClick={() => setItineraryDrawerOpen(false)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/75 hover:bg-white/10 hover:text-white"
+                  >
+                    <span className="material-symbols-outlined" aria-hidden="true">close</span>
+                  </button>
+                </div>
+                <div className="mt-3 space-y-3">
+                  {computedCartSummaries.map(({ entry, estimate }) => (
+                    <div key={entry.itemId} className="rounded-md border border-white/15 bg-white/5 p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-headline text-sm text-white">{entry.cartLabel}</p>
+                          <p className="mt-0.5 font-label text-[11px] text-[#FFB599]">
+                            {entry.packageTier} package · {entry.activityIds.length} selected
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-label text-[11px] text-white/85">
+                          {formatEstimateRange(estimate.overallRange)}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setItineraryDrawerOpen(false);
+                            handleEditPackageSelection(entry.itemId);
+                          }}
+                          className="font-label text-[11px] text-white/80 underline underline-offset-2 hover:text-white"
+                        >
+                          Edit journey
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCartJourney(entry.itemId)}
+                          className="font-label text-[11px] text-white/55 hover:text-[#FFB599]"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 border-t border-white/15 pt-3">
+                  <p className="font-label text-[11px] text-white/70">Combined indicative estimate</p>
+                  <p className="mt-1 font-headline text-headline-sm tabular-nums text-[#FFB599]">
+                    {formatZar(combinedCartTotals.overallLow)} – {formatZar(combinedCartTotals.overallHigh)}
+                  </p>
+                  {combinedCartTotals.hasTbc && (
+                    <p className="mt-1 font-body text-[11px] text-white/55">Some regional activities are subject to a tailored quotation.</p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setItineraryDrawerOpen(false);
+                      openTripEnquiry();
+                    }}
+                    className="mt-3 w-full rounded-sm bg-brand-orange px-4 py-2.5 font-label text-label-sm text-white transition-colors hover:bg-light-secondary"
+                  >
+                    Review &amp; Enquire
+                  </button>
+                </div>
+              </aside>
+            )}
+            <button
+              type="button"
+              aria-label={itineraryDrawerOpen ? "Close itinerary" : "Open itinerary"}
+              aria-expanded={itineraryDrawerOpen}
+              aria-controls="itinerary-drawer"
+              onClick={() => setItineraryDrawerOpen((open) => !open)}
+              className="itinerary-cart-pulse flex h-14 w-14 flex-col items-center justify-center rounded-full border border-white/35 bg-[#10243B] text-white shadow-2xl ring-1 ring-white/20 transition-transform hover:scale-105 sm:h-16 sm:w-16"
+            >
+              <span className="material-symbols-outlined text-xl text-[#FFB599]" aria-hidden="true">luggage</span>
+              <span className="mt-0.5 font-label text-[9px] leading-none">Itinerary</span>
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-orange px-1 font-label text-[10px] text-white shadow">
+                {computedCartSummaries.length}
               </span>
-              <span className="font-label text-label-sm text-white">
-                Itinerary Cart ({computedCartSummaries.length}):
-              </span>
-              {computedCartSummaries.map(({ entry }) => (
-                <button
-                  key={entry.itemId}
-                  type="button"
-                  onClick={() => handleEditPackageSelection(entry.itemId)}
-                  className="inline-flex items-center gap-1 rounded-xs border border-white/25 bg-white/10 px-2 py-0.5 font-label text-[12px] text-white hover:border-brand-orange"
-                >
-                  <span>{entry.cartLabel}</span>
-                  <span className="text-dark-secondary">· {entry.packageTier}</span>
-                  <span className="text-white/75">({entry.activityIds.length})</span>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="font-headline text-headline-sm text-dark-secondary tabular-nums">
-                {formatZar(combinedCartTotals.overallLow)} –{' '}
-                {formatZar(combinedCartTotals.overallHigh)}
-              </span>
-              <button
-                type="button"
-                onClick={() => openTripEnquiry()}
-                className="rounded-sm bg-brand-orange px-4 py-2 font-label text-label-sm text-white hover:bg-light-secondary transition-colors"
-              >
-                Review Cart &amp; Enquire
-              </button>
-            </div>
+            </button>
           </div>
-        </div>
-      )}
+        )}
     </>
   );
 }
