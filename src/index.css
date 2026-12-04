@@ -262,3 +262,40 @@ body::before {
   opacity: 8%;
 }
 
+
+
+/* Soft, feathered white lift behind card collections; intentionally no hard outline. */
+.card-cluster-halo {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(5px, 1vw, 11px);
+  border-radius: 26px;
+}
+.card-cluster-halo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -18px;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.095) 42%,
+    rgba(255, 255, 255, 0.035) 64%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  filter: blur(20px);
+  opacity: 0.9;
+}
+@media (max-width: 767px) {
+  .card-cluster-halo {
+    padding: 4px;
+    border-radius: 20px;
+  }
+  .card-cluster-halo::before {
+    inset: -14px;
+    filter: blur(16px);
+    opacity: 0.82;
+  }
+}
