@@ -181,7 +181,7 @@ export function AboutPage() {
                 <img
                   src={IMAGES.brandLogo}
                   alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
-                  className="h-auto w-[190px] sm:w-[210px] object-contain"
+                  className="h-[76px] w-[205px] object-contain object-left sm:h-[82px] sm:w-[220px] md:h-[90px] md:w-[238px]"
                 />
               </a>
               <p className="font-label text-label-sm text-surface-card/75">A Division of G2A GROUP</p>
