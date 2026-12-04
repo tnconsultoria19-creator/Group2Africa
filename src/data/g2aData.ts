@@ -10,30 +10,34 @@ export { CARD_PLACEHOLDER_IMAGE };
 const SITE_BASE_URL = import.meta.env.BASE_URL;
 
 export const IMAGES = {
-  // Hero poster & background accents preserved
+  // Brand asset supplied in the Miro design notes.
+  brandLogo: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfUKH4kOpndwahJPdyy7RzfdYC3Aq5HVw4rzAeAmDJZa0q3As205oVQlHxJXz1mxPMha27Y7W1lHGIX57YAchO94XTYnOQzMGATy4DtEGxlzQ23478QInM95Ofh-TfhMZGS3q8MXgdq0AgHZxPK_kuqQESOYCsuNh2o11EsGQ6tcHsvqvin633W1F0Odo/s1600/A4%20Three-Page%20Layout.png',
   localHeroCapeTown: `${SITE_BASE_URL}images/g2a/hero-cape-town.jpg`,
-  localCapePointCoastalRoad: `${SITE_BASE_URL}images/g2a/cape-point-coastal-road.jpg`,
-  // Centralized temporary placeholder applied across all non-hero card imagery
-  cardPlaceholder: CARD_PLACEHOLDER_IMAGE,
-  localTableMountain: CARD_PLACEHOLDER_IMAGE,
-  localBoKaapHouses: CARD_PLACEHOLDER_IMAGE,
-  localBouldersBeach: CARD_PLACEHOLDER_IMAGE,
-  localCampsBay: CARD_PLACEHOLDER_IMAGE,
-  heroCampsBay: CARD_PLACEHOLDER_IMAGE,
-  capeWinelands: CARD_PLACEHOLDER_IMAGE,
-  capePointCliffs: CARD_PLACEHOLDER_IMAGE,
-  bouldersPenguins: CARD_PLACEHOLDER_IMAGE,
-  franschhoekTram: CARD_PLACEHOLDER_IMAGE,
-  aquilaSafari: CARD_PLACEHOLDER_IMAGE,
-  tableMountain: CARD_PLACEHOLDER_IMAGE,
-  boKaap: CARD_PLACEHOLDER_IMAGE,
-  campsBay: CARD_PLACEHOLDER_IMAGE,
-  coastalCliffs: CARD_PLACEHOLDER_IMAGE,
-  familyBeach: CARD_PLACEHOLDER_IMAGE,
-  romanticWinelands: CARD_PLACEHOLDER_IMAGE,
-  mountainAdventure: CARD_PLACEHOLDER_IMAGE,
-  wildlifeSavanna: CARD_PLACEHOLDER_IMAGE,
-  culinaryGastronomy: CARD_PLACEHOLDER_IMAGE,
+  localCapePointCoastalRoad: 'https://images.pexels.com/photos/15310329/pexels-photo-15310329.jpeg?auto=compress&cs=tinysrgb&w=1600',
+  cardPlaceholder: 'https://images.pexels.com/photos/39417501/pexels-photo-39417501.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  localTableMountain: 'https://images.pexels.com/photos/9981909/pexels-photo-9981909.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  localBoKaapHouses: 'https://images.pexels.com/photos/34288245/pexels-photo-34288245.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  localBouldersBeach: 'https://images.pexels.com/photos/41008777/pexels-photo-41008777.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  localCampsBay: 'https://images.pexels.com/photos/19894338/pexels-photo-19894338.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  heroCampsBay: 'https://images.pexels.com/photos/19894338/pexels-photo-19894338.jpeg?auto=compress&cs=tinysrgb&w=1600',
+  capeWinelands: 'https://images.pexels.com/photos/9890874/pexels-photo-9890874.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  capePointCliffs: 'https://images.pexels.com/photos/15310329/pexels-photo-15310329.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  bouldersPenguins: 'https://images.pexels.com/photos/41008777/pexels-photo-41008777.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  franschhoekTram: 'https://images.pexels.com/photos/27824819/pexels-photo-27824819.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  aquilaSafari: 'https://images.pexels.com/photos/35311367/pexels-photo-35311367.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  tableMountain: 'https://images.pexels.com/photos/9981909/pexels-photo-9981909.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  boKaap: 'https://images.pexels.com/photos/34288245/pexels-photo-34288245.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  campsBay: 'https://images.pexels.com/photos/19894338/pexels-photo-19894338.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  coastalCliffs: 'https://images.pexels.com/photos/33641671/pexels-photo-33641671.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  familyBeach: 'https://images.pexels.com/photos/19894338/pexels-photo-19894338.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  romanticWinelands: 'https://images.pexels.com/photos/7509232/pexels-photo-7509232.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  mountainAdventure: 'https://images.pexels.com/photos/2342550/pexels-photo-2342550.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  wildlifeSavanna: 'https://images.pexels.com/photos/631317/pexels-photo-631317.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  culinaryGastronomy: 'https://images.pexels.com/photos/4515526/pexels-photo-4515526.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  luxuryLodge: 'https://images.pexels.com/photos/38763476/pexels-photo-38763476.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  suppliedCapePeninsula: 'https://images.pexels.com/photos/9097068/pexels-photo-9097068.jpeg',
+  suppliedSafari: 'https://images.pexels.com/photos/3323236/pexels-photo-3323236.jpeg',
+  suppliedRestOfAfrica: 'https://images.pexels.com/photos/20179685/pexels-photo-20179685.jpeg',
 };
 
 export type PackageTier = 'Bronze' | 'Silver' | 'Gold';
@@ -52,7 +56,7 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
   {
     tier: 'Bronze',
     subtitle: 'Transport-Only Flexible',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.capePointCliffs,
     alt: 'Bronze package private touring experience',
     description:
       'A flexible transport-focused option where our driver or guide takes you to your selected stops while entrance tickets and meals are paid directly on the day.',
@@ -70,7 +74,7 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
   {
     tier: 'Silver',
     subtitle: 'Comfort & Admissions',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.capeWinelands,
     alt: 'Silver package guided touring experience',
     description:
       'A balanced guided touring option that includes transport, onboard refreshments and standard attraction entrance tickets.',
@@ -88,7 +92,7 @@ export const PACKAGE_OPTIONS: PackageOption[] = [
   {
     tier: 'Gold',
     subtitle: 'All-Inclusive Luxury',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.luxuryLodge,
     alt: 'Gold package all-inclusive touring experience',
     description:
       'A comprehensive, all-inclusive private touring option covering transport, refreshments, attraction entrance tickets, curated activities and lunch.',
@@ -139,10 +143,10 @@ export interface DestinationItem {
 export const DESTINATIONS: DestinationItem[] = [
   {
     id: 'dest-cape-town',
-    name: 'Cape Town',
+    name: 'City Tour',
     shortDesc: 'Mountain views, vibrant neighbourhoods, coastline and cultural landmarks.',
-    image: CARD_PLACEHOLDER_IMAGE,
-    alt: 'Cape Town destination preview',
+    image: IMAGES.localTableMountain,
+    alt: 'Cape Town City Tour with City Hall and Table Mountain',
     categoryId: 'city',
     activityIds: [
       'table-mountain',
@@ -179,7 +183,7 @@ export const DESTINATIONS: DestinationItem[] = [
     id: 'dest-cape-winelands',
     name: 'Cape Winelands',
     shortDesc: 'Historic estates, vineyards, wine tastings and fine country dining.',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.romanticWinelands,
     alt: 'Cape Winelands destination preview',
     categoryId: 'winelands',
     activityIds: [
@@ -219,7 +223,7 @@ export const DESTINATIONS: DestinationItem[] = [
     id: 'dest-cape-peninsula',
     name: 'Cape Peninsula',
     shortDesc: 'Dramatic coastal drives, rugged cliffs, ocean scenery and penguin colonies.',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.suppliedCapePeninsula,
     alt: 'Cape Peninsula destination preview',
     categoryId: 'peninsula',
     activityIds: [
@@ -255,7 +259,7 @@ export const DESTINATIONS: DestinationItem[] = [
     id: 'dest-wildlife-safari',
     name: 'Wildlife & Safari',
     shortDesc: 'Guided game drives and authentic African wildlife encounters.',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.suppliedSafari,
     alt: 'Wildlife & Safari destination preview',
     categoryId: 'safari',
     activityIds: [
@@ -287,7 +291,7 @@ export const DESTINATIONS: DestinationItem[] = [
     id: 'dest-rest-of-africa',
     name: 'Rest of Africa',
     shortDesc: 'Tailor-made journeys across South Africa and the wider African continent.',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.suppliedRestOfAfrica,
     alt: 'Rest of Africa destination preview',
     categoryId: 'rest-of-africa',
     activityIds: [
@@ -337,7 +341,7 @@ export const FEATURED_EXPERIENCES: FeaturedExperienceCard[] = [
     description:
       'Visit Cape Town’s famous African penguin colony along the False Bay coast and combine your outing with the wider Cape Peninsula.',
     ctaText: 'View Details',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.localBouldersBeach,
     alt: 'Boulders Beach Penguin Experience preview',
     categoryId: 'peninsula',
     activityIds: [
@@ -372,7 +376,7 @@ export const FEATURED_EXPERIENCES: FeaturedExperienceCard[] = [
     description:
       'Discover the Franschhoek Valley through cellar visits, vineyard scenery, wine tastings and relaxed Winelands dining.',
     ctaText: 'View Details',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.franschhoekTram,
     alt: 'Franschhoek Wine Tram Experience preview',
     categoryId: 'winelands',
     activityIds: [
@@ -407,7 +411,7 @@ export const FEATURED_EXPERIENCES: FeaturedExperienceCard[] = [
     description:
       'Enjoy a guided Big Five safari experience within reach of Cape Town, with half-day, full-day and overnight options.',
     ctaText: 'View Details',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.aquilaSafari,
     alt: 'Aquila Safari Experience preview',
     categoryId: 'safari',
     activityIds: [
@@ -481,23 +485,23 @@ export const POPULAR_TOUR_CARDS: TourCategoryCard[] = [
     showOnHomepage: true,
     images: [
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.localTableMountain,
         alt: 'Cape Town City Tour primary preview',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.localBoKaapHouses,
         alt: 'Cape Town City Tour highlight preview 1',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.localCampsBay,
         alt: 'Cape Town City Tour highlight preview 2',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.culinaryGastronomy,
         alt: 'Cape Town City Tour highlight preview 3',
       },
     ],
-    modalHeroImage: CARD_PLACEHOLDER_IMAGE,
+    modalHeroImage: IMAGES.localTableMountain,
     modalHeroAlt: 'Cape Town City Tour preview',
     attractions: [
       'Table Mountain Aerial Cableway',
@@ -539,23 +543,23 @@ export const POPULAR_TOUR_CARDS: TourCategoryCard[] = [
     showOnHomepage: true,
     images: [
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.suppliedCapePeninsula,
         alt: 'Cape Peninsula Tour primary preview',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.capePointCliffs,
         alt: 'Cape Peninsula Tour highlight preview 1',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.localBouldersBeach,
         alt: 'Cape Peninsula Tour highlight preview 2',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.localCampsBay,
         alt: 'Cape Peninsula Tour highlight preview 3',
       },
     ],
-    modalHeroImage: CARD_PLACEHOLDER_IMAGE,
+    modalHeroImage: IMAGES.suppliedCapePeninsula,
     modalHeroAlt: 'Cape Peninsula Tour preview',
     attractions: [
       'Hout Bay Harbour & Mariner’s Wharf',
@@ -598,23 +602,23 @@ export const POPULAR_TOUR_CARDS: TourCategoryCard[] = [
     showOnHomepage: true,
     images: [
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.romanticWinelands,
         alt: 'Cape Winelands Tour primary preview',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.capeWinelands,
         alt: 'Cape Winelands Tour highlight preview 1',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.franschhoekTram,
         alt: 'Cape Winelands Tour highlight preview 2',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: 'https://images.pexels.com/photos/15578781/pexels-photo-15578781.jpeg?auto=compress&cs=tinysrgb&w=1200',
         alt: 'Cape Winelands Tour highlight preview 3',
       },
     ],
-    modalHeroImage: CARD_PLACEHOLDER_IMAGE,
+    modalHeroImage: IMAGES.romanticWinelands,
     modalHeroAlt: 'Cape Winelands Tour preview',
     attractions: [
       'Stellenbosch Wine Valley Drive',
@@ -655,23 +659,23 @@ export const POPULAR_TOUR_CARDS: TourCategoryCard[] = [
     showOnHomepage: false,
     images: [
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.suppliedSafari,
         alt: 'Safari & Wildlife Tour primary preview',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.aquilaSafari,
         alt: 'Safari & Wildlife Tour highlight preview 1',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.wildlifeSavanna,
         alt: 'Safari & Wildlife Tour highlight preview 2',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.luxuryLodge,
         alt: 'Safari & Wildlife Tour highlight preview 3',
       },
     ],
-    modalHeroImage: CARD_PLACEHOLDER_IMAGE,
+    modalHeroImage: IMAGES.suppliedSafari,
     modalHeroAlt: 'Safari & Wildlife Tour preview',
     attractions: [
       'Aquila Private Game Reserve Half-Day Safari',
@@ -706,23 +710,23 @@ export const POPULAR_TOUR_CARDS: TourCategoryCard[] = [
     showOnHomepage: false,
     images: [
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.suppliedRestOfAfrica,
         alt: 'Rest of Africa Journeys primary preview',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: IMAGES.coastalCliffs,
         alt: 'Rest of Africa Journeys highlight preview 1',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: 'https://images.pexels.com/photos/34175035/pexels-photo-34175035.jpeg?auto=compress&cs=tinysrgb&w=1200',
         alt: 'Rest of Africa Journeys highlight preview 2',
       },
       {
-        src: CARD_PLACEHOLDER_IMAGE,
+        src: 'https://images.pexels.com/photos/35301860/pexels-photo-35301860.jpeg?auto=compress&cs=tinysrgb&w=1200',
         alt: 'Rest of Africa Journeys highlight preview 3',
       },
     ],
-    modalHeroImage: CARD_PLACEHOLDER_IMAGE,
+    modalHeroImage: IMAGES.suppliedRestOfAfrica,
     modalHeroAlt: 'Rest of Africa Journeys preview',
     attractions: [
       'Garden Route & Tsitsikamma Coastal Journey',
@@ -757,7 +761,7 @@ export const INSPIRATION_CATEGORIES: InspirationCategoryItem[] = [
     title: 'Family Holidays',
     shortDesc:
       'Family-friendly itineraries, memorable destinations, and comfortable travel experiences.',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.familyBeach,
     alt: 'Family Holidays travel experience',
     categoryId: 'city',
     activityIds: [
@@ -792,7 +796,7 @@ export const INSPIRATION_CATEGORIES: InspirationCategoryItem[] = [
     title: 'Business & Events',
     shortDesc:
       'Corporate travel, business visits, meetings, conferences, and event arrangements.',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.localTableMountain,
     alt: 'Business & Events corporate travel experience',
     categoryId: 'city',
     activityIds: [
@@ -827,7 +831,7 @@ export const INSPIRATION_CATEGORIES: InspirationCategoryItem[] = [
     title: 'Weddings & Honeymoons',
     shortDesc:
       'Romantic experiences, wedding travel, honeymoon arrangements, and special celebrations.',
-    image: CARD_PLACEHOLDER_IMAGE,
+    image: IMAGES.romanticWinelands,
     alt: 'Weddings & Honeymoons romantic travel experience',
     categoryId: 'winelands',
     activityIds: [
