@@ -451,6 +451,12 @@ export default function App() {
     activePackageTier,
   ]);
 
+  // Keep the introductory hero pop-up visible for 2.5 seconds, then dismiss it.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setHeroIntroVisible(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // The introductory hero message dismisses as soon as the visitor scrolls.
   useEffect(() => {
     const dismissHeroIntro = () => {
@@ -1952,13 +1958,13 @@ export default function App() {
             <div className="lg:col-span-4 flex flex-col gap-gutter-sm">
               <a
                 href="#home"
-                className="inline-flex w-fit items-center rounded-sm bg-white/95 px-3.5 py-2 shadow-sm"
+                className="inline-flex h-[76px] w-[205px] items-center justify-start overflow-hidden sm:h-[82px] sm:w-[220px] md:h-[90px] md:w-[238px]"
                 aria-label="G2A Tours & Safaris home"
               >
                 <img
                   src={IMAGES.brandLogo}
                   alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
-                  className="h-auto w-[240px] sm:w-[270px] object-contain"
+                  className="h-full w-full object-contain object-left"
                 />
               </a>
               <p className="font-label text-label-sm text-surface-card/80">
