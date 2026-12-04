@@ -580,35 +580,35 @@ export const IMAGE_ASSET_REGISTRY: Record<string, CuratedImageAsset> = {
   // =========================================================================
   // 7. PACKAGE TIER CARDS (3 UNIQUE IMAGES)
   // =========================================================================
-  'pkg-bronze': {
+    'pkg-bronze': {
     id: 'pkg-bronze',
-    imageUrl: pexelsCdn(38189356, 1400),
-    pexelsUrl: 'https://www.pexels.com/photo/scenic-south-african-highway-at-dawn-38189356/',
-    photographer: 'Dale Olivier',
-    photographerUrl: 'https://www.pexels.com/@dale',
-    description: 'Winding South African mountain touring road at dawn for flexible private transport',
+    imageUrl: 'https://images.pexels.com/photos/7605538/pexels-photo-7605538.jpeg',
+    pexelsUrl: 'https://images.pexels.com/photos/7605538/pexels-photo-7605538.jpeg',
+    photographer: 'Pexels contributor',
+    photographerUrl: 'https://www.pexels.com/',
+    description: 'Image selected for the Bronze package tier',
     orientation: 'landscape',
-    objectPosition: '50% 58%',
+    objectPosition: '50% 50%',
   },
-  'pkg-silver': {
+    'pkg-silver': {
     id: 'pkg-silver',
-    imageUrl: pexelsCdn(9890874, 1400),
-    pexelsUrl: 'https://www.pexels.com/photo/contemporary-construction-on-a-pool-at-hazendal-wine-estate-in-stellenbosch-south-africa-9890874/',
-    photographer: 'Magda Ehlers',
-    photographerUrl: 'https://www.pexels.com/@magda-ehlers-pexels',
-    description: 'Architectural pavilion overlooking vineyards and mountains at Hazendal Wine Estate, Stellenbosch',
+    imageUrl: 'https://images.pexels.com/photos/21253720/pexels-photo-21253720.jpeg',
+    pexelsUrl: 'https://images.pexels.com/photos/21253720/pexels-photo-21253720.jpeg',
+    photographer: 'Pexels contributor',
+    photographerUrl: 'https://www.pexels.com/',
+    description: 'Image selected for the Silver package tier',
     orientation: 'landscape',
-    objectPosition: '50% 52%',
+    objectPosition: '50% 50%',
   },
-  'pkg-gold': {
+    'pkg-gold': {
     id: 'pkg-gold',
-    imageUrl: pexelsCdn(38763476, 1400),
-    pexelsUrl: 'https://www.pexels.com/photo/luxury-outdoor-swimming-pool-and-lounge-area-38763476/',
-    photographer: 'Magda Ehlers',
-    photographerUrl: 'https://www.pexels.com/@magda-ehlers-pexels',
-    description: 'All-inclusive luxury South African lodge lounge veranda and outdoor swimming pool',
+    imageUrl: 'https://images.pexels.com/photos/4880794/pexels-photo-4880794.jpeg',
+    pexelsUrl: 'https://images.pexels.com/photos/4880794/pexels-photo-4880794.jpeg',
+    photographer: 'Pexels contributor',
+    photographerUrl: 'https://www.pexels.com/',
+    description: 'Image selected for the Gold package tier',
     orientation: 'landscape',
-    objectPosition: '50% 54%',
+    objectPosition: '50% 50%',
   },
 
   // =========================================================================
