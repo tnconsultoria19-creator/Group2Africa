@@ -1065,13 +1065,13 @@ export default function App() {
             {/* Brand Logo */}
             <a
               href="#home"
-              className="inline-flex items-center shrink-0 rounded-sm bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur-xs transition-opacity hover:opacity-95"
+              className="inline-flex h-[76px] w-[205px] items-center justify-start overflow-hidden shrink-0 transition-opacity hover:opacity-95 sm:h-[82px] sm:w-[220px] md:h-[90px] md:w-[238px]"
               aria-label="G2A Tours & Safaris home"
             >
               <img
                 src={IMAGES.brandLogo}
-                alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
-                className="h-auto w-[190px] sm:w-[220px] md:w-[265px] lg:w-[285px] object-contain"
+                alt="Group2Africa Tours & Safaris"
+                className="h-full w-full object-contain object-left"
               />
             </a>
 
@@ -1119,7 +1119,7 @@ export default function App() {
               </a>
             </nav>
 
-            {/* The two primary actions are positioned together in the centre of the hero. */}
+            {/* Primary actions remain independent of the dismissible introduction. */}
 
             {/* Mobile Menu Toggle */}
             <button
@@ -1232,23 +1232,26 @@ export default function App() {
                 <h1 className="font-display text-display-lg-mobile md:text-display-lg text-surface-card text-balance">
                   Discover Africa. Experience the Extraordinary.
                 </h1>
-                <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                  <a
-                    href="#popular-tours"
-                    className="inline-flex min-w-[150px] items-center justify-center rounded-sm bg-brand-navy px-6 py-3 font-label text-label-sm text-white shadow-sm transition-colors hover:bg-light-primary"
-                  >
-                    Explore Tours
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => openTripEnquiry()}
-                    className="inline-flex min-w-[150px] items-center justify-center rounded-sm bg-brand-orange px-6 py-3 font-label text-label-sm text-white shadow-sm transition-colors hover:bg-light-secondary"
-                  >
-                    Plan Your Trip
-                  </button>
-                </div>
               </div>
             )}
+          </div>
+          {/* Hero actions stay independent of the dismissible intro card and scroll with the hero. */}
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center px-4 pb-20 lg:items-center lg:justify-end lg:px-[7%] lg:pb-0">
+            <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 lg:translate-y-4">
+              <a
+                href="#popular-tours"
+                className="inline-flex min-w-[136px] items-center justify-center rounded-sm bg-brand-navy px-4 py-3 font-label text-label-sm text-white shadow-lg ring-1 ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-light-primary sm:min-w-[150px]"
+              >
+                Explore Tours
+              </a>
+              <button
+                type="button"
+                onClick={() => openTripEnquiry()}
+                className="inline-flex min-w-[136px] items-center justify-center rounded-sm bg-brand-orange px-4 py-3 font-label text-label-sm text-white shadow-lg ring-1 ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-light-secondary sm:min-w-[150px]"
+              >
+                Plan Your Trip
+              </button>
+            </div>
           </div>
         </section>
 
@@ -1474,7 +1477,7 @@ export default function App() {
         </div>
 
         <div className="card-cluster-halo mx-auto max-w-4xl">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3 items-stretch">
+        <div className="mx-auto flex max-w-4xl snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible">
           {PACKAGE_OPTIONS.map((pkg) => {
             const tierKey = pkg.tier.toLowerCase() as PackageId;
             const pkgConfig = GROUP2AFRICA_CONFIG.packages[tierKey];
@@ -1503,7 +1506,7 @@ export default function App() {
                   setPreferredPackageTier(pkg.tier);
                   setActivePackageTier(pkg.tier);
                 }}
-                className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+                className={`group flex h-full w-[272px] max-w-[84vw] shrink-0 snap-center cursor-pointer flex-col overflow-hidden rounded-sm border bg-surface-card text-left transition-all duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange md:w-full md:max-w-none ${
                   isPreferred
                     ? 'border-brand-orange shadow-md'
                     : isGold
@@ -1511,8 +1514,19 @@ export default function App() {
                       : 'border-light-outline-variant/45 shadow-sm hover:border-light-outline-variant hover:shadow-md'
                 }`}
               >
-                <div className={`h-1.5 w-full ${accentBarClass}`} aria-hidden="true" />
-                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                <div className="relative h-24 w-full overflow-hidden sm:h-28">
+                  <img
+                    src={pkg.image}
+                    alt={pkg.alt}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    style={{ objectPosition: pkg.imagePosition }}
+                    className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/65 via-dark-surface/10 to-transparent" />
+                  <div className={`absolute inset-x-0 bottom-0 h-1.5 ${accentBarClass}`} />
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <p className={`font-label text-label-sm ${tierAccentTextClass}`}>
@@ -1546,7 +1560,7 @@ export default function App() {
             );
           })}
         </div>
-      </div>
+        </div>
       </section>
 
       {/* =========================================================
@@ -2284,7 +2298,7 @@ export default function App() {
               </div>
             </div>
             <div
-              className="grid grid-cols-3 gap-2 sm:gap-gutter-md"
+              className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible"
               role="radiogroup"
               aria-label="Choose Bronze, Silver or Gold"
             >
@@ -2303,12 +2317,23 @@ export default function App() {
                         handleSelectModalPackage(pkg.tier);
                       }
                     }}
-                    className={`flex min-w-0 cursor-pointer flex-col rounded-sm border p-2 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:p-gutter-md ${
+                    className={`flex w-[246px] shrink-0 snap-center min-w-0 cursor-pointer flex-col rounded-sm border p-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange sm:w-full sm:p-gutter-md ${
                       selected
                         ? 'border-2 border-brand-orange bg-brand-orange/5 shadow-sm'
                         : 'border-light-outline-variant/60 bg-surface-card hover:border-brand-blue/50'
                     }`}
                   >
+                    <div className="relative mb-2 h-20 w-full overflow-hidden rounded-sm bg-light-surface-container sm:h-24">
+                      <img
+                        src={pkg.image}
+                        alt={pkg.alt}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        style={{ objectPosition: pkg.imagePosition }}
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/55 to-transparent" />
+                    </div>
                     <span className="flex w-full items-center justify-between gap-1">
                       <span className="font-headline text-sm text-text-heading sm:text-headline-md">
                         {pkg.tier}
@@ -3961,54 +3986,109 @@ export default function App() {
         </div>
       )}
 
-      {/* =========================================================
-           PERSISTENT FLOATING ITINERARY CART BAR
-           Always visible when one or more journeys (City Tour, Cape Winelands,
-           Cape Peninsula, Wildlife & Safari, Rest of Africa) are in the cart.
-           ========================================================= */}
-      {computedCartSummaries.length > 0 && !activeModalItem && !enquiryModalOpen && !galleryTour && (
-        <div className="fixed bottom-4 inset-x-4 z-40 mx-auto max-w-4xl rounded-sm border border-brand-orange/60 bg-dark-surface/95 px-4 py-3 text-white shadow-2xl backdrop-blur-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="material-symbols-outlined text-xl text-dark-secondary"
-                aria-hidden="true"
+      {/* Right-edge floating itinerary control. The estimate is hidden until the visitor opens it. */}
+      {computedCartSummaries.length > 0 &&
+        !activeModalItem &&
+        !enquiryModalOpen &&
+        !galleryTour &&
+        !activeDestinationDetails &&
+        !activePackageTier && (
+          <div className="fixed right-3 top-1/2 z-40 -translate-y-1/2 sm:right-5">
+            {itineraryDrawerOpen && (
+              <aside
+                id="itinerary-drawer"
+                className="absolute right-[4.25rem] top-1/2 max-h-[72vh] w-[min(78vw,360px)] -translate-y-1/2 overflow-y-auto rounded-lg border border-white/25 bg-[#111C2A]/95 p-4 text-white shadow-2xl backdrop-blur-md"
+                aria-label="Your itinerary"
               >
-                shopping_bag
+                <div className="flex items-start justify-between gap-3 border-b border-white/15 pb-3">
+                  <div>
+                    <p className="font-label text-label-sm uppercase tracking-wide text-[#FFB599]">Your saved plans</p>
+                    <h3 className="mt-1 font-headline text-headline-sm text-white">
+                      Itinerary ({computedCartSummaries.length})
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close itinerary"
+                    onClick={() => setItineraryDrawerOpen(false)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/75 hover:bg-white/10 hover:text-white"
+                  >
+                    <span className="material-symbols-outlined" aria-hidden="true">close</span>
+                  </button>
+                </div>
+                <div className="mt-3 space-y-3">
+                  {computedCartSummaries.map(({ entry, estimate }) => (
+                    <div key={entry.itemId} className="rounded-md border border-white/15 bg-white/5 p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-headline text-sm text-white">{entry.cartLabel}</p>
+                          <p className="mt-0.5 font-label text-[11px] text-[#FFB599]">
+                            {entry.packageTier} package · {entry.activityIds.length} selected
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-label text-[11px] text-white/85">
+                          {formatEstimateRange(estimate.overallRange)}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setItineraryDrawerOpen(false);
+                            handleEditPackageSelection(entry.itemId);
+                          }}
+                          className="font-label text-[11px] text-white/80 underline underline-offset-2 hover:text-white"
+                        >
+                          Edit journey
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCartJourney(entry.itemId)}
+                          className="font-label text-[11px] text-white/55 hover:text-[#FFB599]"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 border-t border-white/15 pt-3">
+                  <p className="font-label text-[11px] text-white/70">Combined indicative estimate</p>
+                  <p className="mt-1 font-headline text-headline-sm tabular-nums text-[#FFB599]">
+                    {formatZar(combinedCartTotals.overallLow)} – {formatZar(combinedCartTotals.overallHigh)}
+                  </p>
+                  {combinedCartTotals.hasTbc && (
+                    <p className="mt-1 font-body text-[11px] text-white/55">Some regional activities are subject to a tailored quotation.</p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setItineraryDrawerOpen(false);
+                      openTripEnquiry();
+                    }}
+                    className="mt-3 w-full rounded-sm bg-brand-orange px-4 py-2.5 font-label text-label-sm text-white transition-colors hover:bg-light-secondary"
+                  >
+                    Review &amp; Enquire
+                  </button>
+                </div>
+              </aside>
+            )}
+            <button
+              type="button"
+              aria-label={itineraryDrawerOpen ? "Close itinerary" : "Open itinerary"}
+              aria-expanded={itineraryDrawerOpen}
+              aria-controls="itinerary-drawer"
+              onClick={() => setItineraryDrawerOpen((open) => !open)}
+              className="itinerary-cart-pulse flex h-14 w-14 flex-col items-center justify-center rounded-full border border-white/35 bg-[#10243B] text-white shadow-2xl ring-1 ring-white/20 transition-transform hover:scale-105 sm:h-16 sm:w-16"
+            >
+              <span className="material-symbols-outlined text-xl text-[#FFB599]" aria-hidden="true">luggage</span>
+              <span className="mt-0.5 font-label text-[9px] leading-none">Itinerary</span>
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-orange px-1 font-label text-[10px] text-white shadow">
+                {computedCartSummaries.length}
               </span>
-              <span className="font-label text-label-sm text-white">
-                Itinerary Cart ({computedCartSummaries.length}):
-              </span>
-              {computedCartSummaries.map(({ entry }) => (
-                <button
-                  key={entry.itemId}
-                  type="button"
-                  onClick={() => handleEditPackageSelection(entry.itemId)}
-                  className="inline-flex items-center gap-1 rounded-xs border border-white/25 bg-white/10 px-2 py-0.5 font-label text-[12px] text-white hover:border-brand-orange"
-                >
-                  <span>{entry.cartLabel}</span>
-                  <span className="text-dark-secondary">· {entry.packageTier}</span>
-                  <span className="text-white/75">({entry.activityIds.length})</span>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="font-headline text-headline-sm text-dark-secondary tabular-nums">
-                {formatZar(combinedCartTotals.overallLow)} –{' '}
-                {formatZar(combinedCartTotals.overallHigh)}
-              </span>
-              <button
-                type="button"
-                onClick={() => openTripEnquiry()}
-                className="rounded-sm bg-brand-orange px-4 py-2 font-label text-label-sm text-white hover:bg-light-secondary transition-colors"
-              >
-                Review Cart &amp; Enquire
-              </button>
-            </div>
+            </button>
           </div>
-        </div>
-      )}
-
+        )}
       <GmailWorkspaceModal
         isOpen={gmailModalOpen}
         onClose={() => setGmailModalOpen(false)}
