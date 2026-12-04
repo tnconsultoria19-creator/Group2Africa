@@ -16,7 +16,7 @@ export function AboutPage() {
             <img
               src={IMAGES.brandLogo}
               alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
-              className="h-auto w-[165px] sm:w-[185px] md:w-[205px] object-contain"
+              className="h-auto w-[175px] sm:w-[190px] md:w-[210px] object-contain"
             />
           </a>
           <nav className="flex items-center gap-5 font-label text-label-sm text-text-heading">
@@ -181,7 +181,7 @@ export function AboutPage() {
                 <img
                   src={IMAGES.brandLogo}
                   alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
-                  className="h-auto w-[180px] sm:w-[200px] object-contain"
+                  className="h-auto w-[190px] sm:w-[210px] object-contain"
                 />
               </a>
               <p className="font-label text-label-sm text-surface-card/75">A Division of G2A GROUP</p>
