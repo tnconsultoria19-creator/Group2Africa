@@ -939,7 +939,7 @@ export default function App() {
             {/* Brand Logo */}
             <a
               href="#home"
-              className="inline-flex h-[66px] w-[196px] items-center justify-start overflow-hidden shrink-0 transition-opacity hover:opacity-95 sm:w-[210px] md:h-[72px] md:w-[224px]"
+              className="inline-flex h-[76px] w-[205px] items-center justify-start overflow-hidden shrink-0 transition-opacity hover:opacity-95 sm:h-[82px] sm:w-[220px] md:h-[90px] md:w-[238px]"
               aria-label="G2A Tours & Safaris home"
             >
               <img
@@ -3822,7 +3822,7 @@ export default function App() {
             {itineraryDrawerOpen && (
               <aside
                 id="itinerary-drawer"
-                className="absolute right-[4.25rem] top-1/2 max-h-[72vh] w-[min(82vw,360px)] -translate-y-1/2 overflow-y-auto rounded-lg border border-white/25 bg-[#111C2A]/95 p-4 text-white shadow-2xl backdrop-blur-md"
+                className="absolute right-[4.25rem] top-1/2 max-h-[72vh] w-[min(78vw,360px)] -translate-y-1/2 overflow-y-auto rounded-lg border border-white/25 bg-[#111C2A]/95 p-4 text-white shadow-2xl backdrop-blur-md"
                 aria-label="Your itinerary"
               >
                 <div className="flex items-start justify-between gap-3 border-b border-white/15 pb-3">
