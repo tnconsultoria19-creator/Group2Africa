@@ -10,11 +10,13 @@ export function AboutPage() {
     <main className="min-h-screen bg-light-background text-text-heading">
       <header className="relative z-10 border-b border-light-outline-variant/30 bg-surface-card">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-gutter-md py-gutter-md md:px-gutter-lg">
-          <a href={SITE_BASE_URL} className="flex flex-col leading-tight">
-            <span className="font-headline text-headline-sm tracking-tight">
-              <span className="text-brand-orange">G2A</span> TOURS &amp; SAFARIS
-            </span>
-            <span className="font-label text-[11px] text-text-muted">A Division of G2A GROUP</span>
+          <a href={SITE_BASE_URL} className="flex items-center shrink-0" aria-label="G2A Tours & Safaris home">
+            <img
+              src={IMAGES.brandLogo}
+              alt="G2A Tours & Safaris"
+              referrerPolicy="no-referrer"
+              className="h-11 w-auto max-w-[190px] object-contain"
+            />
           </a>
           <nav className="flex items-center gap-5 font-label text-label-sm text-text-heading">
             <a href={SITE_BASE_URL} className="hover:text-brand-orange">
@@ -145,9 +147,15 @@ export function AboutPage() {
         />
         <div className="absolute inset-0 bg-dark-surface/90"></div>
         <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-gutter-md py-gutter-xl sm:flex-row sm:items-center sm:justify-between md:px-gutter-lg">
-          <div>
-            <p className="font-headline text-headline-sm">G2A TOURS &amp; SAFARIS</p>
-            <p className="mt-1 font-body text-body-sm text-surface-card/80">
+          <div className="flex flex-col items-start gap-2">
+            <img
+              src={IMAGES.brandLogo}
+              alt="G2A Tours & Safaris"
+              referrerPolicy="no-referrer"
+              className="h-14 w-auto max-w-[240px] object-contain object-left"
+            />
+            <p className="font-label text-label-sm text-surface-card/75">A Division of G2A GROUP</p>
+            <p className="font-body text-body-sm text-surface-card/80">
               Discover Africa. Experience the Extraordinary.
             </p>
           </div>
