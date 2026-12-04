@@ -18,6 +18,7 @@ import {
   TourCategoryCard,
   InspirationCategoryItem,
 } from './data/g2aData';
+import { PEXELS_PHOTOGRAPHER_CREDITS } from './data/imageAssets';
 import {
   COMPANY_CONTACT,
   GROUP2AFRICA_CONFIG,
@@ -274,7 +275,7 @@ export default function App() {
     }
   );
 
-  // Close any open modal on Escape key
+  // Keyboard navigation: Escape closes top modal; ArrowLeft/ArrowRight navigates open photo gallery
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -289,6 +290,15 @@ export default function App() {
           setModalValidationMessage(null);
         } else if (activePackageTier) {
           setActivePackageTier(null);
+        }
+      } else if (galleryTour && !enquiryModalOpen) {
+        const total = galleryTour.activityIds.length || galleryTour.images.length || 1;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setGallerySlideIndex((prev) => (prev + 1) % total);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setGallerySlideIndex((prev) => (prev - 1 + total) % total);
         }
       }
     };
@@ -852,12 +862,15 @@ export default function App() {
           {/* Top Navigation Bar */}
           <header className="relative z-20 w-full max-w-6xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
             {/* Brand Logo */}
-            <a href="#home" className="flex items-center shrink-0" aria-label="G2A Tours & Safaris home">
+            <a
+              href="#home"
+              className="inline-flex items-center shrink-0 rounded-sm bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur-xs transition-opacity hover:opacity-95"
+              aria-label="G2A Tours & Safaris home"
+            >
               <img
                 src={IMAGES.brandLogo}
-                alt="G2A Tours & Safaris"
-                referrerPolicy="no-referrer"
-                className="h-11 w-auto max-w-[190px] object-contain md:h-14 md:max-w-[220px]"
+                alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
+                className="h-auto w-[190px] sm:w-[220px] md:w-[265px] lg:w-[285px] object-contain"
               />
             </a>
 
@@ -1212,7 +1225,9 @@ export default function App() {
                   <img
                     src={dest.image}
                     alt={dest.alt}
+                    loading="lazy"
                     referrerPolicy="no-referrer"
+                    style={{ objectPosition: dest.imagePosition }}
                     className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
                   />
                   {inCart && (
@@ -1377,17 +1392,21 @@ export default function App() {
                       <img
                         src={tour.images[0].src}
                         alt={tour.images[0].alt}
+                        loading="lazy"
                         referrerPolicy="no-referrer"
+                        style={{ objectPosition: tour.images[0].objectPosition }}
                         className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
                       />
                     </div>
                     <div className="grid min-h-0 grid-rows-3 gap-1.5">
                       {tour.images.slice(1, 4).map((img) => (
-                        <div key={img.alt} className="min-h-0 overflow-hidden rounded-sm">
+                        <div key={img.src} className="min-h-0 overflow-hidden rounded-sm">
                           <img
                             src={img.src}
                             alt={img.alt}
+                            loading="lazy"
                             referrerPolicy="no-referrer"
+                            style={{ objectPosition: img.objectPosition }}
                             className="h-full w-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
                           />
                         </div>
@@ -1552,7 +1571,9 @@ export default function App() {
                 <img
                   src={insp.image}
                   alt={insp.alt}
+                  loading="lazy"
                   referrerPolicy="no-referrer"
+                  style={{ objectPosition: insp.imagePosition }}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter"
                 />
               </div>
@@ -1635,12 +1656,15 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter-xl">
             {/* Brand Column */}
             <div className="lg:col-span-4 flex flex-col gap-gutter-sm">
-              <a href="#home" className="inline-flex w-fit items-center" aria-label="G2A Tours & Safaris home">
+              <a
+                href="#home"
+                className="inline-flex w-fit items-center rounded-sm bg-white/95 px-3.5 py-2 shadow-sm"
+                aria-label="G2A Tours & Safaris home"
+              >
                 <img
                   src={IMAGES.brandLogo}
-                  alt="G2A Tours & Safaris"
-                  referrerPolicy="no-referrer"
-                  className="h-14 w-auto max-w-[250px] object-contain object-left"
+                  alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
+                  className="h-auto w-[240px] sm:w-[270px] object-contain"
                 />
               </a>
               <p className="font-label text-label-sm text-surface-card/80">
@@ -1828,10 +1852,30 @@ export default function App() {
             <p>© G2A Tours &amp; Safaris. A Division of G2A GROUP. All rights reserved.</p>
             <p>Cape Town, South Africa</p>
           </div>
-          <p className="mt-4 text-center font-body text-[11px] leading-relaxed text-surface-card/65">
-            Photography via <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">Pexels</a>.
-            Photo credits: Patrick Rashidi, Magda Ehlers, Elize Fourie, Benjamin Olivier Schaeuffele, Daniel Frese,
-            Laura Alessia, Zak H, Sutha Hasan, Cameron Basson, Marian Havenga, Frans van Heerden and Arthur Brognoli.
+          <p className="mt-4 text-center font-body text-[11px] leading-relaxed text-surface-card/70">
+            Curated photography provided via{' '}
+            <a
+              href="https://www.pexels.com"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 text-surface-card/90 hover:text-white"
+            >
+              Pexels
+            </a>
+            . Photographer credits:{' '}
+            {PEXELS_PHOTOGRAPHER_CREDITS.map((credit, idx) => (
+              <React.Fragment key={credit.url}>
+                <a
+                  href={credit.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 hover:text-white"
+                >
+                  {credit.name}
+                </a>
+                {idx < PEXELS_PHOTOGRAPHER_CREDITS.length - 1 ? ', ' : '.'}
+              </React.Fragment>
+            ))}
           </p>
         </div>
       </footer>
@@ -1862,11 +1906,12 @@ export default function App() {
                 close
               </span>
             </button>
-            <div className="relative h-36 overflow-hidden sm:h-44 md:h-full md:min-h-[420px]">
+            <div className="relative h-44 overflow-hidden sm:h-52 md:h-full md:min-h-[420px]">
               <img
                 src={activeDestinationDetails.image}
                 alt={activeDestinationDetails.alt}
                 referrerPolicy="no-referrer"
+                style={{ objectPosition: activeDestinationDetails.imagePosition }}
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/75 via-dark-surface/10 to-transparent" />
@@ -2351,7 +2396,9 @@ export default function App() {
                           <img
                             src={activity.image}
                             alt={activity.alt}
+                            loading="lazy"
                             referrerPolicy="no-referrer"
+                            style={{ objectPosition: activity.imagePosition ?? '50% 50%' }}
                             className="h-16 w-20 shrink-0 rounded-sm object-cover"
                           />
                           <span className="min-w-0 flex-1">
@@ -2403,14 +2450,37 @@ export default function App() {
                         );
                         return (
                           <div>
-                            <div className="relative h-48 shrink-0 overflow-hidden rounded-sm sm:h-56">
+                            <div className="relative aspect-[4/3] w-full max-h-[320px] shrink-0 overflow-hidden rounded-sm bg-light-surface-container">
                               <img
                                 src={activeActivity.image}
                                 alt={activeActivity.alt}
                                 referrerPolicy="no-referrer"
+                                style={{ objectPosition: activeActivity.imagePosition ?? '50% 50%' }}
                                 className="h-full w-full object-cover"
                               />
                             </div>
+                            {activeActivity.photographer && (
+                              <p className="mt-1.5 text-right font-body text-[11px] text-text-muted">
+                                Photo by{' '}
+                                <a
+                                  href={activeActivity.photographerUrl ?? 'https://www.pexels.com'}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="underline underline-offset-2 hover:text-brand-orange"
+                                >
+                                  {activeActivity.photographer}
+                                </a>{' '}
+                                on{' '}
+                                <a
+                                  href={activeActivity.pexelsUrl ?? 'https://www.pexels.com'}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="underline underline-offset-2 hover:text-brand-orange"
+                                >
+                                  Pexels
+                                </a>
+                              </p>
+                            )}
                             <div className="mt-gutter-md">
                               <div className="flex flex-wrap items-start justify-between gap-2">
                                 <h3 className="font-headline text-headline-md text-text-heading">
@@ -2681,11 +2751,12 @@ export default function App() {
                 close
               </span>
             </button>
-            <div className="relative h-36 overflow-hidden sm:h-44 md:h-full md:min-h-[400px]">
+            <div className="relative h-44 overflow-hidden sm:h-52 md:h-full md:min-h-[400px]">
               <img
                 src={activePackage.image}
                 alt={activePackage.alt}
                 referrerPolicy="no-referrer"
+                style={{ objectPosition: activePackage.imagePosition }}
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-dark-surface/75 to-transparent"></div>
@@ -3415,9 +3486,9 @@ export default function App() {
 
       {/* =========================================================
            POPULAR TOURS PHOTO GALLERY MODAL (#tour-gallery-modal)
-           Opens when a visitor clicks any Popular Tour card, featuring
-           smooth image transitions, attraction highlights, and a button
-           to select Bronze, Silver, or Gold for that tour.
+           Refined editorial photography viewer with balanced 4:3 frame,
+           tailored focal-point positioning, square thumbnail grid, and
+           clean caption/attribution strip beneath each photograph.
            ========================================================= */}
       {galleryTour && (
         <div
@@ -3428,140 +3499,201 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setGalleryTour(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/80 p-gutter-md backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/85 p-3 sm:p-gutter-md backdrop-blur-xs"
         >
-          <div className="relative my-6 w-full max-w-4xl overflow-hidden rounded-sm bg-surface-card shadow-2xl">
-            <button
-              type="button"
-              aria-label="Close tour gallery"
-              onClick={() => setGalleryTour(null)}
-              className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-dark-surface/70 text-white hover:bg-brand-orange transition-colors"
-            >
-              <span className="material-symbols-outlined" aria-hidden="true">
-                close
-              </span>
-            </button>
-
+          <div className="relative my-3 max-h-[94dvh] w-full max-w-[780px] overflow-y-auto overscroll-contain rounded-sm bg-surface-card shadow-2xl">
             {(() => {
               const tourActivities = getActivitiesByIds(galleryTour.activityIds);
               const slides =
                 tourActivities.length > 0
                   ? tourActivities.map((act) => ({
                       src: act.image,
+                      alt: act.alt,
+                      objectPosition: act.imagePosition ?? '50% 50%',
                       title: act.name,
                       caption: act.description,
                       duration: act.duration,
+                      photographer: act.photographer,
+                      photographerUrl: act.photographerUrl,
+                      pexelsUrl: act.pexelsUrl,
                     }))
                   : galleryTour.images.map((img, idx) => ({
                       src: img.src,
+                      alt: img.alt,
+                      objectPosition: img.objectPosition ?? '50% 50%',
                       title: `${galleryTour.title} — Highlight ${idx + 1}`,
                       caption: galleryTour.modalDescription,
                       duration: undefined,
+                      photographer: undefined,
+                      photographerUrl: undefined,
+                      pexelsUrl: undefined,
                     }));
               const safeIndex = gallerySlideIndex % slides.length;
               const currentSlide = slides[safeIndex];
 
               return (
                 <div>
-                  {/* Animated Main Gallery Stage */}
-                  <div className="relative h-72 sm:h-96 w-full overflow-hidden bg-dark-surface">
-                    {slides.map((slide, idx) => (
-                      <div
-                        key={slide.title}
-                        className={`absolute inset-0 transition-all duration-500 ease-out ${
-                          idx === safeIndex
-                            ? 'opacity-100 scale-100 z-10'
-                            : 'opacity-0 scale-105 pointer-events-none z-0'
-                        }`}
+                  {/* Editorial Gallery Header */}
+                  <div className="flex items-center justify-between gap-4 border-b border-light-outline-variant/30 px-4 py-3.5 sm:px-6">
+                    <div className="min-w-0">
+                      <p className="font-label text-label-sm text-brand-orange truncate">
+                        {galleryTour.locationLabel} · Photo {safeIndex + 1} of {slides.length}
+                      </p>
+                      <h2
+                        id="tour-gallery-title"
+                        className="mt-0.5 font-headline text-headline-md text-text-heading truncate"
                       >
-                        <img
-                          src={slide.src}
-                          alt={slide.title}
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6 text-white">
-                          <p className="font-label text-label-sm text-dark-secondary">
-                            {galleryTour.title} · Photo {safeIndex + 1} of {slides.length}
-                          </p>
-                          <h3
-                            id="tour-gallery-title"
-                            className="mt-1 font-headline text-headline-md text-white"
-                          >
-                            {currentSlide.title}
-                          </h3>
-                          <p className="mt-1 max-w-2xl font-body text-body-sm text-white/90 line-clamp-2">
-                            {currentSlide.caption}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-
-                    {/* Previous / Next Controls */}
+                        {galleryTour.title}
+                      </h2>
+                    </div>
                     <button
                       type="button"
-                      aria-label="Previous photo"
-                      onClick={() =>
-                        setGallerySlideIndex((prev) => (prev - 1 + slides.length) % slides.length)
-                      }
-                      className="absolute left-3 top-1/2 z-20 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-dark-surface/65 text-white hover:bg-brand-orange transition-colors"
+                      aria-label="Close tour gallery"
+                      onClick={() => setGalleryTour(null)}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-light-outline-variant/50 text-text-heading hover:border-brand-orange hover:bg-brand-orange hover:text-white transition-colors"
                     >
-                      <span className="material-symbols-outlined" aria-hidden="true">
-                        chevron_left
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next photo"
-                      onClick={() => setGallerySlideIndex((prev) => (prev + 1) % slides.length)}
-                      className="absolute right-3 top-1/2 z-20 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-dark-surface/65 text-white hover:bg-brand-orange transition-colors"
-                    >
-                      <span className="material-symbols-outlined" aria-hidden="true">
-                        chevron_right
+                      <span className="material-symbols-outlined text-xl" aria-hidden="true">
+                        close
                       </span>
                     </button>
                   </div>
 
-                  {/* Thumbnail Strip & Actions */}
-                  <div className="p-gutter-md sm:p-gutter-lg">
-                    <div className="flex gap-2 overflow-x-auto pb-2">
+                  {/* Balanced 4:3 Editorial Photograph Stage */}
+                  <div className="bg-[#0E1621] px-0 sm:px-6 sm:pt-5">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-dark-surface sm:rounded-xs">
                       {slides.map((slide, idx) => (
-                        <button
+                        <div
                           key={slide.title}
-                          type="button"
-                          onClick={() => setGallerySlideIndex(idx)}
-                          className={`group relative h-16 w-24 shrink-0 overflow-hidden rounded-sm border-2 transition-all ${
+                          className={`absolute inset-0 transition-all duration-500 ease-out ${
                             idx === safeIndex
-                              ? 'border-brand-orange scale-105 shadow-xs'
-                              : 'border-transparent opacity-65 hover:opacity-100'
+                              ? 'opacity-100 scale-100 z-10'
+                              : 'opacity-0 scale-[1.03] pointer-events-none z-0'
                           }`}
                         >
                           <img
                             src={slide.src}
-                            alt={slide.title}
+                            alt={slide.alt}
                             referrerPolicy="no-referrer"
+                            style={{ objectPosition: slide.objectPosition }}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      ))}
+
+                      {/* Previous / Next Controls */}
+                      <button
+                        type="button"
+                        aria-label="Previous photo"
+                        onClick={() =>
+                          setGallerySlideIndex((prev) => (prev - 1 + slides.length) % slides.length)
+                        }
+                        className="absolute left-3 top-1/2 z-20 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-dark-surface/70 text-white shadow-sm hover:bg-brand-orange transition-colors"
+                      >
+                        <span className="material-symbols-outlined" aria-hidden="true">
+                          chevron_left
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next photo"
+                        onClick={() => setGallerySlideIndex((prev) => (prev + 1) % slides.length)}
+                        className="absolute right-3 top-1/2 z-20 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-dark-surface/70 text-white shadow-sm hover:bg-brand-orange transition-colors"
+                      >
+                        <span className="material-symbols-outlined" aria-hidden="true">
+                          chevron_right
+                        </span>
+                      </button>
+                    </div>
+
+                    {/* Clean Editorial Caption Below Photo */}
+                    <div className="px-4 py-4 sm:px-0 text-white">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="font-headline text-headline-sm text-white">
+                          {currentSlide.title}
+                        </h3>
+                        {currentSlide.duration && (
+                          <span className="font-label text-label-sm text-dark-secondary">
+                            {currentSlide.duration}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1.5 font-body text-body-sm leading-relaxed text-white/85">
+                        {currentSlide.caption}
+                      </p>
+                      {currentSlide.photographer && (
+                        <p className="mt-2 font-body text-[11px] text-white/60">
+                          Photo by{' '}
+                          <a
+                            href={currentSlide.photographerUrl ?? 'https://www.pexels.com'}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline underline-offset-2 hover:text-white"
+                          >
+                            {currentSlide.photographer}
+                          </a>{' '}
+                          on{' '}
+                          <a
+                            href={currentSlide.pexelsUrl ?? 'https://www.pexels.com'}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline underline-offset-2 hover:text-white"
+                          >
+                            Pexels
+                          </a>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Consistent Square Thumbnail Strip & Actions */}
+                  <div className="p-4 sm:px-6 sm:py-5">
+                    <div
+                      className="flex gap-2 overflow-x-auto pb-2"
+                      role="tablist"
+                      aria-label={`${galleryTour.title} photo thumbnails`}
+                    >
+                      {slides.map((slide, idx) => (
+                        <button
+                          key={slide.title}
+                          type="button"
+                          role="tab"
+                          aria-selected={idx === safeIndex}
+                          aria-label={`View photo ${idx + 1}: ${slide.title}`}
+                          onClick={() => setGallerySlideIndex(idx)}
+                          className={`group relative h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 overflow-hidden rounded-xs border-2 transition-all ${
+                            idx === safeIndex
+                              ? 'border-brand-orange ring-1 ring-brand-orange/40 opacity-100'
+                              : 'border-transparent opacity-60 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={slide.src}
+                            alt={slide.alt}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            style={{ objectPosition: slide.objectPosition }}
                             className="h-full w-full object-cover"
                           />
                         </button>
                       ))}
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-light-outline-variant/30 pt-4">
+                    <div className="mt-4 flex flex-col gap-3 border-t border-light-outline-variant/30 pt-4 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="font-headline text-headline-sm text-text-heading">
                           {getCartJourneyLabel(galleryTour)}
                         </p>
                         <p className="font-body text-body-sm text-text-muted">
-                          Select Bronze, Silver, or Gold and customize your stops for this tour.
+                          Select Bronze, Silver, or Gold and tailor your stops for this journey.
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => setGalleryTour(null)}
                           className="rounded-sm border border-light-outline-variant px-4 py-2.5 font-label text-label-sm text-text-heading hover:bg-light-surface-container"
                         >
-                          Close Gallery
+                          Close
                         </button>
                         <button
                           type="button"
@@ -3570,7 +3702,7 @@ export default function App() {
                             setGalleryTour(null);
                             handleOpenTour(tourToOpen, 'package');
                           }}
-                          className="inline-flex items-center gap-2 rounded-sm bg-brand-orange px-5 py-2.5 font-label text-label-sm text-white hover:bg-light-secondary transition-colors"
+                          className="inline-flex items-center gap-2 rounded-sm bg-brand-orange px-5 py-2.5 font-label text-label-sm text-white hover:bg-light-secondary transition-colors whitespace-nowrap"
                         >
                           <span>Select Package &amp; Plan Tour</span>
                           <span className="material-symbols-outlined text-base" aria-hidden="true">

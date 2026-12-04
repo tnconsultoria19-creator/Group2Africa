@@ -9,6 +9,8 @@
  * Update the numbers in `GROUP2AFRICA_CONFIG` below when official commercial rates are approved.
  */
 
+import { getImageAsset } from '../data/imageAssets';
+
 export type PackageId = 'gold' | 'silver' | 'bronze';
 
 export type CategoryId = 'city' | 'peninsula' | 'winelands' | 'safari' | 'rest-of-africa';
@@ -56,9 +58,13 @@ export interface ActivityConfig {
   childPrice: number;
   /** When true, no fixed rate is configured yet and UI must display "To be confirmed" */
   rateTbc?: boolean;
-  /** Canonical photograph and alt text for Stage 2 preview & cards */
+  /** Canonical photograph, alt text, and tailored focal crop for Stage 2 preview & galleries */
   image: string;
   alt: string;
+  imagePosition?: string;
+  photographer?: string;
+  photographerUrl?: string;
+  pexelsUrl?: string;
   /** Optional priority / fast-track ticket supplement per person (ZAR) */
   fastTrackSupplement?: number;
   fastTrackSupplementAdult?: number;
@@ -233,27 +239,20 @@ export const PROVISIONAL_ASSUMPTIONS_SUMMARY = [
 ];
 
 /**
- * Centralized foliage image used for non-hero card imagery across the website.
- * The same Pexels image is also applied as the full-strength site-wide body background.
- * The hero video and its local poster fallback remain separate.
+ * Fallback Cape Town scenic image when an explicit asset ID is not provided.
  */
-export const CARD_PLACEHOLDER_IMAGE =
-  'https://images.pexels.com/photos/39417501/pexels-photo-39417501.jpeg?auto=compress&cs=tinysrgb&w=1400';
+export const CARD_PLACEHOLDER_IMAGE = getImageAsset('dest-cape-town').imageUrl;
 
-const ACTIVITY_IMAGES = {
-  heroCapeTown: 'https://images.pexels.com/photos/9981909/pexels-photo-9981909.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  tableMountain: 'https://images.pexels.com/photos/39417501/pexels-photo-39417501.jpeg?auto=compress&cs=tinysrgb&w=1400',
-  boKaapHouses: 'https://images.pexels.com/photos/34288245/pexels-photo-34288245.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  capePointCoastalRoad: 'https://images.pexels.com/photos/15310329/pexels-photo-15310329.jpeg?auto=compress&cs=tinysrgb&w=1400',
-  bouldersBeach: 'https://images.pexels.com/photos/41008777/pexels-photo-41008777.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  campsBay: 'https://images.pexels.com/photos/19894338/pexels-photo-19894338.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  stellenboschVineyards: 'https://images.pexels.com/photos/9890874/pexels-photo-9890874.jpeg?auto=compress&cs=tinysrgb&w=1400',
-  franschhoekValleyTram: 'https://images.pexels.com/photos/27824819/pexels-photo-27824819.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  paarlValleyEstates: 'https://images.pexels.com/photos/15578781/pexels-photo-15578781.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  romanticWinelands: 'https://images.pexels.com/photos/7509232/pexels-photo-7509232.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  aquilaSafari: 'https://images.pexels.com/photos/35311367/pexels-photo-35311367.jpeg?auto=compress&cs=tinysrgb&w=1400',
-  wildlifeSavanna: 'https://images.pexels.com/photos/631317/pexels-photo-631317.jpeg?auto=compress&cs=tinysrgb&w=1400',
-  mountainAdventure: 'https://images.pexels.com/photos/2342550/pexels-photo-2342550.jpeg?auto=compress&cs=tinysrgb&w=1400',
+const activityVisual = (activityId: string) => {
+  const asset = getImageAsset(activityId);
+  return {
+    image: asset.imageUrl,
+    alt: asset.description,
+    imagePosition: asset.objectPosition,
+    photographer: asset.photographer,
+    photographerUrl: asset.photographerUrl,
+    pexelsUrl: asset.pexelsUrl,
+  };
 };
 
 export const GROUP2AFRICA_CONFIG: {
@@ -414,8 +413,7 @@ export const GROUP2AFRICA_CONFIG: {
           fastTrackSupplement: 520,
           duration: '1.5 – 2 hours',
           availabilityNote: 'Weather-dependent operation; priority fast-track upgrade available.',
-          image: ACTIVITY_IMAGES.tableMountain,
-          alt: 'Table Mountain Aerial Cableway and summit overlooking Cape Town',
+          ...activityVisual('table-mountain'),
         },
         {
           id: 'bo-kaap',
@@ -426,8 +424,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '45 mins',
-          image: ACTIVITY_IMAGES.boKaapHouses,
-          alt: 'Brightly painted historic houses in Bo-Kaap, Cape Town',
+          ...activityVisual('bo-kaap'),
         },
         {
           id: 'greenmarket-square',
@@ -438,8 +435,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '45 mins',
-          image: ACTIVITY_IMAGES.boKaapHouses,
-          alt: 'Historic Cape Town streets and vibrant open-air craft market square',
+          ...activityVisual('greenmarket-square'),
         },
         {
           id: 'companys-garden',
@@ -450,8 +446,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '45 mins',
-          image: ACTIVITY_IMAGES.tableMountain,
-          alt: 'Company’s Garden avenues with Table Mountain backdrop',
+          ...activityVisual('companys-garden'),
         },
         {
           id: 'va-waterfront',
@@ -462,8 +457,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '1 – 1.5 hours',
-          image: ACTIVITY_IMAGES.heroCapeTown,
-          alt: 'Cape Town Atlantic coastline and harbour precinct',
+          ...activityVisual('va-waterfront'),
         },
         {
           id: 'robben-island',
@@ -475,8 +469,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 310,
           duration: '3.5 – 4 hours',
           availabilityNote: 'Requires advance passport/ID booking and favourable sea conditions.',
-          image: ACTIVITY_IMAGES.heroCapeTown,
-          alt: 'Table Bay ocean crossing towards Robben Island',
+          ...activityVisual('robben-island'),
         },
         {
           id: 'castle-good-hope',
@@ -487,8 +480,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 110,
           childPrice: 55,
           duration: '1 hour',
-          image: ACTIVITY_IMAGES.boKaapHouses,
-          alt: 'Historic Cape Town heritage architecture at the Castle of Good Hope',
+          ...activityVisual('castle-good-hope'),
         },
         {
           id: 'district-six',
@@ -500,8 +492,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 60,
           duration: '1 hour',
           availabilityNote: 'Closed on Sundays.',
-          image: ACTIVITY_IMAGES.boKaapHouses,
-          alt: 'Cape Town cultural heritage district and museum',
+          ...activityVisual('district-six'),
         },
         {
           id: 'kirstenbosch',
@@ -512,8 +503,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 230,
           childPrice: 60,
           duration: '1.5 hours',
-          image: ACTIVITY_IMAGES.tableMountain,
-          alt: 'Kirstenbosch botanical slopes beneath Table Mountain',
+          ...activityVisual('kirstenbosch'),
         },
         {
           id: 'camps-bay',
@@ -524,8 +514,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '45 mins',
-          image: ACTIVITY_IMAGES.campsBay,
-          alt: 'Camps Bay beach and the Twelve Apostles mountain range',
+          ...activityVisual('camps-bay'),
         },
         {
           id: 'clifton-beaches',
@@ -536,8 +525,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '30 mins',
-          image: ACTIVITY_IMAGES.campsBay,
-          alt: 'Clifton coves and Atlantic Seaboard coastline',
+          ...activityVisual('clifton-beaches'),
         },
       ],
     },
@@ -560,8 +548,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '45 mins',
-          image: ACTIVITY_IMAGES.capePointCoastalRoad,
-          alt: 'Hout Bay harbour and surrounding coastal peaks',
+          ...activityVisual('hout-bay'),
         },
         {
           id: 'seal-island',
@@ -573,8 +560,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 85,
           duration: '45 mins',
           availabilityNote: 'Subject to ocean swell conditions.',
-          image: ACTIVITY_IMAGES.capePointCoastalRoad,
-          alt: 'Coastal boat cruise along the Cape Peninsula',
+          ...activityVisual('seal-island'),
         },
         {
           id: 'chapmans-peak',
@@ -585,8 +571,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 65,
           childPrice: 0,
           duration: '30 – 45 mins',
-          image: ACTIVITY_IMAGES.capePointCoastalRoad,
-          alt: 'Chapman’s Peak Drive carved into the Atlantic cliffs',
+          ...activityVisual('chapmans-peak'),
         },
         {
           id: 'noordhoek',
@@ -597,8 +582,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '45 mins',
-          image: ACTIVITY_IMAGES.capePointCoastalRoad,
-          alt: 'Sweeping coastal view across Noordhoek beach',
+          ...activityVisual('noordhoek'),
         },
         {
           id: 'cape-point',
@@ -610,8 +594,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 225,
           duration: '1.5 – 2 hours',
           recommendedWith: ['cape-of-good-hope', 'flying-dutchman'],
-          image: ACTIVITY_IMAGES.capePointCoastalRoad,
-          alt: 'Dramatic sea cliffs at Cape Point Nature Reserve',
+          ...activityVisual('cape-point'),
         },
         {
           id: 'cape-of-good-hope',
@@ -623,8 +606,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 0,
           duration: '30 mins',
           availabilityNote: 'Located inside Cape Point Nature Reserve.',
-          image: ACTIVITY_IMAGES.capePointCoastalRoad,
-          alt: 'Rocky shoreline at the Cape of Good Hope',
+          ...activityVisual('cape-of-good-hope'),
         },
         {
           id: 'flying-dutchman',
@@ -635,8 +617,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 110,
           childPrice: 55,
           duration: '30 mins',
-          image: ACTIVITY_IMAGES.capePointCoastalRoad,
-          alt: 'Cape Point upper lighthouse headland overlooking False Bay',
+          ...activityVisual('flying-dutchman'),
         },
         {
           id: 'boulders-beach',
@@ -647,8 +628,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 215,
           childPrice: 105,
           duration: '1 hour',
-          image: ACTIVITY_IMAGES.bouldersBeach,
-          alt: 'African penguins on the granite boulders of Boulders Beach',
+          ...activityVisual('boulders-beach'),
         },
         {
           id: 'simons-town',
@@ -659,8 +639,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '45 mins',
-          image: ACTIVITY_IMAGES.bouldersBeach,
-          alt: 'False Bay coastline near Simon’s Town and Boulders Beach',
+          ...activityVisual('simons-town'),
         },
         {
           id: 'muizenberg',
@@ -671,8 +650,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '30 mins',
-          image: ACTIVITY_IMAGES.campsBay,
-          alt: 'Cape Peninsula sandy beach and coastal skyline',
+          ...activityVisual('muizenberg'),
         },
       ],
     },
@@ -695,8 +673,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '1 hour',
-          image: ACTIVITY_IMAGES.stellenboschVineyards,
-          alt: 'Stellenbosch Wine Valley vineyards framed by Jonkershoek mountains',
+          ...activityVisual('stellenbosch'),
         },
         {
           id: 'franschhoek',
@@ -707,8 +684,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '1 hour',
-          image: ACTIVITY_IMAGES.franschhoekValleyTram,
-          alt: 'Franschhoek valley vineyards and French Huguenot heritage village',
+          ...activityVisual('franschhoek'),
         },
         {
           id: 'paarl',
@@ -719,8 +695,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 0,
           childPrice: 0,
           duration: '45 mins',
-          image: ACTIVITY_IMAGES.paarlValleyEstates,
-          alt: 'Paarl Valley wine estates and culinary heritage in the Cape Winelands',
+          ...activityVisual('paarl'),
         },
         {
           id: 'wine-tasting',
@@ -732,8 +707,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 90,
           duration: '1 hour',
           ageRestriction: 'Alcohol served strictly to guests 18+.',
-          image: ACTIVITY_IMAGES.paarlValleyEstates,
-          alt: 'Curated wine tasting flight at a Cape Winelands estate',
+          ...activityVisual('wine-tasting'),
         },
         {
           id: 'cellar-tours',
@@ -744,8 +718,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 280,
           childPrice: 120,
           duration: '1 hour',
-          image: ACTIVITY_IMAGES.stellenboschVineyards,
-          alt: 'Historic Cape Winelands estate and barrel maturation cellar',
+          ...activityVisual('cellar-tours'),
         },
         {
           id: 'wine-food-pairing',
@@ -756,8 +729,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 340,
           childPrice: 160,
           duration: '1 – 1.5 hours',
-          image: ACTIVITY_IMAGES.paarlValleyEstates,
-          alt: 'Artisanal food and wine pairing board in the Cape Winelands',
+          ...activityVisual('wine-food-pairing'),
         },
         {
           id: 'vineyard-lunch',
@@ -769,8 +741,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 280,
           duration: '1.5 – 2 hours',
           availabilityNote: 'Included in Gold Package; optional dining reservation in Silver & Bronze.',
-          image: ACTIVITY_IMAGES.paarlValleyEstates,
-          alt: 'Farm-to-table vineyard dining terrace in the Cape Winelands',
+          ...activityVisual('vineyard-lunch'),
         },
         {
           id: 'franschhoek-wine-tram',
@@ -781,8 +752,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 350,
           childPrice: 140,
           duration: '2.5 – 3 hours',
-          image: ACTIVITY_IMAGES.franschhoekValleyTram,
-          alt: 'Franschhoek Wine Tram travelling through valley vineyards',
+          ...activityVisual('franschhoek-wine-tram'),
         },
         {
           id: 'historical-stellenbosch',
@@ -793,8 +763,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 140,
           childPrice: 70,
           duration: '1 hour',
-          image: ACTIVITY_IMAGES.stellenboschVineyards,
-          alt: 'Oak-lined Cape Dutch heritage streets and estates in Stellenbosch',
+          ...activityVisual('historical-stellenbosch'),
         },
         {
           id: 'local-markets',
@@ -806,8 +775,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 0,
           duration: '1 hour',
           availabilityNote: 'Best enjoyed on Saturdays and Sundays.',
-          image: ACTIVITY_IMAGES.romanticWinelands,
-          alt: 'Countryside market and vineyard scenery in the Cape Winelands',
+          ...activityVisual('local-markets'),
         },
         {
           id: 'drakenstein-lion-park',
@@ -818,8 +786,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 190,
           childPrice: 95,
           duration: '1 hour',
-          image: ACTIVITY_IMAGES.wildlifeSavanna,
-          alt: 'Rescued lions at Drakenstein Lion Park Sanctuary',
+          ...activityVisual('drakenstein-lion-park'),
         },
         {
           id: 'wildlife-sanctuaries',
@@ -830,8 +797,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 210,
           childPrice: 110,
           duration: '1 hour',
-          image: ACTIVITY_IMAGES.wildlifeSavanna,
-          alt: 'Wildlife conservation sanctuary in the Western Cape',
+          ...activityVisual('wildlife-sanctuaries'),
         },
       ],
     },
@@ -854,8 +820,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 1790,
           childPrice: 895,
           duration: 'Half day (approx. 5–6 hours incl. transfer)',
-          image: ACTIVITY_IMAGES.aquilaSafari,
-          alt: 'Open 4x4 safari game drive at Aquila Private Game Reserve',
+          ...activityVisual('aquila-half-day'),
         },
         {
           id: 'aquila-full-day',
@@ -866,8 +831,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 2390,
           childPrice: 1195,
           duration: 'Full day (approx. 8–9 hours)',
-          image: ACTIVITY_IMAGES.aquilaSafari,
-          alt: 'Full-day Big Five safari experience at Aquila Private Game Reserve',
+          ...activityVisual('aquila-full-day'),
         },
         {
           id: 'big-five-game-drive',
@@ -878,8 +842,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 1650,
           childPrice: 825,
           duration: '3 hours on reserve',
-          image: ACTIVITY_IMAGES.wildlifeSavanna,
-          alt: 'Elephants and wildlife spotted on a Big Five game drive',
+          ...activityVisual('big-five-game-drive'),
         },
         {
           id: 'quad-bike-safari',
@@ -891,8 +854,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 0,
           duration: '1.5 – 2 hours',
           ageRestriction: 'Minimum age 16 years for quad bike riders.',
-          image: ACTIVITY_IMAGES.mountainAdventure,
-          alt: 'Guided off-road quad bike trail through African reserve landscape',
+          ...activityVisual('quad-bike-safari'),
         },
         {
           id: 'horseback-safari',
@@ -904,8 +866,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 0,
           duration: '1.5 – 2 hours',
           ageRestriction: 'Minimum age 14 years.',
-          image: ACTIVITY_IMAGES.wildlifeSavanna,
-          alt: 'Guided horseback safari across the South African bushveld',
+          ...activityVisual('horseback-safari'),
         },
         {
           id: 'safari-lunch',
@@ -917,8 +878,7 @@ export const GROUP2AFRICA_CONFIG: {
           childPrice: 230,
           duration: '1.5 hours',
           availabilityNote: 'Included in Gold Package & Full-Day Safari.',
-          image: ACTIVITY_IMAGES.paarlValleyEstates,
-          alt: 'Safari lodge dining experience in South Africa',
+          ...activityVisual('safari-lunch'),
         },
         {
           id: 'overnight-safari',
@@ -929,8 +889,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 4450,
           childPrice: 2225,
           duration: '2 Days / 1 Night',
-          image: ACTIVITY_IMAGES.aquilaSafari,
-          alt: 'Overnight luxury safari lodge and sunset game drive',
+          ...activityVisual('overnight-safari'),
         },
         {
           id: 'private-safari-transfers',
@@ -941,8 +900,7 @@ export const GROUP2AFRICA_CONFIG: {
           adultPrice: 450,
           childPrice: 225,
           duration: 'Round-trip scenic Hex River pass transfer',
-          image: ACTIVITY_IMAGES.heroCapeTown,
-          alt: 'Scenic private road transfer across the Western Cape mountain passes',
+          ...activityVisual('private-safari-transfers'),
         },
       ],
     },
@@ -967,8 +925,7 @@ export const GROUP2AFRICA_CONFIG: {
           rateTbc: true,
           duration: '3 – 6 days recommended',
           availabilityNote: 'Custom regional itinerary priced according to travel dates and lodge selection.',
-          image: ACTIVITY_IMAGES.capePointCoastalRoad,
-          alt: 'Dramatic Southern African coastal road and ocean cliffs along the Garden Route',
+          ...activityVisual('garden-route-journey'),
         },
         {
           id: 'kruger-greater-safari',
@@ -981,8 +938,7 @@ export const GROUP2AFRICA_CONFIG: {
           rateTbc: true,
           duration: '3 – 5 days recommended',
           availabilityNote: 'Custom safari quotation including domestic flights, lodge board, and game drives.',
-          image: ACTIVITY_IMAGES.aquilaSafari,
-          alt: 'Guided Big Five safari game drive in South Africa',
+          ...activityVisual('kruger-greater-safari'),
         },
         {
           id: 'victoria-falls-extension',
@@ -995,8 +951,7 @@ export const GROUP2AFRICA_CONFIG: {
           rateTbc: true,
           duration: '2 – 4 days recommended',
           availabilityNote: 'Cross-border regional package priced upon inquiry.',
-          image: ACTIVITY_IMAGES.mountainAdventure,
-          alt: 'African gorge, waterfalls, and mountain adventure landscape',
+          ...activityVisual('victoria-falls-extension'),
         },
         {
           id: 'namibia-desert-coast',
@@ -1009,8 +964,7 @@ export const GROUP2AFRICA_CONFIG: {
           rateTbc: true,
           duration: '4 – 7 days recommended',
           availabilityNote: 'Tailored regional itinerary priced upon inquiry.',
-          image: ACTIVITY_IMAGES.wildlifeSavanna,
-          alt: 'Southern African desert savanna and wildlife horizon',
+          ...activityVisual('namibia-desert-coast'),
         },
         {
           id: 'botswana-okavango-chobe',
@@ -1023,8 +977,7 @@ export const GROUP2AFRICA_CONFIG: {
           rateTbc: true,
           duration: '3 – 6 days recommended',
           availabilityNote: 'Tailored regional safari quotation prepared upon inquiry.',
-          image: ACTIVITY_IMAGES.wildlifeSavanna,
-          alt: 'African elephants and wildlife in Botswana savanna',
+          ...activityVisual('botswana-okavango-chobe'),
         },
         {
           id: 'east-africa-migration',
@@ -1037,8 +990,7 @@ export const GROUP2AFRICA_CONFIG: {
           rateTbc: true,
           duration: '5 – 8 days recommended',
           availabilityNote: 'International multi-country quotation prepared upon inquiry.',
-          image: ACTIVITY_IMAGES.wildlifeSavanna,
-          alt: 'East African savanna plains and wildlife',
+          ...activityVisual('east-africa-migration'),
         },
       ],
     },

@@ -1,21 +1,22 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { IMAGES } from './data/g2aData';
+import { getImageAsset } from './data/imageAssets';
 import './index.css';
 
 const SITE_BASE_URL = import.meta.env.BASE_URL;
+const ABOUT_STORY_ASSET = getImageAsset('about-story');
 
 export function AboutPage() {
   return (
     <main className="min-h-screen bg-light-background text-text-heading">
       <header className="relative z-10 border-b border-light-outline-variant/30 bg-surface-card">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-gutter-md py-gutter-md md:px-gutter-lg">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-gutter-md py-3.5 md:px-gutter-lg">
           <a href={SITE_BASE_URL} className="flex items-center shrink-0" aria-label="G2A Tours & Safaris home">
             <img
               src={IMAGES.brandLogo}
-              alt="G2A Tours & Safaris"
-              referrerPolicy="no-referrer"
-              className="h-11 w-auto max-w-[190px] object-contain"
+              alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
+              className="h-auto w-[190px] sm:w-[235px] md:w-[265px] object-contain"
             />
           </a>
           <nav className="flex items-center gap-5 font-label text-label-sm text-text-heading">
@@ -80,13 +81,36 @@ export function AboutPage() {
             </p>
           </div>
         </div>
-        <div className="min-h-[320px] overflow-hidden rounded-sm">
-          <img
-            src={IMAGES.cardPlaceholder}
-            alt="G2A Tours & Safaris travel preview"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
+        <div className="flex flex-col">
+          <div className="aspect-[4/3] w-full overflow-hidden rounded-sm bg-light-surface-container">
+            <img
+              src={ABOUT_STORY_ASSET.imageUrl}
+              alt={ABOUT_STORY_ASSET.description}
+              referrerPolicy="no-referrer"
+              style={{ objectPosition: ABOUT_STORY_ASSET.objectPosition }}
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <p className="mt-1.5 text-right font-body text-[11px] text-text-muted">
+            Photo by{' '}
+            <a
+              href={ABOUT_STORY_ASSET.photographerUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-brand-orange"
+            >
+              {ABOUT_STORY_ASSET.photographer}
+            </a>{' '}
+            on{' '}
+            <a
+              href={ABOUT_STORY_ASSET.pexelsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-brand-orange"
+            >
+              Pexels
+            </a>
+          </p>
         </div>
 
         <div id="mission" className="border-t border-light-outline-variant/30 pt-gutter-lg">
@@ -146,25 +170,53 @@ export function AboutPage() {
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-dark-surface/90"></div>
-        <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-gutter-md py-gutter-xl sm:flex-row sm:items-center sm:justify-between md:px-gutter-lg">
-          <div className="flex flex-col items-start gap-2">
-            <img
-              src={IMAGES.brandLogo}
-              alt="G2A Tours & Safaris"
-              referrerPolicy="no-referrer"
-              className="h-14 w-auto max-w-[240px] object-contain object-left"
-            />
-            <p className="font-label text-label-sm text-surface-card/75">A Division of G2A GROUP</p>
-            <p className="font-body text-body-sm text-surface-card/80">
-              Discover Africa. Experience the Extraordinary.
-            </p>
+        <div className="relative z-10 mx-auto max-w-6xl px-gutter-md py-gutter-xl md:px-gutter-lg">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col items-start gap-2.5">
+              <a
+                href={SITE_BASE_URL}
+                className="inline-flex w-fit items-center rounded-sm bg-white/95 px-3.5 py-2 shadow-sm"
+                aria-label="G2A Tours & Safaris home"
+              >
+                <img
+                  src={IMAGES.brandLogo}
+                  alt="Group2Africa Tours & Safaris — Discover Africa. Experience the Extraordinary."
+                  className="h-auto w-[240px] sm:w-[270px] object-contain"
+                />
+              </a>
+              <p className="font-label text-label-sm text-surface-card/75">A Division of G2A GROUP</p>
+              <p className="font-body text-body-sm text-surface-card/80">
+                Discover Africa. Experience the Extraordinary.
+              </p>
+            </div>
+            <a
+              href={`${SITE_BASE_URL}#footer-contact`}
+              className="inline-flex items-center justify-center rounded-sm bg-brand-orange px-gutter-lg py-3 font-label text-label-sm text-white hover:bg-light-secondary"
+            >
+              Plan Your Trip
+            </a>
           </div>
-          <a
-            href={`${SITE_BASE_URL}#footer-contact`}
-            className="inline-flex items-center justify-center rounded-sm bg-brand-orange px-gutter-lg py-3 font-label text-label-sm text-white hover:bg-light-secondary"
-          >
-            Plan Your Trip
-          </a>
+          <p className="mt-6 border-t border-surface-card/15 pt-4 text-center font-body text-[11px] text-surface-card/65">
+            Photography via{' '}
+            <a
+              href="https://www.pexels.com"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-white"
+            >
+              Pexels
+            </a>
+            {' · '}Photo by{' '}
+            <a
+              href={ABOUT_STORY_ASSET.photographerUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-white"
+            >
+              {ABOUT_STORY_ASSET.photographer}
+            </a>
+            .
+          </p>
         </div>
       </footer>
     </main>
