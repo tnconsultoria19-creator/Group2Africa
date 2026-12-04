@@ -99,13 +99,13 @@ const getCartJourneyLabel = (item: {
     return 'City Tour';
   }
   if (item.id === 'dest-cape-winelands' || item.id === 'tour-cape-winelands') {
-    return 'Cape Winelands';
+    return 'Winelands';
   }
   if (item.id === 'dest-cape-peninsula' || item.id === 'tour-cape-peninsula') {
-    return 'Cape Peninsula';
+    return 'Peninsula';
   }
   if (item.id === 'dest-wildlife-safari' || item.id === 'tour-wildlife-safari') {
-    return 'Wildlife & Safari';
+    return 'Safari';
   }
   if (item.id === 'dest-rest-of-africa' || item.id === 'tour-rest-of-africa') {
     return 'Rest of Africa';
@@ -1480,13 +1480,13 @@ export default function App() {
             Discover South Africa
           </p>
           <h2
-            className="font-headline text-headline-lg text-white drop-shadow-sm mb-gutter-sm"
+            className="font-headline text-[22px] leading-[28px] sm:text-headline-lg text-white drop-shadow-sm mb-gutter-sm"
             data-design-text-token="headline-lg"
           >
             Explore Our Destinations
           </h2>
           <p
-            className="font-body text-body-md text-white/95 drop-shadow-sm text-pretty"
+            className="font-body text-[13px] leading-[20px] sm:text-body-md text-white/95 drop-shadow-sm text-pretty"
             data-design-text-token="body-md"
           >
             From Cape Town&apos;s iconic landscapes to unforgettable safari experiences, discover
@@ -1520,7 +1520,7 @@ export default function App() {
                     </span>
                   )}
                   <div className="absolute inset-x-0 bottom-3.5 flex justify-center px-3">
-                    <span className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-white px-3 py-1.5 font-headline text-[14px] font-medium leading-snug text-white transition-colors group-hover:border-brand-orange group-hover:bg-brand-orange">
+                    <span className="inline-flex items-center justify-center gap-1 rounded-sm border border-white px-2.5 py-1 font-headline text-[12px] sm:text-[14px] font-medium leading-snug text-white transition-colors group-hover:border-brand-orange group-hover:bg-brand-orange">
                       <span>{dest.name}</span>
                       <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
                         arrow_forward
