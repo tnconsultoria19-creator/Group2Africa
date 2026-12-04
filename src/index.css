@@ -311,3 +311,135 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .itinerary-cart-pulse { animation: none; }
 }
+
+
+/* Refined destination, package and gallery overlays: calmer spacing and typography. */
+@media (max-width: 767px) {
+  #destination-overview-modal > div,
+  #package-choice-modal > div,
+  [aria-labelledby="package-modal-title"] > div,
+  #tour-gallery-modal > div,
+  .attraction-builder-panel {
+    border-radius: 12px;
+  }
+
+  #destination-overview-modal > div > div:last-child {
+    padding: 16px;
+    gap: 0;
+  }
+
+  #destination-overview-modal h2,
+  #package-modal-title {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  #destination-overview-modal h3,
+  [aria-labelledby="package-modal-title"] h4 {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  #destination-overview-modal p,
+  [aria-labelledby="package-modal-title"] p,
+  [aria-labelledby="package-modal-title"] li {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  #package-choice-modal > div {
+    padding: 16px;
+  }
+
+  #package-choice-modal h2 {
+    font-size: 20px;
+    line-height: 1.3;
+    padding-right: 10px;
+  }
+
+  #package-choice-modal > div > div[role="radiogroup"] {
+    gap: 10px;
+  }
+
+  #package-choice-modal > div > div[role="radiogroup"] > div {
+    border-radius: 10px;
+    padding: 11px;
+  }
+
+  #package-choice-modal > div > div[role="radiogroup"] img {
+    border-radius: 7px;
+  }
+
+  #package-choice-modal > div > div[role="radiogroup"] p,
+  #package-choice-modal > div > div[role="radiogroup"] span {
+    overflow-wrap: anywhere;
+  }
+
+  [aria-labelledby="package-modal-title"] > div > div:last-child {
+    padding: 16px;
+  }
+
+  [aria-labelledby="package-modal-title"] ul {
+    gap: 9px;
+  }
+
+  .attraction-builder-panel > div:first-child {
+    padding: 14px 16px;
+  }
+
+  .attraction-builder-panel h2 {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .attraction-builder-panel p,
+  .attraction-builder-panel label,
+  .attraction-builder-panel li {
+    line-height: 1.5;
+  }
+
+  #tour-gallery-modal > div > div:first-child {
+    padding: 12px 14px;
+  }
+
+  #tour-gallery-modal h2 {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  #tour-gallery-modal h3 {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  #tour-gallery-modal .aspect-\\[4\\/3\\] {
+    aspect-ratio: 5 / 4;
+  }
+
+  #tour-gallery-modal .p-4 {
+    padding: 14px;
+  }
+}
+
+@media (min-width: 768px) {
+  #destination-overview-modal > div,
+  #package-choice-modal > div,
+  [aria-labelledby="package-modal-title"] > div,
+  #tour-gallery-modal > div,
+  .attraction-builder-panel {
+    border-radius: 14px;
+  }
+
+  #destination-overview-modal > div > div:last-child,
+  [aria-labelledby="package-modal-title"] > div > div:last-child {
+    padding: 28px;
+  }
+
+  #package-choice-modal > div {
+    padding: 28px;
+  }
+
+  #tour-gallery-modal > div {
+    max-width: 760px;
+  }
+}
