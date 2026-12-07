@@ -599,3 +599,294 @@ body::before {
   #destination-overview-modal > div { max-height: 88dvh; }
   #tour-gallery-modal > div { max-height: 90dvh; }
 }
+
+
+/* --------------------------------------------------------------------------
+   Refined navigation and contained overlay scrolling.
+   Keep the existing DM Sans typography and Group2Africa colour tokens.
+   -------------------------------------------------------------------------- */
+
+body.ui-overlay-open {
+  overscroll-behavior: none;
+}
+
+#mobile-menu {
+  top: calc(88px + env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 104px - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  border-radius: 12px;
+  padding: 7px;
+  box-shadow: 0 16px 42px rgba(13, 19, 33, 0.2);
+}
+
+#mobile-menu nav {
+  gap: 2px;
+}
+
+#mobile-menu nav > a {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  padding: 11px 14px;
+  border-radius: 7px;
+  border-bottom: 1px solid rgba(196, 197, 214, 0.34);
+  font-size: 14px;
+  line-height: 1.35;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+#mobile-menu nav > a:last-of-type {
+  border-bottom-color: transparent;
+}
+
+#mobile-menu nav > a:hover,
+#mobile-menu nav > a:focus-visible {
+  background: #F5F6F8;
+  color: #C84409;
+}
+
+#mobile-menu nav > a:focus-visible,
+#mobile-menu-btn:focus-visible {
+  outline: 2px solid #C84409;
+  outline-offset: 2px;
+}
+
+/* Backdrops never scroll. Only the dialog's designated content area scrolls. */
+#destination-overview-modal,
+#package-choice-modal,
+#attraction-builder-modal,
+#tour-gallery-modal,
+#action-modal,
+[aria-labelledby="package-modal-title"] {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+#destination-overview-modal > div,
+#package-choice-modal > div,
+#tour-gallery-modal > div,
+#action-modal > div {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+#destination-overview-modal > div > div:last-child,
+[aria-labelledby="package-modal-title"] > div > div:last-child {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+#attraction-builder-modal .attraction-builder-panel {
+  min-height: 0;
+  overscroll-behavior: none;
+}
+
+#attraction-builder-modal .attraction-builder-panel > div:nth-child(2) {
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.attraction-builder-panel > div:last-child {
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+#tour-gallery-modal .gallery-photo-stage {
+  overscroll-behavior: contain;
+}
+
+#itinerary-drawer {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Desktop: calm proportions, predictable scrolling and a restrained panel edge. */
+@media (min-width: 768px) {
+  #mobile-menu {
+    display: none !important;
+  }
+
+  #destination-overview-modal > div,
+  #package-choice-modal > div,
+  #tour-gallery-modal > div,
+  #action-modal > div,
+  [aria-labelledby="package-modal-title"] > div,
+  .attraction-builder-panel {
+    border-radius: 12px;
+    box-shadow: 0 18px 55px rgba(13, 19, 33, 0.2);
+  }
+
+  #package-choice-modal > div,
+  #tour-gallery-modal > div,
+  #action-modal > div {
+    max-height: min(92dvh, 900px);
+  }
+}
+
+/* Mobile: use the available viewport without allowing content to escape. */
+@media (max-width: 767px) {
+  #mobile-menu {
+    top: calc(82px + env(safe-area-inset-top));
+    max-height: calc(100dvh - 96px - env(safe-area-inset-top));
+  }
+
+  #destination-overview-modal,
+  #package-choice-modal,
+  #attraction-builder-modal,
+  #tour-gallery-modal,
+  #action-modal,
+  [aria-labelledby="package-modal-title"] {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-left: max(8px, env(safe-area-inset-left));
+  }
+
+  #destination-overview-modal > div {
+    width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: 12px;
+  }
+
+  #destination-overview-modal > div > div:last-child {
+    min-height: 0;
+    max-height: calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 14px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #package-choice-modal > div {
+    width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 16px;
+    border-radius: 12px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #package-choice-title {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  #package-choice-modal > div > div[role="radiogroup"] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: visible;
+    padding-bottom: 4px;
+  }
+
+  #package-choice-modal > div > div[role="radiogroup"] > div {
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    padding: 12px;
+    border-radius: 9px;
+  }
+
+  #package-choice-modal > div > div[role="radiogroup"] img {
+    height: 76px;
+  }
+
+  #package-choice-modal > div > div:last-child {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  #attraction-builder-modal {
+    align-items: stretch;
+  }
+
+  #attraction-builder-modal .attraction-builder-panel {
+    width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 0;
+    border-radius: 12px;
+  }
+
+  #attraction-builder-modal .attraction-builder-panel > div:first-child {
+    flex: 0 0 auto;
+    padding: 14px 16px 12px;
+  }
+
+  #attraction-builder-modal .attraction-builder-panel > div:nth-child(2) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #attraction-builder-modal .attraction-builder-panel > div:last-child {
+    flex: 0 0 auto;
+    padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+    background: #FFFFFF;
+  }
+
+  .attraction-builder-panel h2 {
+    font-size: 19px;
+    line-height: 1.3;
+  }
+
+  .attraction-builder-panel p,
+  .attraction-builder-panel label,
+  .attraction-builder-panel li {
+    line-height: 1.5;
+  }
+
+  #tour-gallery-modal > div {
+    width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 0;
+    border-radius: 12px;
+    overscroll-behavior: contain;
+  }
+
+  #action-modal > div {
+    width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 18px 16px max(16px, env(safe-area-inset-bottom));
+    border-radius: 12px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  [aria-labelledby="package-modal-title"] > div {
+    width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 0;
+    border-radius: 12px;
+  }
+
+  [aria-labelledby="package-modal-title"] > div > div:last-child {
+    min-height: 0;
+    max-height: calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 16px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #mobile-menu a,
+  #mobile-menu button,
+  #mobile-menu-btn,
+  #destination-overview-modal button,
+  #package-choice-modal button,
+  #attraction-builder-modal button,
+  #action-modal button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+

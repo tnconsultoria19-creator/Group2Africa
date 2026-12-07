@@ -150,6 +150,7 @@ interface CartJourneyEntry {
 export default function App() {
   // Navigation & mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [itineraryDrawerOpen, setItineraryDrawerOpen] = useState(false);
   const [heroIntroVisible, setHeroIntroVisible] = useState(true);
   const [activePackageTier, setActivePackageTier] = useState<PackageTier | null>(null);
   const [activeDestinationDetails, setActiveDestinationDetails] = useState<DestinationItem | null>(null);
@@ -417,7 +418,9 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (gmailModalOpen) return;
       if (e.key === 'Escape') {
-        if (enquiryModalOpen) {
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+        } else if (enquiryModalOpen) {
           setEnquiryModalOpen(false);
         } else if (galleryTour) {
           setGalleryTour(null);
@@ -444,6 +447,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     gmailModalOpen,
+    mobileMenuOpen,
     enquiryModalOpen,
     galleryTour,
     activeDestinationDetails,
@@ -466,6 +470,64 @@ export default function App() {
     dismissHeroIntro();
     return () => window.removeEventListener('scroll', dismissHeroIntro);
   }, []);
+
+
+  // Prevent background-page scrolling whenever a menu, modal or itinerary drawer is open.
+  // The visible panel remains independently scrollable, including on iOS Safari.
+  useEffect(() => {
+    const overlayOpen = Boolean(
+      mobileMenuOpen ||
+      itineraryDrawerOpen ||
+      enquiryModalOpen ||
+      galleryTour ||
+      activeDestinationDetails ||
+      activeModalItem ||
+      activePackageTier ||
+      gmailModalOpen
+    );
+    if (!overlayOpen) return;
+
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+      bodyPaddingRight: body.style.paddingRight,
+    };
+    const scrollbarWidth = Math.max(0, window.innerWidth - html.clientWidth);
+
+    html.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
+    body.classList.add('ui-overlay-open');
+
+    return () => {
+      html.style.overflow = previous.htmlOverflow;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.width = previous.bodyWidth;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.paddingRight = previous.bodyPaddingRight;
+      body.classList.remove('ui-overlay-open');
+      window.scrollTo(0, scrollY);
+    };
+  }, [
+    mobileMenuOpen,
+    itineraryDrawerOpen,
+    enquiryModalOpen,
+    galleryTour,
+    activeDestinationDetails,
+    activeModalItem,
+    activePackageTier,
+    gmailModalOpen,
+  ]);
 
   // Upsert a journey entry into the persistent Multi-Destination Itinerary Cart
   const upsertCartEntry = (
@@ -1207,7 +1269,7 @@ export default function App() {
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-sm bg-dark-surface/70 text-surface-card hover:bg-brand-orange transition-colors duration-state-change"
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-dark-surface/45 text-surface-card shadow-sm backdrop-blur-sm transition-colors hover:bg-dark-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <span className="material-symbols-outlined" aria-hidden="true">
                 {mobileMenuOpen ? 'close' : 'menu'}
@@ -1220,7 +1282,7 @@ export default function App() {
             id="mobile-menu"
             className={`${
               mobileMenuOpen ? '' : 'hidden '
-            }lg:hidden relative z-30 mx-gutter-md mb-gutter-md p-gutter-md rounded bg-surface-card shadow-lg border border-light-outline-variant/40`}
+            }lg:hidden fixed right-4 top-[88px] z-[70] w-[min(360px,calc(100vw-2rem))] max-h-[calc(100dvh-104px)] overflow-y-auto overscroll-contain rounded-lg bg-surface-card p-2 shadow-xl border border-light-outline-variant/50`}
           >
             <nav aria-label="Mobile Navigation" className="flex flex-col gap-gutter-sm">
               <a
@@ -1269,30 +1331,12 @@ export default function App() {
               >
                 <span data-design-text-token="label-lg">Contact</span>
               </a>
-              <div className="pt-gutter-sm border-t border-light-outline-variant/40 flex flex-wrap gap-gutter-sm">
-                <a
-                  href="#popular-tours"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 text-center px-gutter-md py-2 rounded-sm bg-brand-navy text-light-on-primary font-label text-label-sm whitespace-nowrap"
-                >
-                  <span data-design-text-token="label-sm">Explore Tours</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    openTripEnquiry();
-                  }}
-                  className="flex-1 px-gutter-md py-2 rounded-sm bg-brand-orange text-light-on-primary font-label text-label-sm whitespace-nowrap"
-                >
-                  <span data-design-text-token="label-sm">Plan Your Trip</span>
-                </button>
-              </div>
+
             </nav>
           </div>
 
           {/* Introductory brand panel over the hero image — positioned inside flex body below header so X button never overlaps navigation */}
-          <div className="relative z-10 flex-1 flex items-center justify-center px-gutter-md pb-20 pt-gutter-md">
+          <div className="relative z-10 flex-1 flex items-center justify-center px-gutter-md py-gutter-md">
             {heroIntroVisible && (
               <div className="relative w-full max-w-2xl rounded-sm border border-surface-card/20 bg-dark-surface/60 px-7 py-10 sm:px-12 sm:py-12 text-center shadow-xl backdrop-blur-sm">
                 <button
@@ -1314,24 +1358,7 @@ export default function App() {
               </div>
             )}
           </div>
-          {/* Hero actions stay independent of the dismissible intro card and scroll with the hero. */}
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center px-4 pb-20 lg:items-center lg:justify-end lg:px-[7%] lg:pb-0">
-            <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 lg:translate-y-4">
-              <a
-                href="#popular-tours"
-                className="inline-flex min-w-[136px] items-center justify-center rounded-sm bg-brand-navy px-4 py-3 font-label text-label-sm text-white shadow-lg ring-1 ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-light-primary sm:min-w-[150px]"
-              >
-                Explore Tours
-              </a>
-              <button
-                type="button"
-                onClick={() => openTripEnquiry()}
-                className="inline-flex min-w-[136px] items-center justify-center rounded-sm bg-brand-orange px-4 py-3 font-label text-label-sm text-white shadow-lg ring-1 ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-light-secondary sm:min-w-[150px]"
-              >
-                Plan Your Trip
-              </button>
-            </div>
-          </div>
+
         </section>
 
         {/* Overlapping Search & Trip Planning Bar */}
@@ -2178,7 +2205,7 @@ export default function App() {
             if (e.target === e.currentTarget) setActiveDestinationDetails(null);
           }}
           id="destination-overview-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-3 sm:p-gutter-md"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-dark-surface/70 p-3 sm:p-gutter-md"
         >
           <div className="relative my-2 grid max-h-[90dvh] w-full max-w-3xl grid-cols-1 overflow-hidden rounded-md bg-surface-card shadow-xl md:grid-cols-2">
             <button
@@ -2286,9 +2313,9 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveModalItem(null);
           }}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:items-center sm:p-gutter-md"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-dark-surface/70 p-2 sm:p-gutter-md"
         >
-          <div className="relative my-2 max-h-[88dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-md bg-surface-card p-3 sm:p-7 shadow-xl sm:p-7">
+          <div className="relative my-2 max-h-[min(92dvh,900px)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-lg bg-surface-card p-4 sm:p-7 shadow-xl">
             <button
               type="button"
               aria-label="Close package selection"
@@ -2528,9 +2555,9 @@ export default function App() {
             onClick={(e) => {
               if (e.target === e.currentTarget) setActiveModalItem(null);
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:p-gutter-md"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-dark-surface/70 p-2 sm:p-gutter-md"
           >
-            <div className="attraction-builder-panel relative my-2 flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-md bg-surface-card shadow-xl sm:my-4">
+            <div className="attraction-builder-panel relative my-2 flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-lg bg-surface-card shadow-xl sm:my-4">
               <div className="border-b border-light-outline-variant/35 px-gutter-lg py-gutter-md sm:px-gutter-xl">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -2629,7 +2656,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[0.95fr_1.05fr]">
+              <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto overscroll-contain touch-pan-y lg:grid-cols-[0.95fr_1.05fr]">
                 {/* Left Column: Traveller Counts + Available Attractions List */}
                 <div className="border-b border-light-outline-variant/35 p-gutter-md lg:overflow-y-auto lg:border-b-0 lg:border-r sm:p-gutter-lg">
                   <div className="mb-gutter-md grid grid-cols-2 gap-gutter-sm">
@@ -3034,7 +3061,7 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setActivePackageTier(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/70 p-2 sm:p-gutter-md"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-dark-surface/70 p-2 sm:p-gutter-md"
         >
           <div className="relative my-2 grid max-h-[90dvh] w-full max-w-3xl grid-cols-1 overflow-hidden rounded-sm bg-surface-card shadow-xl md:grid-cols-2">
             <button
@@ -3182,9 +3209,9 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setEnquiryModalOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-dark-surface/65 flex items-center justify-center p-gutter-md overflow-y-auto"
+          className="fixed inset-0 z-50 bg-dark-surface/65 flex items-center justify-center p-gutter-sm sm:p-gutter-md overflow-hidden overscroll-none"
         >
-          <div className="bg-surface-card rounded shadow-xl max-w-3xl w-full p-gutter-lg relative my-8 max-h-[92vh] overflow-y-auto">
+          <div className="bg-surface-card rounded-lg shadow-xl max-w-3xl w-full p-4 sm:p-gutter-lg relative my-2 max-h-[94dvh] overflow-y-auto overscroll-contain">
             <button
               id="modal-close"
               type="button"
@@ -3837,9 +3864,9 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setGalleryTour(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-dark-surface/85 p-3 sm:p-gutter-md backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-dark-surface/85 p-3 sm:p-gutter-md backdrop-blur-xs"
         >
-          <div className="relative my-2 max-h-[86dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-md bg-surface-card shadow-2xl">
+          <div className="relative my-2 max-h-[min(90dvh,900px)] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-lg bg-surface-card shadow-2xl">
             {(() => {
               const tourActivities = getActivitiesByIds(galleryTour.activityIds);
               const slides =
@@ -4068,7 +4095,7 @@ export default function App() {
             {itineraryDrawerOpen && (
               <aside
                 id="itinerary-drawer"
-                className="absolute right-[4.25rem] top-1/2 max-h-[72vh] w-[min(78vw,360px)] -translate-y-1/2 overflow-y-auto rounded-lg border border-white/25 bg-[#111C2A]/95 p-4 text-white shadow-2xl backdrop-blur-md"
+                className="absolute right-[4.25rem] top-1/2 max-h-[72dvh] w-[min(78vw,360px)] -translate-y-1/2 overflow-y-auto overscroll-contain rounded-lg border border-white/25 bg-[#111C2A]/95 p-4 text-white shadow-2xl backdrop-blur-md"
                 aria-label="Your itinerary"
               >
                 <div className="flex items-start justify-between gap-3 border-b border-white/15 pb-3">
