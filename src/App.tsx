@@ -1336,7 +1336,7 @@ export default function App() {
           </div>
 
           {/* Introductory brand panel over the hero image — positioned inside flex body below header so X button never overlaps navigation */}
-          <div className="relative z-10 flex-1 flex items-center justify-center px-gutter-md pb-20 pt-gutter-md">
+          <div className="relative z-10 flex-1 flex items-center justify-center px-gutter-md py-gutter-md">
             {heroIntroVisible && (
               <div className="relative w-full max-w-2xl rounded-sm border border-surface-card/20 bg-dark-surface/60 px-7 py-10 sm:px-12 sm:py-12 text-center shadow-xl backdrop-blur-sm">
                 <button
