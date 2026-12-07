@@ -150,6 +150,7 @@ interface CartJourneyEntry {
 export default function App() {
   // Navigation & mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [itineraryDrawerOpen, setItineraryDrawerOpen] = useState(false);
   const [heroIntroVisible, setHeroIntroVisible] = useState(true);
   const [activePackageTier, setActivePackageTier] = useState<PackageTier | null>(null);
   const [activeDestinationDetails, setActiveDestinationDetails] = useState<DestinationItem | null>(null);
